@@ -1,0 +1,73 @@
+/* isolation menjaga z-index Leaflet tetap di dalam peta, di bawah header dan dialog. */
+.map-picker {
+  isolation: isolate;
+  height: 18rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--muted);
+  font-family: inherit;
+}
+
+.map-picker[data-invalid] {
+  border-color: var(--destructive);
+}
+
+.map-picker[data-editable].leaflet-grab {
+  cursor: crosshair;
+}
+
+.map-picker:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.dark .map-picker .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.6);
+}
+
+.map-picker .leaflet-bar {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  box-shadow: none;
+}
+
+.map-picker .leaflet-bar a {
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.map-picker .leaflet-bar a:hover {
+  background: var(--muted);
+}
+
+.map-picker .leaflet-bar a.leaflet-disabled {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.map-picker .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  color: var(--muted-foreground);
+}
+
+.map-picker .leaflet-control-attribution a {
+  color: var(--primary);
+}
+
+.map-picker-pin {
+  color: var(--primary);
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
+}
+
+.map-picker-pin svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.map-picker-pin circle {
+  fill: var(--card);
+}

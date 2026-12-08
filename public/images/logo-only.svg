@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 960" width="800" height="960">
+  <defs>
+  <linearGradient id="si-fo" gradientUnits="userSpaceOnUse" x1="150" y1="60" x2="700" y2="860">
+    <stop offset="0" stop-color="#2CC27C"/><stop offset="0.45" stop-color="#0B8F53"/><stop offset="1" stop-color="#06673C"/>
+  </linearGradient>
+  <linearGradient id="si-fi" gradientUnits="userSpaceOnUse" x1="660" y1="60" x2="140" y2="860">
+    <stop offset="0" stop-color="#17A866"/><stop offset="0.5" stop-color="#087B47"/><stop offset="1" stop-color="#055331"/>
+  </linearGradient>
+  <linearGradient id="si-kid" gradientUnits="userSpaceOnUse" x1="0" y1="480" x2="0" y2="880">
+    <stop offset="0" stop-color="#17A866"/><stop offset="0.55" stop-color="#087B47"/><stop offset="1" stop-color="#055331"/>
+  </linearGradient>
+  <linearGradient id="si-cap" gradientUnits="userSpaceOnUse" x1="0" y1="500" x2="0" y2="560">
+    <stop offset="0" stop-color="#06673C"/><stop offset="1" stop-color="#044027"/>
+  </linearGradient>
+  <linearGradient id="si-hijab" gradientUnits="userSpaceOnUse" x1="430" y1="520" x2="560" y2="700">
+    <stop offset="0" stop-color="#0B8F53"/><stop offset="1" stop-color="#06673C"/>
+  </linearGradient>
+  <linearGradient id="si-gold" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="0" y2="950">
+    <stop offset="0" stop-color="#FFE45C"/><stop offset="0.5" stop-color="#F9C423"/><stop offset="1" stop-color="#E39A0C"/>
+  </linearGradient>
+  <linearGradient id="si-goldsheen" gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="760" y2="0">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.15"/>
+  </linearGradient>
+  <linearGradient id="si-moon" gradientUnits="userSpaceOnUse" x1="340" y1="175" x2="450" y2="300">
+    <stop offset="0" stop-color="#FFE45C"/><stop offset="1" stop-color="#E39A0C"/>
+  </linearGradient>
+  <linearGradient id="si-heart" gradientUnits="userSpaceOnUse" x1="350" y1="400" x2="450" y2="515">
+    <stop offset="0" stop-color="#FF9B85"/><stop offset="0.5" stop-color="#F7685A"/><stop offset="1" stop-color="#DC3F45"/>
+  </linearGradient>
+  <clipPath id="si-int"><path d="M112 830 L112 486 C112 430 142 396 200 382 C186 346 180 302 194 262 C208 224 236 196 274 166 L400 66 L526 166 C564 196 592 224 606 262 C620 302 614 346 600 382 C658 396 688 430 688 486 L688 830 L688 1100 L112 1100 Z"/></clipPath>
+  <clipPath id="si-ext"><path clip-rule="evenodd" d="M-50 -50 H850 V1100 H-50 Z M112 830 L112 486 C112 430 142 396 200 382 C186 346 180 302 194 262 C208 224 236 196 274 166 L400 66 L526 166 C564 196 592 224 606 262 C620 302 614 346 600 382 C658 396 688 430 688 486 L688 830 L688 1100 L112 1100 Z"/></clipPath>
+  <mask id="si-frameMask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1000" height="1200">
+    <path d="M112 830 L112 486 C112 430 142 396 200 382 C186 346 180 302 194 262 C208 224 236 196 274 166 L400 66 L526 166 C564 196 592 224 606 262 C620 302 614 346 600 382 C658 396 688 430 688 486 L688 830" fill="none" stroke="#fff" stroke-width="72" stroke-linejoin="miter" stroke-miterlimit="10"/>
+    <path d="M776 548 C700 744 556 884 362 884 C176 884 58 770 34 566 L0 566 L0 1100 L800 1100 L800 548 Z" fill="#000" stroke="#000" stroke-width="40" stroke-linejoin="round"/>
+  </mask>
+  <mask id="si-kidsMask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1000" height="1200">
+    <rect x="-100" y="-100" width="1000" height="1200" fill="#fff"/>
+    <path d="M776 548 C700 744 556 884 362 884 C176 884 58 770 34 566 L0 566 L0 1100 L800 1100 L800 548 Z" fill="#000" stroke="#000" stroke-width="40" stroke-linejoin="round"/>
+  </mask>
+  <mask id="si-moonMask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1000" height="1200">
+    <circle cx="392" cy="238" r="62" fill="#fff"/>
+    <circle cx="414.32" cy="228.08" r="52.08" fill="#000"/>
+  </mask>
+  <filter id="si-soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+  <!-- Bingkai kubah: dua sisi berwarna supaya terlihat seperti pita berlipat -->
+  <g mask="url(#si-frameMask)">
+    <g filter="url(#si-soft)">
+      <path d="M112 830 L112 486 C112 430 142 396 200 382 C186 346 180 302 194 262 C208 224 236 196 274 166 L400 66 L526 166 C564 196 592 224 606 262 C620 302 614 346 600 382 C658 396 688 430 688 486 L688 830" fill="none" stroke="url(#si-fo)" stroke-width="84" stroke-linejoin="miter" stroke-miterlimit="10" clip-path="url(#si-ext)"/>
+      <path d="M112 830 L112 486 C112 430 142 396 200 382 C186 346 180 302 194 262 C208 224 236 196 274 166 L400 66 L526 166 C564 196 592 224 606 262 C620 302 614 346 600 382 C658 396 688 430 688 486 L688 830" fill="none" stroke="url(#si-fi)" stroke-width="84" stroke-linejoin="miter" stroke-miterlimit="10" clip-path="url(#si-int)"/>
+    </g>
+  </g>
+  <!-- Bulan sabit dan bintang -->
+  <rect x="330" y="176" width="124" height="124" fill="url(#si-moon)" mask="url(#si-moonMask)"/>
+  <path d="M423.00 202.04 L429.92 219.79 L448.94 220.89 L434.20 232.96 L439.03 251.39 L423.00 241.10 L406.97 251.39 L411.80 232.96 L397.06 220.89 L416.08 219.79 Z" fill="url(#si-moon)" stroke="url(#si-moon)" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Hati -->
+  <path d="M400 514.8 C377.56 498.96 334 471.24 334 432.96 C334 410.52 349.84 396 370.3 396 C384.16 396 394.72 403.26 400 414.48 C405.28 403.26 415.84 396 429.7 396 C450.16 396 466 410.52 466 432.96 C466 471.24 422.44 498.96 400 514.8 Z" fill="url(#si-heart)"/>
+  <ellipse cx="370.96" cy="422.4" rx="14.52" ry="8.58" transform="rotate(-35 370.96 422.4)" fill="#ffffff" fill-opacity="0.45"/>
+  <!-- Santri putra dan putri -->
+  
+  <mask id="si-putraHead" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1000" height="1200">
+    <rect x="-100" y="-100" width="1000" height="1200" fill="#fff"/>
+    <path d="M264.18 550.02 L268.41 522.76 Q269.35 515.24 279.22 514.77 Q314 512.42 348.78 514.77 Q358.65 515.24 359.59 522.76 L363.82 550.02 Q314 553.31 264.18 550.02 Z" fill="#000" stroke="#000" stroke-width="15.98" stroke-linejoin="round"/>
+  </mask>
+  <mask id="si-putraBody" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1000" height="1200">
+    <rect x="-100" y="-100" width="1000" height="1200" fill="#fff"/>
+    <path d="M288.15 619.99 L314 650.13 L339.85 619.99" fill="none" stroke="#000" stroke-width="9.19" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M314 650.13 L314 719.69" fill="none" stroke="#000" stroke-width="7.99" stroke-linecap="round"/>
+    <circle cx="325.28" cy="670.34" r="4.95" fill="#000"/><circle cx="325.28" cy="691.49" r="4.95" fill="#000"/><circle cx="325.28" cy="712.64" r="4.95" fill="#000"/>
+  </mask>
+  <mask id="si-putriAll" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1000" height="1200">
+    <rect x="-100" y="-100" width="1000" height="1200" fill="#fff"/>
+    
+      <path d="M230.34 912 L230.34 679.74 C230.34 642.14 255.25 620.99 290.5 620.99 L337.5 620.99 C372.75 620.99 397.66 642.14 397.66 679.74 L397.66 912 Z" fill="#000" stroke="#000" stroke-width="15.98"/>
+      <circle cx="314" cy="566" r="54.99" fill="#000"/>
+      <path d="M264.18 550.02 L268.41 522.76 Q269.35 515.24 279.22 514.77 Q314 512.42 348.78 514.77 Q358.65 515.24 359.59 522.76 L363.82 550.02 Q314 553.31 264.18 550.02 Z" fill="#000" stroke="#000" stroke-width="15.98" stroke-linejoin="round"/>
+  </mask>
+  <mask id="si-putriBody" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1000" height="1200">
+    <rect x="-100" y="-100" width="1000" height="1200" fill="#fff"/>
+    <path d="M490 524.6 C526 524.6 547.6 548.9 547.6 584.9 C547.6 608.75 553.9 628.1 571 646.1 C585.4 661.4 587.2 688.4 573.7 701 C549.4 719 517 721.7 490 728 C463 721.7 430.6 719 406.3 701 C392.8 688.4 394.6 661.4 409 646.1 C426.1 628.1 432.4 608.75 432.4 584.9 C432.4 548.9 454 524.6 490 524.6 Z" fill="#000" stroke="#000" stroke-width="15.3" stroke-linejoin="round"/>
+  </mask>
+  <mask id="si-hijabHole" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1000" height="1200">
+    <rect x="-100" y="-100" width="1000" height="1200" fill="#fff"/>
+    <ellipse cx="490" cy="587.6" rx="40.05" ry="43.65" fill="#000"/>
+  </mask>
+  <g mask="url(#si-kidsMask)">
+    <g mask="url(#si-putriAll)">
+      <path d="M397.3 912 L400.9 701 C400.9 669.5 431.5 651.5 463 651.5 L517 651.5 C548.5 651.5 579.1 669.5 579.1 701 L582.7 912 Z" fill="url(#si-kid)" mask="url(#si-putriBody)"/>
+      <path d="M490 524.6 C526 524.6 547.6 548.9 547.6 584.9 C547.6 608.75 553.9 628.1 571 646.1 C585.4 661.4 587.2 688.4 573.7 701 C549.4 719 517 721.7 490 728 C463 721.7 430.6 719 406.3 701 C392.8 688.4 394.6 661.4 409 646.1 C426.1 628.1 432.4 608.75 432.4 584.9 C432.4 548.9 454 524.6 490 524.6 Z" fill="url(#si-hijab)" mask="url(#si-hijabHole)"/>
+      <ellipse cx="490" cy="587.6" rx="32.4" ry="36" fill="url(#si-kid)"/>
+    </g>
+    <path d="M230.34 912 L230.34 679.74 C230.34 642.14 255.25 620.99 290.5 620.99 L337.5 620.99 C372.75 620.99 397.66 642.14 397.66 679.74 L397.66 912 Z" fill="url(#si-kid)" mask="url(#si-putraBody)"/>
+    <circle cx="314" cy="566" r="47" fill="url(#si-kid)" mask="url(#si-putraHead)"/>
+    <path d="M264.18 550.02 L268.41 522.76 Q269.35 515.24 279.22 514.77 Q314 512.42 348.78 514.77 Q358.65 515.24 359.59 522.76 L363.82 550.02 Q314 553.31 264.18 550.02 Z" fill="url(#si-cap)"/>
+  </g>
+  <!-- Swoosh emas -->
+  <path d="M34 566 C22 742 140 930 352 942 C560 954 728 806 776 548 C700 744 556 884 362 884 C176 884 58 770 34 566 Z" fill="url(#si-gold)"/>
+  <clipPath id="si-swClip"><path d="M34 566 C22 742 140 930 352 942 C560 954 728 806 776 548 C700 744 556 884 362 884 C176 884 58 770 34 566 Z"/></clipPath>
+  <path d="M776 548 C700 744 556 884 362 884 C176 884 58 770 34 566" fill="none" stroke="url(#si-goldsheen)" stroke-width="16" clip-path="url(#si-swClip)"/>
+</svg>

@@ -1,0 +1,19 @@
+/** Central registry for static image paths under /public */
+export const IMAGES = {
+  logo: "/images/logo.png",
+  logoOnly: "/images/logo-only.png",
+} as const;
+
+export const IMAGE_ALT = {
+  logo: "SIRAMA, Sistem Informasi Ramah Anak",
+  logoOnly: "Logo SIRAMA",
+} as const;
+
+/**
+ * Ukuran intrinsik (rasio) untuk next/image, sama dengan rasio berkasnya: logo 2600 x 662,
+ * ikon 800 x 960. Rasio yang salah membuat logo mengecil di dalam kotaknya (`w-auto`).
+ */
+export const IMAGE_DIMENSIONS = {
+  logo: { width: 236, height: 60 },
+  logoOnly: { width: 80, height: 96 },
+} as const;

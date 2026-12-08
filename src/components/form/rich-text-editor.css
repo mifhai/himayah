@@ -1,0 +1,56 @@
+/* CKEditor membaca token tema kita, jadi warnanya ikut berganti di mode gelap. */
+:root {
+  --ck-font-family: var(--font-inter), system-ui, sans-serif;
+  --ck-font-size-base: 14px;
+
+  --ck-color-base-background: var(--card);
+  --ck-color-base-foreground: var(--muted);
+  --ck-color-base-border: var(--border);
+  --ck-color-base-border-light: var(--border);
+  --ck-color-base-text: var(--foreground);
+  --ck-color-base-text-light: var(--muted-foreground);
+  --ck-color-base-hover: var(--muted);
+  --ck-color-base-hover-strong: var(--muted);
+  --ck-color-base-selected: var(--primary-50);
+  --ck-color-base-selected-hover: var(--primary-100);
+  --ck-color-base-active: var(--primary);
+  --ck-color-base-active-focus: var(--primary);
+  --ck-color-base-action: var(--primary);
+  --ck-color-base-action-hover: var(--primary);
+  --ck-color-base-action-muted: var(--primary-50);
+  --ck-color-base-focus: var(--ring);
+  --ck-color-base-focus-shadow: color-mix(in srgb, var(--ring) 20%, transparent);
+  --ck-color-base-focus-shadow-faded: color-mix(in srgb, var(--ring) 10%, transparent);
+  --ck-color-base-error: var(--destructive);
+  --ck-color-base-warning: var(--warning);
+  --ck-color-base-success: var(--success);
+  --ck-color-interactive-primary-text: var(--primary-foreground);
+  --ck-color-engine-placeholder-text: var(--muted-foreground);
+  --ck-color-link-default: var(--primary);
+  --ck-focus-border-color: var(--ring);
+  --ck-powered-by-background: var(--card);
+  --ck-powered-by-text-color: var(--muted-foreground);
+
+  --ck-content-font-family: var(--font-inter), system-ui, sans-serif;
+  --ck-content-font-size: 0.875rem;
+  --ck-content-font-color: var(--foreground);
+  --ck-content-line-height: 1.6;
+}
+
+.rich-text-editor .ck-editor__editable.ck-content {
+  min-height: 12rem;
+}
+
+.rich-text-editor .ck-content .table.ck-widget table,
+.rich-text-editor .ck-content .table.ck-widget th,
+.rich-text-editor .ck-content .table.ck-widget td {
+  border-color: var(--border);
+}
+
+.rich-text-editor .ck-content .table.ck-widget th {
+  background: var(--muted);
+}
+
+.rich-text-editor[data-invalid] .ck-editor__editable.ck-content {
+  border-color: var(--destructive);
+}

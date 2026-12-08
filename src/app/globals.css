@@ -1,0 +1,328 @@
+@import "tailwindcss";
+
+/* Dark mode only via .dark class — ignore OS prefers-color-scheme */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f8fafc;
+  --foreground: #1f2937;
+  --card: #ffffff;
+  --card-foreground: #1f2937;
+  --popover: rgba(255, 255, 255, 0.85);
+  --popover-foreground: #1f2937;
+  --primary: #0b7914;
+  --primary-foreground: #ffffff;
+  --secondary: #efbf00;
+  --secondary-foreground: #1f2937;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #f1f5f9;
+  --accent-foreground: #1f2937;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #0b7914;
+  --radius: 0.625rem;
+  --pesantren-green: #0b7914;
+  --pesantren-gold: #efbf00;
+  --sidebar: #ffffff;
+  --map-empty: #e2e8f0;
+  --map-low: #b8f5c0;
+  --map-mid: #56d869;
+  --map-high: #0e6b16;
+  --map-line: #4a7766;
+
+  --primary-50: #f0fdf1;
+  --primary-100: #dcfbdf;
+  --primary-200: #b8f5c0;
+  --primary-300: #8aea98;
+  --primary-400: #56d869;
+  --primary-500: #0b7914;
+  --primary-600: #0e6b16;
+  --primary-700: #125e18;
+  --primary-800: #155119;
+  --primary-900: #17431a;
+
+  --info: oklch(50% 0.134 242.749);
+  --info-soft: oklch(97.7% 0.013 236.62);
+  --info-border: oklch(90.1% 0.058 230.902);
+  --info-strong: oklch(39.1% 0.09 240.876);
+  --success: var(--primary);
+  --success-soft: var(--primary-50);
+  --success-border: var(--primary-200);
+  --success-strong: var(--primary-800);
+  --warning: oklch(55.4% 0.135 66.442);
+  --warning-soft: oklch(98.7% 0.022 95.277);
+  --warning-border: oklch(92.4% 0.12 95.746);
+  --warning-solid: oklch(76.9% 0.188 70.08);
+  /* Teks dan ikon di atas warning-solid. Putih hanya 2,2:1 di atas kuning ini. */
+  --warning-solid-foreground: oklch(27.9% 0.077 45.635);
+  --warning-strong: oklch(47.6% 0.114 61.907);
+  --severe: oklch(55.3% 0.195 38.402);
+  --severe-soft: oklch(98% 0.016 73.684);
+  --severe-border: oklch(90.1% 0.076 70.697);
+  --severe-strong: oklch(47% 0.157 37.304);
+  --danger: oklch(51.4% 0.222 16.935);
+  --danger-soft: oklch(96.9% 0.015 12.422);
+  --danger-border: oklch(89.2% 0.058 10.001);
+  --danger-strong: oklch(41% 0.159 10.272);
+  --done: oklch(47% 0.06 50);
+  --done-soft: oklch(97% 0.01 60);
+  --done-border: oklch(89% 0.035 60);
+  --done-strong: oklch(39% 0.05 50);
+}
+
+.dark {
+  --background: #22272e;
+  --foreground: #cdd9e5;
+  --card: #1c2128;
+  --card-foreground: #cdd9e5;
+  --popover: rgba(45, 51, 59, 0.9);
+  --popover-foreground: #cdd9e5;
+  --primary: #57ab5a;
+  --primary-foreground: #0f2412;
+  --secondary: #c69026;
+  --secondary-foreground: #1c2128;
+  --muted: #2d333b;
+  --muted-foreground: #909dab;
+  --accent: #2d333b;
+  --accent-foreground: #cdd9e5;
+  --destructive: #e5534b;
+  --destructive-foreground: #ffffff;
+  --border: #323B47;
+  --card-border: #252C35;
+  --input: #444c56;
+  --ring: #57ab5a;
+  --sidebar: #1c2128;
+  --pesantren-green: #57ab5a;
+  --pesantren-gold: #c69026;
+  --map-empty: #373e47;
+  --map-low: #245829;
+  --map-mid: #347d39;
+  --map-high: #57ab5a;
+  --map-line: #6b9e8c;
+
+  --primary-50: #233529;
+  --primary-100: #1b4721;
+  --primary-200: #245829;
+  --primary-300: #2b6a30;
+  --primary-400: #347d39;
+  --primary-500: #57ab5a;
+  --primary-600: #6bc46d;
+  --primary-700: #8ddb8c;
+  --primary-800: #b4f1b4;
+  --primary-900: #dcfbdf;
+
+  --info: #539bf5;
+  --info-soft: rgba(65, 132, 228, 0.15);
+  --info-border: rgba(65, 132, 228, 0.4);
+  --info-strong: #c6e6ff;
+  --warning: #c69026;
+  --warning-soft: rgba(174, 124, 20, 0.15);
+  --warning-border: rgba(174, 124, 20, 0.4);
+  --warning-solid: #c69026;
+  --warning-solid-foreground: #1c2128;
+  --warning-strong: #fbe090;
+  --severe: #e0823d;
+  --severe-soft: rgba(204, 107, 44, 0.15);
+  --severe-border: rgba(204, 107, 44, 0.4);
+  --severe-strong: #ffddb0;
+  --danger: #f47067;
+  --danger-soft: rgba(229, 83, 75, 0.15);
+  --danger-border: rgba(229, 83, 75, 0.4);
+  --danger-strong: #ffb8b0;
+  --done: #c7a585;
+  --done-soft: rgba(170, 130, 95, 0.15);
+  --done-border: rgba(170, 130, 95, 0.4);
+  --done-strong: #efdcc8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-card-border: var(--card-border);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-pesantren-green: var(--pesantren-green);
+  --color-pesantren-gold: var(--pesantren-gold);
+
+  /* Primary - Green */
+  --color-primary-50: var(--primary-50);
+  --color-primary-100: var(--primary-100);
+  --color-primary-200: var(--primary-200);
+  --color-primary-300: var(--primary-300);
+  --color-primary-400: var(--primary-400);
+  --color-primary-500: var(--primary-500);
+  --color-primary-600: var(--primary-600);
+  --color-primary-700: var(--primary-700);
+  --color-primary-800: var(--primary-800);
+  --color-primary-900: var(--primary-900);
+
+  /* Secondary - Gold */
+  --color-secondary-50: #fffaeb;
+  --color-secondary-100: #fff3cc;
+  --color-secondary-200: #ffe799;
+  --color-secondary-300: #ffd75c;
+  --color-secondary-400: #f7cb29;
+  --color-secondary-500: #efbf00;
+  --color-secondary-600: #cca300;
+  --color-secondary-700: #a98700;
+  --color-secondary-800: #866900;
+  --color-secondary-900: #634d02;
+
+  /* Warna status: dipakai Alert, Badge, dan StatCard */
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-border: var(--info-border);
+  --color-info-strong: var(--info-strong);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-border: var(--success-border);
+  --color-success-strong: var(--success-strong);
+
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-warning-solid: var(--warning-solid);
+  --color-warning-solid-foreground: var(--warning-solid-foreground);
+  --color-warning-strong: var(--warning-strong);
+
+  --color-severe: var(--severe);
+  --color-severe-soft: var(--severe-soft);
+  --color-severe-border: var(--severe-border);
+  --color-severe-strong: var(--severe-strong);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-border: var(--danger-border);
+  --color-danger-strong: var(--danger-strong);
+
+  --color-done: var(--done);
+  --color-done-soft: var(--done-soft);
+  --color-done-border: var(--done-border);
+  --color-done-strong: var(--done-strong);
+
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-inter);
+  --text-2xs: 0.6875rem;
+  /* Skala radius: item 6px, kontrol 8px, kotak 10px, tabel 12px, kartu 14px, dialog 16px. */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 4px);
+  --radius-3xl: calc(var(--radius) + 6px);
+
+  --animate-page-header: page-header-in 0.3s ease-out;
+
+  @keyframes page-header-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+}
+
+body {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(
+      ellipse 80% 55% at 10% -5%,
+      rgba(255, 255, 255, 0.95),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 65% 45% at 100% 0%,
+      rgba(241, 245, 249, 0.9),
+      transparent 50%
+    );
+  background-attachment: fixed;
+  color: var(--foreground);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+.dark body {
+  background-image: none;
+}
+
+/* Panel warna merek: hijaunya tetap, tidak ikut tema */
+.brand-panel {
+  --primary-100: #dcfbdf;
+  --primary-200: #b8f5c0;
+  --primary-500: #0b7914;
+  --primary-600: #0e6b16;
+  --primary-700: #125e18;
+  --primary-800: #155119;
+  --primary-900: #17431a;
+  --primary-foreground: #ffffff;
+}
+
+/** Sidebar active item — pill mint bg (avoids Tailwind primary/opacity ambiguity) */
+.sidebar-nav-active {
+  background-color: var(--color-primary-50);
+  color: var(--color-primary-600);
+}
+
+.sidebar-nav-active > span,
+.sidebar-nav-active .sidebar-nav-label {
+  color: var(--color-primary-600);
+  font-weight: 500;
+}
+
+/* Cetak Berita Acara Pendataan: hanya area dokumen yang dicetak */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .bap-print-area,
+  .bap-print-area *,
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .bap-print-area,
+  .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    /* Kertas selalu terang, meski aplikasi sedang mode gelap */
+    --foreground: #1f2937;
+    --card: #ffffff;
+    --card-foreground: #1f2937;
+    --muted: #f1f5f9;
+    --muted-foreground: #64748b;
+    --border: #e2e8f0;
+    --primary: #0b7914;
+    color: var(--foreground);
+    color-scheme: light;
+  }
+}

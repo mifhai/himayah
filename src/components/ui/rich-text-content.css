@@ -1,0 +1,78 @@
+/* Tipografi teks berformat, sama di area tulis editor dan di tampilan baca. */
+.rich-text-content {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--foreground);
+  overflow-wrap: break-word;
+}
+
+.rich-text-content > :first-child {
+  margin-top: 0;
+}
+
+.rich-text-content > :last-child {
+  margin-bottom: 0;
+}
+
+:is(.rich-text-content, .rich-text-editor .ck-content) p {
+  margin-block: 0.5em;
+}
+
+:is(.rich-text-content, .rich-text-editor .ck-content) :is(ul, ol) {
+  margin-block: 0.5em;
+  padding-inline-start: 1.5em;
+}
+
+.rich-text-content ul {
+  list-style-type: disc;
+}
+
+.rich-text-content ol {
+  list-style-type: decimal;
+}
+
+:is(.rich-text-content, .rich-text-editor .ck-content) h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-block: 1em 0.5em;
+}
+
+:is(.rich-text-content, .rich-text-editor .ck-content) h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-block: 1em 0.5em;
+}
+
+:is(.rich-text-content, .rich-text-editor .ck-content) a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+:is(.rich-text-content, .rich-text-editor .ck-content) blockquote {
+  margin-inline: 0;
+  padding-inline: 1.5em;
+  border-left: 5px solid var(--border);
+  font-style: italic;
+}
+
+.rich-text-content figure {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.9em auto;
+  overflow-x: auto;
+}
+
+.rich-text-content th,
+.rich-text-content td {
+  min-width: 2em;
+  padding: 0.4em;
+  border: 1px solid var(--border);
+}
+
+.rich-text-content th {
+  background: var(--muted);
+  font-weight: 700;
+  text-align: start;
+}
