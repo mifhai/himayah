@@ -2,6 +2,9 @@
 export const IMAGES = {
   logo: "/images/logo.png",
   logoOnly: "/images/logo-only.png",
+  /** Versi vektor dari dua berkas di atas, untuk tampilan yang perlu tajam di semua ukuran atau dipakai sebagai topeng CSS */
+  logoVector: "/images/logo.svg",
+  logoOnlyVector: "/images/logo-only.svg",
 } as const;
 
 export const IMAGE_ALT = {

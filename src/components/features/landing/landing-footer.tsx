@@ -1,0 +1,101 @@
+import { ArrowUpIcon, LoginIcon } from "@/components/icons";
+import { cn } from "@/lib/utils";
+import { HELP_CONTACTS, LANDING_NAV, LEGAL_BASIS, MODULES } from "./content";
+import { LANDING_CONTAINER } from "./css-vars";
+import styles from "./landing.module.css";
+import { MagneticLink } from "./magnetic-link";
+import { SiramaLogo } from "./sirama-logo";
+import { StarLattice } from "./star-lattice";
+
+/** Tahun di baris hak cipta; halaman ini statis, jadi dihitung saat dibangun. */
+const YEAR = new Date().getFullYear();
+
+const EXPLORE_LINKS = [{ id: "prinsip", label: "Prinsip" }, ...LANDING_NAV.filter((item) => item.id !== "bantuan")];
+
+export function LandingFooter() {
+  return (
+    <footer className={styles.footer}>
+      <StarLattice id="footer-lattice" className={styles.footerLattice} />
+      <div className={cn(LANDING_CONTAINER, "relative")}>
+        <div className={styles.footerLead}>
+          <p className={cn(styles.footerStatement, styles.reveal)} data-reveal="">
+            Pesantren yang aman tumbuh dari <em className={styles.emphasis}>kepedulian bersama.</em>
+          </p>
+          <div className="flex flex-wrap gap-3 lg:justify-end">
+            <MagneticLink href="/dashboard" size="lg" icon={<LoginIcon size={18} />}>
+              Masuk ke SIRAMA
+            </MagneticLink>
+            <MagneticLink href="#bantuan" size="lg" variant="light">
+              Hubungi bantuan
+            </MagneticLink>
+          </div>
+        </div>
+
+        <div className={styles.footerGrid}>
+          <div className="sm:col-span-2 lg:col-span-5">
+            <SiramaLogo tone="reversed" className={styles.footerLogo} />
+            <p className={styles.footerOwner}>Direktorat Jenderal Pesantren, Kementerian Agama Republik Indonesia</p>
+          </div>
+
+          <nav aria-labelledby="footer-jelajahi" className="lg:col-span-2 lg:col-start-7">
+            <h2 id="footer-jelajahi" className={styles.footerHeading}>
+              Jelajahi
+            </h2>
+            <ul className={styles.footerLinks}>
+              {EXPLORE_LINKS.map((item) => (
+                <li key={item.id}>
+                  <a href={`#${item.id}`}>{item.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-labelledby="footer-modul" className="lg:col-span-2">
+            <h2 id="footer-modul" className={styles.footerHeading}>
+              Modul
+            </h2>
+            <ul className={styles.footerLinks}>
+              {MODULES.map((module) => (
+                <li key={module.key}>
+                  <a href="#modul">SAFE{module.suffix}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="lg:col-span-2">
+            <h2 className={styles.footerHeading}>Bantuan</h2>
+            <ul className={styles.footerLinks}>
+              {HELP_CONTACTS.map((contact) => (
+                <li key={contact.name}>
+                  <a
+                    href={contact.href}
+                    {...(contact.kind === "whatsapp" ? { target: "_blank", rel: "noopener noreferrer" } : null)}
+                  >
+                    {contact.name}
+                    <span className={styles.footerLinkMeta}>
+                      {contact.channel} <span className="whitespace-nowrap">{contact.number}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <p className={styles.footerBasis}>Mengacu pada {LEGAL_BASIS}.</p>
+
+        <div className={styles.footerBottom}>
+          <p>© {YEAR} SIRAMA, Direktorat Jenderal Pesantren</p>
+          <a href="#top" className={styles.backToTop}>
+            Kembali ke atas
+            <ArrowUpIcon size={16} />
+          </a>
+        </div>
+      </div>
+      <p aria-hidden="true" className={styles.footerWordmark}>
+        SIRAMA
+      </p>
+    </footer>
+  );
+}

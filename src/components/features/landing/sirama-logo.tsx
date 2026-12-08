@@ -1,0 +1,72 @@
+import Image from "next/image";
+import type { CSSProperties } from "react";
+import { IMAGE_ALT, IMAGES } from "@/lib/constants/images";
+import { cn } from "@/lib/utils";
+import styles from "./landing.module.css";
+
+/** Ukuran viewBox `logo.svg`: lambang menempati lebar 500 dari 2357, tingginya 600. */
+const LOGO_WIDTH = 2357;
+const LOGO_HEIGHT = 600;
+const EMBLEM_WIDTH = 500;
+
+/** Tulisan logo diambil dari `logo.svg` sebagai topeng, jadi bentuk hurufnya sama persis dengan logonya. */
+const WORD_MASK: CSSProperties = {
+  WebkitMaskImage: `url(${IMAGES.logoVector})`,
+  maskImage: `url(${IMAGES.logoVector})`,
+};
+
+/**
+ * Logo SIRAMA dari `public/images`, tanpa diubah.
+ * - `color`: `logo.svg` apa adanya, untuk latar terang.
+ * - `reversed`: untuk latar gelap. Lambangnya tetap berwarna (`logo-only.svg`), tulisannya krem.
+ * - `header`: keduanya, dan kepala halaman memilih sesuai latarnya (lihat `.header .logo` di CSS).
+ */
+export function SiramaLogo({
+  tone,
+  className,
+  eager = false,
+  decorative = false,
+}: {
+  tone: "color" | "reversed" | "header";
+  className?: string;
+  /** Logo di atas lipatan: dimuat segera, tidak ditunda */
+  eager?: boolean;
+  /** Namanya sudah diberikan induknya, mis. tautan berlabel */
+  decorative?: boolean;
+}) {
+  const loading = eager ? "eager" : undefined;
+
+  return (
+    <span
+      className={cn(styles.logo, className)}
+      data-tone={tone}
+      {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": IMAGE_ALT.logo })}
+    >
+      {tone !== "reversed" ? (
+        <Image
+          src={IMAGES.logoVector}
+          alt=""
+          width={LOGO_WIDTH}
+          height={LOGO_HEIGHT}
+          unoptimized
+          loading={loading}
+          className={styles.logoColor}
+        />
+      ) : null}
+      {tone !== "color" ? (
+        <span className={styles.logoReversed}>
+          <Image
+            src={IMAGES.logoOnlyVector}
+            alt=""
+            width={EMBLEM_WIDTH}
+            height={LOGO_HEIGHT}
+            unoptimized
+            loading={loading}
+            className={styles.logoEmblem}
+          />
+          <span className={styles.logoWord} style={WORD_MASK} />
+        </span>
+      ) : null}
+    </span>
+  );
+}

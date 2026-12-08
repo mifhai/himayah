@@ -1,0 +1,2300 @@
+/*
+ * Landing page publik SIRAMA. Warna dari token `--landing-*` di src/app/globals.css dan huruf judul
+ * dari `--font-display`. Gerak dimatikan bila akar bertanda `data-motion="off"` (tombol jeda), atau
+ * bila perangkat meminta gerak dikurangi selama pengguna belum memilih (`data-motion="auto"`).
+ * Aturan tanpa gerak ada di akhir berkas supaya menang atas aturan animasi.
+ */
+
+.root {
+  /* Diisi di elemen ini, tempat `--font-instrument-serif` dari next/font dipasang. */
+  --font-display: var(--font-instrument-serif), Georgia, serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --emphasis-color: var(--landing-gold-strong);
+  --focus-ring: var(--landing-gold-strong);
+  overflow-x: clip;
+  background: var(--landing-paper);
+  color: var(--landing-ink);
+}
+
+.root :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Judul atau isi yang menerima fokus lewat skrip (menu, tautan lewati) tidak perlu cincin fokus. */
+.root [tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* ---------- Teks bersama ---------- */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--landing-gold-strong);
+}
+
+.eyebrow::before {
+  content: "";
+  flex: none;
+  width: 1.75rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.eyebrowOnDeep {
+  color: var(--landing-gold);
+}
+
+.sectionTitle {
+  margin-top: 1.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 6vw, 5.25rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.emphasis {
+  font-style: italic;
+  color: var(--emphasis-color);
+}
+
+.lead {
+  font-size: clamp(1.0625rem, 1.25vw, 1.25rem);
+  line-height: 1.7;
+  color: var(--landing-ink-soft);
+  text-wrap: pretty;
+}
+
+.leadOnDeep {
+  color: var(--landing-mist);
+}
+
+/* ---------- Logo ---------- */
+
+/* Rasio logo.svg (2357 x 600). Lapisan berwarna dan lapisan terbalik saling menumpuk. */
+.logo {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  height: 2.5rem;
+  aspect-ratio: 2357 / 600;
+}
+
+.logoColor,
+.logoReversed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.4s;
+}
+
+.logoReversed {
+  display: flex;
+}
+
+.logoEmblem {
+  width: auto;
+  height: 100%;
+}
+
+/* Sisa lebar sesudah lambang, berisi tulisan logo yang dipotong dari kanan logo.svg. */
+.logoWord {
+  flex: 1;
+  background-color: var(--landing-on-deep);
+  -webkit-mask-position: right center;
+  mask-position: right center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: auto 100%;
+  mask-size: auto 100%;
+}
+
+/* ---------- Kata demi kata dan muncul saat digulir ---------- */
+
+.word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* Ruang untuk kaki huruf dan huruf miring, tanpa menggeser baris. */
+  padding: 0.08em 0.08em 0.16em 0;
+  margin: -0.08em -0.08em -0.16em 0;
+}
+
+.wordInner {
+  display: inline-block;
+}
+
+.revealWords .wordInner {
+  transition: transform 1.1s var(--ease-out);
+  transition-delay: calc(var(--w, 0) * 60ms);
+}
+
+.introWord {
+  animation: introWord 1.4s var(--ease-out) both;
+  animation-delay: calc(250ms + var(--w, 0) * 75ms);
+}
+
+@keyframes introWord {
+  from {
+    transform: translate3d(0, 115%, 0);
+  }
+}
+
+.reveal {
+  transition:
+    opacity 1s var(--ease-out),
+    transform 1.2s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 120ms);
+}
+
+/* Disembunyikan hanya bila JavaScript jalan; tanpa itu semua isi langsung tampil. */
+@media (scripting: enabled) {
+  .reveal:not([data-revealed]) {
+    opacity: 0;
+    transform: translate3d(0, 2rem, 0);
+  }
+
+  .revealWords:not([data-revealed]) .wordInner {
+    transform: translate3d(0, 115%, 0);
+  }
+
+  .stairs:not([data-revealed]) .stairStep {
+    transform: scaleY(0.04);
+  }
+
+  .stairs:not([data-revealed]) .stairOrb {
+    opacity: 0;
+  }
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  --emphasis-color: var(--landing-gold);
+  --focus-ring: var(--landing-gold);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--landing-deep);
+  color: var(--landing-on-deep);
+}
+
+.heroSky {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(55% 45% at 74% 44%, color-mix(in oklab, var(--landing-gold) 13%, transparent), transparent 70%),
+    radial-gradient(80% 50% at 50% 108%, color-mix(in oklab, var(--landing-green) 34%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--landing-deep) 0%, color-mix(in oklab, var(--landing-deep) 84%, var(--landing-green)) 100%);
+}
+
+.heroLattice {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  color: var(--landing-gold);
+  opacity: 0.08;
+  -webkit-mask-image: radial-gradient(55% 55% at 74% 44%, #000, transparent 75%);
+  mask-image: radial-gradient(55% 55% at 74% 44%, #000, transparent 75%);
+}
+
+.heroCanvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: translate3d(0, calc(var(--hero-progress, 0) * 90px), 0);
+}
+
+.heroSilhouette {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 130px;
+  pointer-events: none;
+}
+
+.heroContent {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  /* Di bawah 1024px bintang ada di atas teks; letaknya dihitung di particle-field.ts. */
+  padding-top: max(300px, 40svh);
+  padding-bottom: 150px;
+  opacity: calc(1 - var(--hero-progress, 0) * 1.2);
+  transform: translate3d(0, calc(var(--hero-progress, 0) * -70px), 0);
+}
+
+.heroCopy {
+  max-width: 40rem;
+}
+
+.heroTitle {
+  margin-top: 1.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(3.1rem, 6.3vw, 6rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.heroLead {
+  max-width: 34rem;
+  margin-top: 1.75rem;
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  line-height: 1.7;
+  color: var(--landing-mist);
+  text-wrap: pretty;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2.25rem;
+}
+
+.heroIntro {
+  animation: introFade 1.2s var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+
+@keyframes introFade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.5rem, 0);
+  }
+}
+
+.hero[data-intro="done"] :is(.heroIntro, .introWord) {
+  animation: none;
+}
+
+.scrollCue {
+  position: absolute;
+  right: clamp(1.25rem, 4vw, 3rem);
+  bottom: 1.5rem;
+  z-index: 2;
+  /* Di ponsel hero lebih tinggi dari layar dan tanda ini menutupi siluet, jadi baru tampil dari 640px. */
+  display: none;
+  align-items: center;
+  gap: 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--landing-mist);
+  transition: color 0.3s;
+}
+
+.scrollCue:hover {
+  color: var(--landing-on-deep);
+}
+
+.scrollCueLine {
+  position: relative;
+  width: 1px;
+  height: 2.75rem;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--landing-on-deep) 22%, transparent);
+}
+
+.scrollCueLine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--landing-gold);
+  transform: translateY(-100%);
+  animation: scrollCue 2.4s var(--ease-in-out) infinite;
+}
+
+@keyframes scrollCue {
+  0% {
+    transform: translateY(-100%);
+  }
+  55% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .heroSky {
+    background:
+      radial-gradient(70% 28% at 50% 24%, color-mix(in oklab, var(--landing-gold) 14%, transparent), transparent 70%),
+      radial-gradient(90% 40% at 50% 108%, color-mix(in oklab, var(--landing-green) 34%, transparent), transparent 72%),
+      linear-gradient(180deg, var(--landing-deep) 0%, color-mix(in oklab, var(--landing-deep) 84%, var(--landing-green)) 100%);
+  }
+
+  .heroLattice {
+    -webkit-mask-image: radial-gradient(85% 32% at 50% 24%, #000, transparent 75%);
+    mask-image: radial-gradient(85% 32% at 50% 24%, #000, transparent 75%);
+  }
+}
+
+@media (min-width: 640px) {
+  .scrollCue {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 768px) {
+  .heroSilhouette {
+    height: clamp(180px, max(28vh, 19vw), 420px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .heroContent {
+    align-items: center;
+    padding-top: 140px;
+    padding-bottom: clamp(200px, 30vh, 360px);
+  }
+
+  .heroCopy {
+    max-width: min(56%, 47rem);
+  }
+}
+
+/* Siluet pesantren: lapis jauh lebih terang (kabut), lapis depan paling gelap. */
+
+.silhouetteFar {
+  fill: color-mix(in oklab, var(--landing-deep) 78%, var(--landing-mist));
+  transform: translate3d(0, calc(var(--hero-progress, 0) * 46px), 0);
+}
+
+.silhouetteMid {
+  color: color-mix(in oklab, var(--landing-deep) 72%, black);
+  fill: currentColor;
+  transform: translate3d(0, calc(var(--hero-progress, 0) * 22px), 0);
+}
+
+.silhouetteFront {
+  fill: color-mix(in oklab, var(--landing-deep) 52%, black);
+}
+
+.lamps {
+  fill: var(--landing-gold);
+}
+
+.lampDim {
+  fill-opacity: 0.14;
+}
+
+.lampTwinkle {
+  animation: lampTwinkle 6s ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+}
+
+@keyframes lampTwinkle {
+  0%,
+  100% {
+    fill-opacity: 1;
+  }
+  50% {
+    fill-opacity: 0.3;
+  }
+}
+
+/* ---------- Bagian ---------- */
+
+.sheet {
+  --emphasis-color: var(--landing-gold-strong);
+  --focus-ring: var(--landing-gold-strong);
+  position: relative;
+  z-index: 1;
+  margin-top: -2.5rem;
+  padding-block: clamp(6rem, 12vw, 11rem);
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--landing-paper);
+  color: var(--landing-ink);
+}
+
+.onDeep {
+  --emphasis-color: var(--landing-gold);
+  --focus-ring: var(--landing-gold);
+  position: relative;
+  padding-block: clamp(6rem, 12vw, 11rem) calc(clamp(6rem, 12vw, 11rem) + 2.5rem);
+  background: var(--landing-deep);
+  color: var(--landing-on-deep);
+}
+
+.plain {
+  --emphasis-color: var(--landing-gold-strong);
+  --focus-ring: var(--landing-gold-strong);
+  position: relative;
+  background: var(--landing-paper);
+  color: var(--landing-ink);
+}
+
+@media (min-width: 640px) {
+  .sheet {
+    border-radius: 2.5rem 2.5rem 0 0;
+  }
+}
+
+/* ---------- Prinsip (marquee) ---------- */
+
+.principles {
+  --focus-ring: var(--landing-gold);
+  position: relative;
+  padding: 3.5rem 0 6rem;
+  border-top: 1px solid color-mix(in oklab, var(--landing-on-deep) 10%, transparent);
+  background: var(--landing-deep);
+  color: var(--landing-on-deep);
+}
+
+.principlesHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+}
+
+.principlesNote {
+  max-width: 26rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--landing-mist);
+}
+
+.marquee {
+  margin-top: 2.25rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.marqueeTrack {
+  display: flex;
+  width: max-content;
+  animation: marquee 52s linear infinite;
+}
+
+.marqueeGroup {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marqueeItem {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: clamp(1.5rem, 3.5vw, 3.5rem);
+  padding-right: clamp(1.5rem, 3.5vw, 3.5rem);
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 7vw, 6.5rem);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.marqueeItem:nth-child(even) {
+  font-style: italic;
+  color: var(--landing-gold);
+}
+
+.marqueeStar {
+  flex: none;
+  width: clamp(1.25rem, 2.4vw, 2.25rem);
+  height: clamp(1.25rem, 2.4vw, 2.25rem);
+  fill: var(--landing-gold);
+  opacity: 0.8;
+}
+
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ---------- Modul ---------- */
+
+.moduleList {
+  display: grid;
+  gap: 1.5rem;
+  margin: clamp(3.5rem, 7vw, 6rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiltScene {
+  height: 100%;
+  perspective: 1200px;
+}
+
+.tiltCard {
+  --lift: 0;
+  position: relative;
+  height: 100%;
+  border-radius: 1rem;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+}
+
+.tiltCard[data-tilting] {
+  --lift: 1;
+}
+
+.glare {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(28rem circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.22), transparent 45%);
+  mix-blend-mode: soft-light;
+  transition: opacity 0.5s;
+}
+
+.tiltCard[data-tilting] .glare {
+  opacity: 1;
+}
+
+.moduleCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--landing-sand);
+  border-radius: 1rem;
+  background: var(--landing-cream);
+  box-shadow: 0 30px 60px -40px color-mix(in oklab, var(--landing-deep) 45%, transparent);
+  transform-style: preserve-3d;
+  transition: box-shadow 0.5s var(--ease-out);
+}
+
+.tiltCard[data-tilting] .moduleCard {
+  box-shadow: 0 50px 80px -40px color-mix(in oklab, var(--landing-deep) 55%, transparent);
+}
+
+.moduleVisual {
+  position: relative;
+  margin: 0.625rem 0.625rem 0;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: radial-gradient(
+    120% 90% at 50% 100%,
+    color-mix(in oklab, var(--landing-green) 32%, var(--landing-deep)),
+    var(--landing-deep) 72%
+  );
+  color: var(--landing-gold);
+  transform: translateZ(calc(var(--lift) * 28px));
+  transition: transform 0.5s var(--ease-out);
+}
+
+.moduleIndex {
+  position: absolute;
+  top: 0.875rem;
+  left: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--landing-mist);
+}
+
+.moduleBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.75rem 1.75rem 1.875rem;
+  transform: translateZ(calc(var(--lift) * 16px));
+  transition: transform 0.5s var(--ease-out);
+}
+
+.moduleName {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--landing-ink);
+}
+
+.moduleNameSafe {
+  color: var(--landing-gold-strong);
+}
+
+.moduleTagline {
+  margin-top: 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 2.6vw, 2.4rem);
+  line-height: 1.05;
+}
+
+.moduleText {
+  flex: 1;
+  margin-top: 0.875rem;
+  line-height: 1.7;
+  color: var(--landing-ink-soft);
+}
+
+.moduleLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  margin-top: 1.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--landing-ink) 25%, transparent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    border-color 0.3s,
+    gap 0.3s;
+}
+
+.moduleLink:hover {
+  gap: 0.75rem;
+  border-color: var(--landing-ink);
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .moduleItem {
+    width: 100%;
+    max-width: 38rem;
+  }
+
+  .moduleItem:nth-child(2) {
+    justify-self: end;
+  }
+}
+
+@media (min-width: 1024px) {
+  .moduleList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .moduleItem:nth-child(2) {
+    margin-top: 4.5rem;
+  }
+
+  .moduleItem:nth-child(3) {
+    margin-top: 9rem;
+  }
+}
+
+/* Gambar modul */
+
+.visualSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.visualBase {
+  fill: none;
+  stroke: color-mix(in oklab, var(--landing-mist) 35%, transparent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.guardDome {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: guardDome 7s var(--ease-in-out) infinite both;
+  animation-delay: calc(var(--i, 0) * 0.35s);
+}
+
+@keyframes guardDome {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  34%,
+  82% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  96%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.guardStar {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe 3.5s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+.guardPulse {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulseRing 3.5s var(--ease-out) infinite;
+}
+
+@keyframes pulseRing {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+.laporPath {
+  fill: none;
+  stroke: color-mix(in oklab, var(--landing-mist) 55%, transparent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 7;
+  animation: dashFlow 1.6s linear infinite;
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -9;
+  }
+}
+
+.laporBubble {
+  fill: color-mix(in oklab, var(--landing-mist) 16%, transparent);
+  stroke: var(--landing-mist);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.laporDot {
+  fill: var(--landing-on-deep);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: typing 1.4s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.18s);
+}
+
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.laporShield {
+  fill: currentColor;
+  fill-opacity: 0.2;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  animation: shieldGlow 5s ease-in-out infinite;
+}
+
+@keyframes shieldGlow {
+  0%,
+  56% {
+    fill-opacity: 0;
+  }
+  64%,
+  88% {
+    fill-opacity: 0.2;
+  }
+  100% {
+    fill-opacity: 0;
+  }
+}
+
+.laporCheck {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: checkDraw 5s var(--ease-out) infinite;
+}
+
+@keyframes checkDraw {
+  0%,
+  58% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  72%,
+  90% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.laporTravelX {
+  animation: travelX 5s linear infinite;
+}
+
+.laporTravelY {
+  animation: travelY 5s linear infinite;
+}
+
+.laporTraveler {
+  fill: var(--landing-gold);
+  opacity: 0;
+  animation: travelFade 5s linear infinite;
+}
+
+.laporGlow {
+  fill-opacity: 0.25;
+}
+
+@keyframes travelX {
+  0%,
+  18% {
+    transform: translateX(100px);
+  }
+  58%,
+  100% {
+    transform: translateX(220px);
+  }
+}
+
+@keyframes travelY {
+  0%,
+  18% {
+    transform: translateY(112px);
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.45, 1);
+  }
+  38% {
+    transform: translateY(70px);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.7, 0.4);
+  }
+  58%,
+  100% {
+    transform: translateY(108px);
+  }
+}
+
+@keyframes travelFade {
+  0%,
+  16% {
+    opacity: 0;
+  }
+  21%,
+  54% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.indeksBar,
+.indeksBarTop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: barGrow 7s var(--ease-out) infinite both;
+  animation-delay: calc(var(--i, 0) * 0.16s);
+}
+
+.indeksBar {
+  fill: color-mix(in oklab, var(--landing-mist) 34%, transparent);
+}
+
+.indeksBarTop {
+  fill: var(--landing-gold);
+}
+
+@keyframes barGrow {
+  0% {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+  22%,
+  86% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: scaleY(1);
+  }
+}
+
+.indeksLine {
+  fill: none;
+  stroke: var(--landing-on-deep);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: lineDraw 7s var(--ease-in-out) infinite both;
+}
+
+@keyframes lineDraw {
+  0%,
+  26% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  50%,
+  86% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  96%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.indeksStar {
+  fill: var(--landing-gold);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: starPop 7s var(--ease-out) infinite both;
+}
+
+@keyframes starPop {
+  0%,
+  48% {
+    opacity: 0;
+    transform: scale(0) rotate(-45deg);
+  }
+  58%,
+  86% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* ---------- Alur penanganan ---------- */
+
+.rosette {
+  display: none;
+}
+
+.timeline {
+  --progress: 0;
+  position: relative;
+}
+
+/* Lintasan garis, dari titik langkah pertama sampai titik terakhir (ujung bawahnya diatur recovery-timeline.tsx). */
+.timelineRail {
+  position: absolute;
+  top: 1.5rem;
+  bottom: 0;
+  left: 1.5rem;
+  width: 0;
+  container-type: size;
+}
+
+.timelineRail::before,
+.timelineFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  border-radius: 2px;
+}
+
+.timelineRail::before {
+  content: "";
+  background: color-mix(in oklab, var(--landing-on-deep) 14%, transparent);
+}
+
+.timelineFill {
+  background: linear-gradient(180deg, var(--landing-gold), color-mix(in oklab, var(--landing-gold) 55%, var(--landing-green)));
+  transform: scaleY(var(--progress));
+  transform-origin: top;
+}
+
+.timelineHead {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: -0.4375rem 0 0 -0.4375rem;
+  border-radius: 50%;
+  background: var(--landing-gold);
+  box-shadow:
+    0 0 0 6px color-mix(in oklab, var(--landing-gold) 18%, transparent),
+    0 0 28px 6px color-mix(in oklab, var(--landing-gold) 40%, transparent);
+  opacity: clamp(0, calc(var(--progress) * 40), 1);
+  transform: translate3d(0, calc(var(--progress) * 100cqh), 0);
+}
+
+.timelineList {
+  display: grid;
+  gap: clamp(3rem, 7vw, 5.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timelineStep {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.timelineMarker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid color-mix(in oklab, var(--landing-on-deep) 22%, transparent);
+  border-radius: 50%;
+  background: var(--landing-deep);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1;
+  color: var(--landing-mist);
+  transition:
+    background-color 0.6s,
+    border-color 0.6s,
+    color 0.6s,
+    box-shadow 0.6s,
+    transform 0.6s var(--ease-out);
+}
+
+.timelineStep[data-active="true"] .timelineMarker {
+  border-color: var(--landing-gold);
+  background: var(--landing-gold);
+  color: var(--landing-deep);
+  box-shadow: 0 0 0 0.5rem color-mix(in oklab, var(--landing-gold) 14%, transparent);
+  transform: scale(1.06);
+}
+
+.timelineLabel {
+  padding-top: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--landing-gold);
+}
+
+.timelineTitle {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--landing-mist);
+  transition: color 0.6s;
+}
+
+.timelineStep[data-active="true"] .timelineTitle {
+  color: var(--landing-on-deep);
+}
+
+.timelineText {
+  max-width: 30rem;
+  margin-top: 0.75rem;
+  line-height: 1.7;
+  color: var(--landing-mist);
+}
+
+@media (min-width: 640px) {
+  .timelineStep {
+    gap: 2rem;
+  }
+}
+
+/* Hanya di layar yang cukup tinggi, supaya kolom judul yang lengket tidak terpotong. */
+@media (min-width: 1024px) and (min-height: 900px) {
+  .rosette {
+    display: block;
+    width: min(100%, 15rem);
+    margin-top: 3rem;
+    color: var(--landing-gold);
+    opacity: 0.32;
+    animation: spin 140s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Lima jenjang ---------- */
+
+.stairs {
+  position: relative;
+  padding-top: 4.5rem;
+}
+
+.stairsRow {
+  display: flex;
+  align-items: flex-end;
+  height: clamp(16rem, 30vw, 25rem);
+  padding-right: 0.875rem;
+}
+
+.stairStep {
+  --step: color-mix(in oklab, var(--landing-deep-raised) var(--step-mix, 90%), var(--landing-green));
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--h);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--landing-on-deep);
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  transition: transform 1s var(--ease-out) calc(var(--i, 0) * 110ms);
+}
+
+.stairStep:focus-visible {
+  z-index: 2;
+  outline-color: var(--landing-gold-strong);
+  outline-offset: 4px;
+}
+
+.stairTop {
+  position: absolute;
+  top: -0.625rem;
+  right: -0.875rem;
+  left: 0;
+  height: 0.625rem;
+  background: color-mix(in oklab, var(--step) 55%, var(--landing-mist));
+  clip-path: polygon(0.875rem 0, 100% 0, calc(100% - 0.875rem) 100%, 0 100%);
+  transition: background-color 0.5s;
+}
+
+.stairSide {
+  position: absolute;
+  top: -0.625rem;
+  right: -0.875rem;
+  bottom: 0;
+  width: 0.875rem;
+  background: color-mix(in oklab, var(--step) 65%, black);
+  clip-path: polygon(0 0.625rem, 100% 0, 100% calc(100% - 0.625rem), 0 100%);
+}
+
+.stairFace {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  text-align: left;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--step) 86%, white) 0%, var(--step) 70%);
+  box-shadow: inset 1px 0 0 color-mix(in oklab, var(--landing-on-deep) 8%, transparent);
+  transition: filter 0.4s;
+}
+
+.stairStep:hover .stairFace {
+  filter: brightness(1.12);
+}
+
+.stairStep[aria-selected="true"] .stairTop {
+  background: var(--landing-gold);
+}
+
+.stairStep[aria-selected="true"] .stairFace {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--step) 72%, var(--landing-gold)) 0%, var(--step) 75%);
+}
+
+.stairNumber {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  line-height: 1;
+  color: var(--landing-gold);
+}
+
+.stairStep[aria-selected="true"] .stairNumber {
+  color: var(--landing-on-deep);
+}
+
+.stairName {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.stairOrb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3rem;
+  height: 3rem;
+  margin: -4.25rem 0 0 -1.5rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease 1.1s;
+}
+
+.stairOrb[data-ready="true"] {
+  opacity: 1;
+}
+
+.stairOrbFloat {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: orbFloat 3.2s ease-in-out infinite;
+}
+
+.stairOrbStar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--landing-gold);
+  filter: drop-shadow(0 0 12px color-mix(in oklab, var(--landing-gold) 70%, transparent));
+  animation: spin 16s linear infinite;
+}
+
+@keyframes orbFloat {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.stairsHint {
+  margin-top: 1.25rem;
+  font-size: 0.875rem;
+  color: var(--landing-ink-soft);
+}
+
+.levelPanel {
+  position: relative;
+  padding: clamp(1.75rem, 3vw, 2.5rem);
+  border: 1px solid var(--landing-sand);
+  border-radius: 1rem;
+  background: var(--landing-cream);
+}
+
+.levelPanelContent {
+  animation: panelIn 0.6s var(--ease-out) both;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.75rem, 0);
+  }
+}
+
+.levelCount {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--landing-gold-strong);
+}
+
+.levelName {
+  margin-top: 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4.5vw, 3.75rem);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.levelText {
+  min-height: 5.1em;
+  margin-top: 1rem;
+  line-height: 1.7;
+  color: var(--landing-ink-soft);
+}
+
+.levelMeter {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.375rem;
+  margin-top: 1.75rem;
+}
+
+.levelMeter span {
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--landing-sand);
+  transition: background-color 0.5s;
+}
+
+.levelMeter span[data-on="true"] {
+  background: var(--landing-gold-strong);
+}
+
+.roundButton {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid color-mix(in oklab, var(--landing-ink) 22%, transparent);
+  border-radius: 50%;
+  color: var(--landing-ink);
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+
+.roundButton:hover {
+  border-color: var(--landing-ink);
+  background: var(--landing-ink);
+  color: var(--landing-paper);
+}
+
+@media (max-width: 639.98px) {
+  /* Anak tangga terlalu sempit untuk namanya; nama tetap dibaca pembaca layar dan tampil di panel. */
+  .stairName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* ---------- Tanya jawab ---------- */
+
+.faq {
+  border-bottom: 1px solid var(--landing-sand);
+}
+
+.faqItem {
+  border-top: 1px solid var(--landing-sand);
+}
+
+.faqButton {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.75rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.15;
+  text-align: left;
+  color: var(--landing-ink);
+  cursor: pointer;
+}
+
+.faqIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--landing-sand);
+  border-radius: 50%;
+  transition:
+    transform 0.5s var(--ease-out),
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+
+.faqButton:hover .faqIcon {
+  border-color: var(--landing-ink);
+}
+
+.faqItem[data-open="true"] .faqIcon {
+  border-color: var(--landing-ink);
+  background: var(--landing-ink);
+  color: var(--landing-paper);
+  transform: rotate(45deg);
+}
+
+.faqPanel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.6s var(--ease-out);
+}
+
+.faqItem[data-open="true"] .faqPanel {
+  grid-template-rows: 1fr;
+}
+
+.faqPanelInner {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear 0.6s;
+}
+
+.faqItem[data-open="true"] .faqPanelInner {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.faqAnswer {
+  max-width: 40rem;
+  padding: 0 3.5rem 1.75rem 0;
+  line-height: 1.75;
+  color: var(--landing-ink-soft);
+}
+
+/* ---------- Bantuan ---------- */
+
+.helpSection {
+  padding-block: clamp(4rem, 8vw, 7rem) clamp(5rem, 9vw, 8rem);
+}
+
+.helpCard {
+  --emphasis-color: var(--landing-gold);
+  --focus-ring: var(--landing-gold);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(2rem, 6vw, 5.5rem);
+  border-radius: clamp(1.5rem, 3vw, 2.5rem);
+  background: var(--landing-deep);
+  color: var(--landing-on-deep);
+}
+
+.helpLattice {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: var(--landing-gold);
+  opacity: 0.06;
+}
+
+.helpDome {
+  position: absolute;
+  right: -4%;
+  bottom: -6%;
+  z-index: -1;
+  width: min(48%, 26rem);
+  fill: none;
+  stroke: var(--landing-gold);
+  stroke-width: 1.5;
+  opacity: 0.2;
+}
+
+.helpNote {
+  margin-top: 1.75rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--landing-gold);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--landing-mist);
+}
+
+.contactTile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border: 1px solid color-mix(in oklab, var(--landing-on-deep) 14%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--landing-on-deep) 6%, transparent);
+}
+
+.contactIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--landing-gold) 16%, transparent);
+  color: var(--landing-gold);
+}
+
+.contactName {
+  font-weight: 600;
+}
+
+.contactChannel {
+  font-size: 0.8125rem;
+  color: var(--landing-mist);
+}
+
+.contactNumber {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.contactDetail {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--landing-mist);
+}
+
+.contactAction {
+  margin-top: 0.25rem;
+}
+
+/* ---------- Kaki halaman ---------- */
+
+.footer {
+  --emphasis-color: var(--landing-gold);
+  --focus-ring: var(--landing-gold);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: clamp(5rem, 9vw, 8rem);
+  background: var(--landing-deep);
+  color: var(--landing-on-deep);
+}
+
+.footerLattice {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: var(--landing-gold);
+  opacity: 0.05;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%);
+  mask-image: linear-gradient(180deg, #000, transparent 70%);
+}
+
+.footerLead {
+  display: grid;
+  gap: 2.5rem;
+  padding-bottom: clamp(3.5rem, 6vw, 5rem);
+  border-bottom: 1px solid color-mix(in oklab, var(--landing-on-deep) 12%, transparent);
+}
+
+.footerStatement {
+  max-width: 15ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5.4vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.footerGrid {
+  display: grid;
+  gap: 2.5rem;
+  padding-block: clamp(3rem, 6vw, 4.5rem);
+}
+
+.footerLogo {
+  height: clamp(3.25rem, 5vw, 4rem);
+}
+
+.footerOwner {
+  max-width: 22rem;
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--landing-mist);
+}
+
+.footerHeading {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--landing-gold);
+}
+
+.footerLinks {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  font-size: 0.9375rem;
+}
+
+.footerLinks a {
+  color: var(--landing-on-deep);
+  transition: color 0.3s;
+}
+
+.footerLinks a:hover {
+  color: var(--landing-gold);
+}
+
+.footerLinkMeta {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  color: var(--landing-mist);
+}
+
+.footerBasis {
+  max-width: 46rem;
+  padding-top: 2rem;
+  border-top: 1px solid color-mix(in oklab, var(--landing-on-deep) 12%, transparent);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--landing-mist);
+}
+
+.footerBottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.5rem 2rem;
+  font-size: 0.8125rem;
+  color: var(--landing-mist);
+}
+
+.backToTop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--landing-on-deep);
+  transition: color 0.3s;
+}
+
+.backToTop:hover {
+  color: var(--landing-gold);
+}
+
+.footerWordmark {
+  margin-bottom: -0.16em;
+  font-family: var(--font-sans);
+  font-size: clamp(5rem, 21vw, 21rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--landing-gold) 40%, transparent);
+  user-select: none;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .footerGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .footerLead {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .footerGrid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Kepala halaman ---------- */
+
+.header {
+  --focus-ring: var(--landing-gold);
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 0.75rem 0.75rem 0;
+  pointer-events: none;
+}
+
+.headerBar {
+  display: flex;
+  width: 100%;
+  max-width: 1360px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--landing-on-deep);
+  pointer-events: auto;
+  transition:
+    max-width 0.7s var(--ease-out),
+    padding 0.7s var(--ease-out),
+    background-color 0.4s,
+    border-color 0.4s,
+    box-shadow 0.4s,
+    color 0.4s;
+}
+
+.header[data-scrolled="true"] {
+  --focus-ring: var(--landing-gold-strong);
+}
+
+.header[data-scrolled="true"] .headerBar {
+  max-width: 1080px;
+  padding: 0.4375rem 0.4375rem 0.4375rem 1rem;
+  border-color: color-mix(in oklab, var(--landing-sand) 75%, transparent);
+  background: color-mix(in oklab, var(--landing-paper) 76%, transparent);
+  color: var(--landing-ink);
+  box-shadow: 0 12px 40px -18px color-mix(in oklab, var(--landing-deep) 45%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 999px;
+}
+
+.brandLogo {
+  height: 2.375rem;
+  transition: height 0.6s var(--ease-out);
+}
+
+.header[data-scrolled="true"] .brandLogo {
+  height: 2.125rem;
+}
+
+/* Di atas hero logo dibalik (tulisan krem). Setelah digulir, kaca terang memakai logo berwarna;
+   di mode gelap kacanya gelap, jadi tetap logo terbalik. */
+.header .logoColor,
+.header[data-scrolled="true"] .logoReversed {
+  opacity: 0;
+}
+
+.header[data-scrolled="true"] .logoColor {
+  opacity: 1;
+}
+
+:global(.dark) .header[data-scrolled="true"] .logoColor {
+  opacity: 0;
+}
+
+:global(.dark) .header[data-scrolled="true"] .logoReversed {
+  opacity: 1;
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  opacity: 0.84;
+  transition:
+    opacity 0.3s,
+    background-color 0.3s;
+}
+
+.navLink:hover {
+  opacity: 1;
+  background: color-mix(in oklab, currentColor 9%, transparent);
+}
+
+.navLink[aria-current] {
+  opacity: 1;
+}
+
+.navLink[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: 0.3rem;
+  left: 50%;
+  width: 0.25rem;
+  height: 0.25rem;
+  margin-left: -0.125rem;
+  border-radius: 50%;
+  background: var(--landing-gold);
+}
+
+.iconButton {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.625rem;
+  height: 2.625rem;
+  border: 1px solid color-mix(in oklab, currentColor 22%, transparent);
+  border-radius: 50%;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+}
+
+.iconButton:hover {
+  border-color: color-mix(in oklab, currentColor 40%, transparent);
+  background: color-mix(in oklab, currentColor 9%, transparent);
+}
+
+/* Di ponsel tombol Masuk pindah ke menu; menu tidak perlu di layar lebar yang menampilkan navigasi. */
+@media (max-width: 639.98px) {
+  .header .headerCta {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .header .menuButton {
+    display: none;
+  }
+}
+
+.menu {
+  --focus-ring: var(--landing-gold);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 1.25rem 1.25rem 2rem;
+  background: var(--landing-deep);
+  color: var(--landing-on-deep);
+  pointer-events: auto;
+  animation: menuIn 0.5s var(--ease-out);
+}
+
+.menu[data-state="closed"] {
+  animation: menuOut 0.25s ease-in forwards;
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes menuOut {
+  to {
+    opacity: 0;
+  }
+}
+
+.menuList {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menuList li {
+  animation: introFade 0.6s var(--ease-out) both;
+  animation-delay: calc(120ms + var(--i, 0) * 60ms);
+}
+
+.menuLink {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.375rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 11vw, 4rem);
+  line-height: 1.1;
+}
+
+.menuIndex {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--landing-gold);
+}
+
+.menuHelp {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--landing-mist);
+}
+
+.menuHelp a {
+  color: var(--landing-on-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 640px) {
+  .header {
+    padding: 1rem 1.25rem 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .headerBar {
+    padding: 0.875rem 1rem 0.875rem 1.5rem;
+  }
+}
+
+/* ---------- Tombol magnetik ---------- */
+
+.magnetic {
+  position: relative;
+  display: inline-flex;
+  border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.magnetic:focus-visible {
+  outline: none;
+}
+
+.magnetic:focus-visible .magneticBody {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.magneticBody {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.25rem;
+  padding: 0 1.625rem;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+  transition:
+    transform 0.5s var(--ease-out),
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+
+.magneticLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  transform: translate3d(calc(var(--mx, 0px) * 0.35), calc(var(--my, 0px) * 0.35), 0);
+  transition: transform 0.5s var(--ease-out);
+}
+
+.magneticIcon {
+  display: inline-flex;
+  transition: transform 0.4s var(--ease-out);
+}
+
+.magnetic:hover .magneticIcon {
+  transform: translateX(3px);
+}
+
+.magnetic:hover .magneticIconDown {
+  transform: translateY(3px);
+}
+
+.sizeSm .magneticBody {
+  height: 2.625rem;
+  padding: 0 1.125rem;
+  font-size: 0.875rem;
+}
+
+.sizeLg .magneticBody {
+  height: 3.5rem;
+  padding: 0 1.875rem;
+  font-size: 1rem;
+}
+
+.variantGold .magneticBody {
+  background: var(--landing-gold);
+  color: var(--landing-deep);
+}
+
+.variantGold:hover .magneticBody {
+  background: color-mix(in oklab, var(--landing-gold) 86%, white);
+  box-shadow: 0 14px 30px -14px color-mix(in oklab, var(--landing-gold) 80%, transparent);
+}
+
+.variantLight .magneticBody {
+  border-color: color-mix(in oklab, var(--landing-on-deep) 32%, transparent);
+  color: var(--landing-on-deep);
+}
+
+.variantLight:hover .magneticBody {
+  border-color: color-mix(in oklab, var(--landing-on-deep) 60%, transparent);
+  background: color-mix(in oklab, var(--landing-on-deep) 9%, transparent);
+}
+
+.variantInk .magneticBody {
+  background: var(--landing-ink);
+  color: var(--landing-paper);
+}
+
+.variantInk:hover .magneticBody {
+  background: color-mix(in oklab, var(--landing-ink) 88%, var(--landing-gold));
+}
+
+.variantOutline .magneticBody {
+  border-color: color-mix(in oklab, var(--landing-ink) 25%, transparent);
+  color: var(--landing-ink);
+}
+
+.variantOutline:hover .magneticBody {
+  border-color: var(--landing-ink);
+}
+
+/* ---------- Tanpa gerak ---------- */
+
+.root[data-motion="off"] :is(.reveal, .wordInner, .stairStep) {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.root[data-motion="off"]
+  :is(
+    .introWord,
+    .heroIntro,
+    .lampTwinkle,
+    .rosette,
+    .stairOrbFloat,
+    .stairOrbStar,
+    .levelPanelContent,
+    .menu,
+    .guardDome,
+    .guardStar,
+    .guardPulse,
+    .laporPath,
+    .laporDot,
+    .laporShield,
+    .laporCheck,
+    .laporTravelX,
+    .laporTravelY,
+    .laporTraveler,
+    .indeksBar,
+    .indeksBarTop,
+    .indeksLine,
+    .indeksStar
+  ) {
+  animation: none;
+}
+
+.root[data-motion="off"] .menuList li,
+.root[data-motion="off"] .scrollCueLine::after {
+  animation: none;
+}
+
+.root[data-motion="off"] .marqueeTrack {
+  display: block;
+  width: auto;
+  animation: none;
+}
+
+.root[data-motion="off"] .marquee {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.root[data-motion="off"] .marqueeGroup {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 0.25rem;
+}
+
+.root[data-motion="off"] .marqueeGroup[aria-hidden] {
+  display: none;
+}
+
+.root[data-motion="off"] .marqueeItem {
+  font-size: clamp(2rem, 5vw, 4rem);
+}
+
+.root[data-motion="off"] .timelineFill {
+  transform: none;
+}
+
+.root[data-motion="off"] .timelineHead {
+  display: none;
+}
+
+.root[data-motion="off"] .timelineMarker {
+  border-color: var(--landing-gold);
+  background: var(--landing-gold);
+  color: var(--landing-deep);
+}
+
+.root[data-motion="off"] .timelineTitle {
+  color: var(--landing-on-deep);
+}
+
+.root[data-motion="off"] .stairs .stairOrb[data-ready="true"] {
+  opacity: 1;
+  transition: none;
+}
+
+.root[data-motion="off"] :is(.faqPanel, .faqPanelInner, .faqIcon, .headerBar, .brandLogo, .logoColor, .logoReversed) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root[data-motion="auto"] :is(.reveal, .wordInner, .stairStep) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .root[data-motion="auto"]
+    :is(
+      .introWord,
+      .heroIntro,
+      .lampTwinkle,
+      .rosette,
+      .stairOrbFloat,
+      .stairOrbStar,
+      .levelPanelContent,
+      .menu,
+      .guardDome,
+      .guardStar,
+      .guardPulse,
+      .laporPath,
+      .laporDot,
+      .laporShield,
+      .laporCheck,
+      .laporTravelX,
+      .laporTravelY,
+      .laporTraveler,
+      .indeksBar,
+      .indeksBarTop,
+      .indeksLine,
+      .indeksStar
+    ) {
+    animation: none;
+  }
+
+  .root[data-motion="auto"] .menuList li,
+  .root[data-motion="auto"] .scrollCueLine::after {
+    animation: none;
+  }
+
+  .root[data-motion="auto"] .marqueeTrack {
+    display: block;
+    width: auto;
+    animation: none;
+  }
+
+  .root[data-motion="auto"] .marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .root[data-motion="auto"] .marqueeGroup {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.25rem;
+  }
+
+  .root[data-motion="auto"] .marqueeGroup[aria-hidden] {
+    display: none;
+  }
+
+  .root[data-motion="auto"] .marqueeItem {
+    font-size: clamp(2rem, 5vw, 4rem);
+  }
+
+  .root[data-motion="auto"] .timelineFill {
+    transform: none;
+  }
+
+  .root[data-motion="auto"] .timelineHead {
+    display: none;
+  }
+
+  .root[data-motion="auto"] .timelineMarker {
+    border-color: var(--landing-gold);
+    background: var(--landing-gold);
+    color: var(--landing-deep);
+  }
+
+  .root[data-motion="auto"] .timelineTitle {
+    color: var(--landing-on-deep);
+  }
+
+  .root[data-motion="auto"] .stairs .stairOrb[data-ready="true"] {
+    opacity: 1;
+    transition: none;
+  }
+
+  .root[data-motion="auto"] :is(.faqPanel, .faqPanelInner, .faqIcon, .headerBar, .brandLogo, .logoColor, .logoReversed) {
+    transition: none;
+  }
+}
