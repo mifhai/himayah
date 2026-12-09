@@ -1,15 +1,14 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { IMAGE_ALT, IMAGES } from "@/lib/constants/images";
+import { IMAGE_ALT, IMAGE_DIMENSIONS, IMAGES } from "@/lib/constants/images";
 import { cn } from "@/lib/utils";
 import styles from "./landing.module.css";
 
 /**
- * Ukuran viewBox logo HIMAYAH (`IMAGES.logoHimayahVector`): lambang menempati lebar 500 dari 2594,
- * tingginya 600. Rasio ini juga ada di `.logo` (landing.module.css).
+ * Ukuran viewBox logo HIMAYAH (`IMAGE_DIMENSIONS.logoHimayah`). Lambangnya menempati lebar 500 dari kiri,
+ * setinggi logo. Rasio logo juga ada di `.logo` (landing.module.css).
  */
-const LOGO_WIDTH = 2594;
-const LOGO_HEIGHT = 600;
+const { width: LOGO_WIDTH, height: LOGO_HEIGHT } = IMAGE_DIMENSIONS.logoHimayah;
 const EMBLEM_WIDTH = 500;
 
 /** Tulisan logo diambil dari berkas logo HIMAYAH sebagai topeng, jadi bentuk hurufnya sama persis dengan logonya. */

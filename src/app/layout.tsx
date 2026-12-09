@@ -71,7 +71,7 @@ const interVietnamese = localFont({
 export const metadata: Metadata = {
   title: { template: PAGE_TITLE_TEMPLATE, default: APP_NAME },
   description:
-    "SIRAMA, Direktorat Jenderal Pesantren, Kementerian Agama RI",
+    "HIMAYAH, Direktorat Jenderal Pesantren, Kementerian Agama RI",
 };
 
 export default function RootLayout({

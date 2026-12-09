@@ -1,0 +1,86 @@
+/*
+ * Halaman publik pelapor: `/lapor`, `/lapor/tablet`, `/lacak`, dan `/survei`. Pengguna utamanya santri 7–18 tahun,
+ * jadi huruf isian paling kecil 17 px (Safari di iPhone memperbesar halaman bila huruf isian di bawah 16 px) dan mode
+ * tablet membesarkan semua ukuran. Warna tetap dari token aplikasi; berkas ini hanya mengatur ukuran.
+ */
+
+/* ---------- Mode tablet bersama (LP-3) ---------- */
+
+/* Semua ukuran berbasis rem (kelas Tailwind) membesar menjadi 19 px per rem selama halaman tablet terbuka. */
+:global(html):has(.tabletRoot) {
+  font-size: 118.75%;
+}
+
+/*
+ * Tablet dipakai bergantian. Teks tidak bisa dipilih atau disalin lewat tekan lama, supaya cerita dan kode lacak
+ * tidak tertinggal di papan klip untuk pemakai berikutnya. Isian tetap bisa disunting.
+ */
+.tabletRoot {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tabletRoot :is(input, textarea) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ---------- Logo di bilah atas ---------- */
+
+/* Dua kelas supaya menang atas tinggi bawaan `.logo` di landing.module.css. */
+.brandBar .brandLogo {
+  height: 2rem;
+}
+
+/* ---------- Isian ---------- */
+
+/* `Input` dan `Textarea` dari ui berhuruf 14 px dan setinggi 36 px; di halaman anak dibesarkan. */
+.kidField :is(input, textarea) {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.kidField input {
+  height: 3rem;
+  padding-inline: 0.875rem;
+}
+
+.kidField textarea {
+  padding: 0.75rem 0.875rem;
+}
+
+/* Isian kode lacak: huruf besar berjarak, mudah dicocokkan dengan kode yang diingat. */
+.codeField input {
+  height: 3.5rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.codeField input::placeholder {
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+/* ---------- Kode lacak ---------- */
+
+.kode {
+  font-size: clamp(2rem, 10vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Hitung mundur ---------- */
+
+.countdown {
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}

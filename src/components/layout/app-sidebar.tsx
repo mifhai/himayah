@@ -2,7 +2,9 @@
 
 import { Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { NAV_SECTIONS } from "@/lib/constants/navigation";
+import { navSectionsFor } from "@/lib/constants/navigation";
+import { useCurrentUser } from "@/lib/auth/current-user";
+import { useNavBadges } from "@/lib/himayah/nav-badges";
 import { SidebarBrand } from "@/components/layout/sidebar-brand";
 import { SidebarToggle } from "@/components/layout/sidebar-toggle";
 import { SidebarNavItem } from "@/components/layout/sidebar-nav-item";
@@ -37,7 +39,9 @@ interface AppSidebarProps {
 function SidebarNav({ collapsed, mobile }: { collapsed: boolean; mobile: boolean }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const navSections = NAV_SECTIONS;
+  const { role } = useCurrentUser();
+  const badges = useNavBadges(role);
+  const navSections = navSectionsFor(role, badges);
 
   return navSections.map((section, sectionIndex) => (
     <div key={section.label ?? `section-${sectionIndex}`}>

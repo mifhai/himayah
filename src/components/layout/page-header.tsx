@@ -33,9 +33,11 @@ interface PageHeaderProps {
   actions?: ReactNode;
   /** Satu kalimat di bawah judul tentang guna halaman, mis. bedanya dengan halaman yang mirip */
   description?: ReactNode;
+  /** Lencana di samping judul, mis. penanda fitur PRD */
+  titleBadge?: ReactNode;
 }
 
-export function PageHeader({ title, breadcrumbs, actions, description }: PageHeaderProps) {
+export function PageHeader({ title, breadcrumbs, actions, description, titleBadge }: PageHeaderProps) {
   const shellActions = useContext(PageHeaderActionsContext);
   const showBreadcrumbs =
     breadcrumbs?.some((item) => item.href) || (breadcrumbs?.length ?? 0) > 1;
@@ -47,7 +49,10 @@ export function PageHeader({ title, breadcrumbs, actions, description }: PageHea
       <div className="flex min-w-0 flex-1 animate-page-header flex-wrap items-end justify-between gap-3 motion-reduce:animate-none">
         <div className="min-w-0 space-y-1">
           {title ? (
-            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h1>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h1>
+              {titleBadge}
+            </div>
           ) : null}
           {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
           {showBreadcrumbs && breadcrumbs && breadcrumbs.length > 0 ? (

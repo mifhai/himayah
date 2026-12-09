@@ -208,6 +208,56 @@
   transform: translateX(3px);
 }
 
+/* Akun contoh mode prototipe: satu tombol per peran. Hapus bersama `enterAs` begitu autentikasi tersedia. */
+.demo {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px dashed color-mix(in oklab, var(--landing-ink) 24%, transparent);
+  border-radius: 1rem;
+}
+
+.demoLegend {
+  padding: 0 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--landing-ink-soft);
+}
+
+.demoRoles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.demoRole {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--landing-ink) 18%, transparent);
+  border-radius: 999px;
+  background: #fffdf8;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--landing-ink);
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.demoRole:hover:not(:disabled) {
+  border-color: var(--landing-gold-strong);
+  background: color-mix(in oklab, var(--landing-gold) 14%, #fffdf8);
+}
+
+:global(.dark) .demoRole {
+  background: var(--landing-cream);
+}
+
+/* Aturan `.form` mematikan garis fokus untuk isian form kit; tombol peran ini butuh garis fokusnya sendiri. */
+.form button.demoRole[type="button"]:focus-visible {
+  outline: 2px solid var(--landing-gold-strong);
+  outline-offset: 2px;
+}
+
 .help {
   margin-top: 2rem;
   padding-top: 1.5rem;

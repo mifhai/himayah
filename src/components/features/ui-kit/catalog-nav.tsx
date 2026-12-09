@@ -12,11 +12,11 @@ import { HoverPrefetchLink } from "@/components/ui/hover-prefetch-link";
 import { SearchInput } from "@/components/ui/search-input";
 import { cn } from "@/lib/utils";
 
-/** Logo SIRAMA dengan nama katalog. */
+/** Logo HIMAYAH dengan nama katalog. */
 export function CatalogBrand() {
   return (
     <div className="flex items-center gap-3">
-      <HoverPrefetchLink href="/" aria-label="Beranda SIRAMA" className="shrink-0">
+      <HoverPrefetchLink href="/" aria-label="Beranda HIMAYAH" className="shrink-0">
         <AppLogo variant="sidebar" priority />
       </HoverPrefetchLink>
       <span aria-hidden className="h-7 w-px bg-border" />

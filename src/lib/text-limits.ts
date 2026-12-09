@@ -14,7 +14,7 @@ import { formatNumber } from "@/lib/formatters";
 
 /**
  * Batas panjang isian teks bebas per kolom, mis. `"tabel.kolom": 500`. Isi sesuai batas database
- * SIRAMA; batas di layar boleh lebih pendek daripada batas database, tidak boleh lebih panjang.
+ * HIMAYAH; batas di layar boleh lebih pendek daripada batas database, tidak boleh lebih panjang.
  */
 export const TEXT_LIMITS = {
   // Contoh untuk katalog `/ui-kit`.

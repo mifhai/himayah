@@ -1,5 +1,5 @@
 /** Nama aplikasi di judul tab browser. */
-export const APP_NAME = "SIRAMA";
+export const APP_NAME = "HIMAYAH";
 
 /**
  * Pola judul tab browser: nama halaman dulu, lalu nama aplikasi. Dipakai `metadata.title.template`

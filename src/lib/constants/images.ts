@@ -11,7 +11,7 @@ export const IMAGES = {
   logoVector: withBasePath("/images/logo.svg"),
   logoOnlyVector: withBasePath("/images/logo-only.svg"),
   /**
-   * Logo dengan nama baru produk, HIMAYAH, sementara baru dipakai landing page. Lambangnya sama dengan
+   * Logo dengan nama baru produk, HIMAYAH, dipakai landing page dan dasbor. Lambangnya sama dengan
    * `logo-only.svg`; tulisannya HIMAYAH saja, tanpa nama lengkap, dengan Inter SemiBold (600) berspasi 0,05em.
    *
    * Nama berkasnya bernomor versi karena browser menyimpan `/images/*` selama 7 hari (lihat
@@ -23,15 +23,17 @@ export const IMAGES = {
 
 export const IMAGE_ALT = {
   logo: "SIRAMA, Sistem Informasi Ramah Anak",
-  logoOnly: "Logo SIRAMA",
+  logoOnly: "Logo HIMAYAH",
   logoHimayah: "HIMAYAH",
 } as const;
 
 /**
  * Ukuran intrinsik (rasio) untuk next/image, sama dengan rasio berkasnya: logo 2600 x 662,
- * ikon 800 x 960. Rasio yang salah membuat logo mengecil di dalam kotaknya (`w-auto`).
+ * ikon 800 x 960, logo HIMAYAH 2594 x 600 (viewBox-nya). Rasio yang salah membuat logo mengecil di
+ * dalam kotaknya (`w-auto`). Ganti `logoHimayah` bersama berkasnya, juga `.logo` di landing.module.css.
  */
 export const IMAGE_DIMENSIONS = {
   logo: { width: 236, height: 60 },
   logoOnly: { width: 80, height: 96 },
+  logoHimayah: { width: 2594, height: 600 },
 } as const;
