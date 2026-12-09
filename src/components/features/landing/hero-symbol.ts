@@ -1,5 +1,5 @@
 /*
- * Simbol Naungan yang dibentuk partikel hero: bingkai kubah dan buaian emas dari logo SIRAMA dengan
+ * Simbol Naungan yang dibentuk partikel hero: bingkai kubah dan buaian emas dari logo HIMAYAH dengan
  * hati di tengahnya, tanpa dua figur santrinya. Jalurnya ditulis dalam koordinat logo
  * (`public/images/logo-only.svg`, kotak 800 x 960) lalu diubah ke satuan jari-jari simbol: titik
  * (400, 486) menjadi pusat dan 456 satuan logo menjadi 1. Modul ini hanya berhitung, tanpa DOM.

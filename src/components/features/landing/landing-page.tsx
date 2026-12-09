@@ -9,7 +9,7 @@ import { RevealObserver } from "./reveal-observer";
 import { FaqSection, HelpSection, LevelsSection, RecoverySection } from "./story-sections";
 
 /**
- * Landing page publik SIRAMA di `/`. Bagian: hero, prinsip, modul, alur penanganan, lima jenjang,
+ * Landing page publik HIMAYAH di `/`. Bagian: hero, prinsip, modul, alur penanganan, lima jenjang,
  * tanya jawab, bantuan, dan kaki halaman. Tombol Masuk menuju `/dashboard`.
  */
 export function LandingPage() {

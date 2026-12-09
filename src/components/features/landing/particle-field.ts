@@ -1,6 +1,6 @@
 /*
  * Partikel cahaya di hero: naik dari balik siluet pesantren lalu berkumpul membentuk simbol Naungan
- * (kubah, buaian, dan hati dari logo SIRAMA; bentuknya di `hero-symbol.ts`). Hatinya berdenyut
+ * (kubah, buaian, dan hati dari logo HIMAYAH; bentuknya di `hero-symbol.ts`). Hatinya berdenyut
  * pelan sesekali. Digambar di kanvas 2D dengan sprite yang dibuat sekali, supaya ratusan partikel
  * tetap 60 fps. Berhenti saat hero tidak terlihat atau tab disembunyikan.
  */

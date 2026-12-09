@@ -39,7 +39,7 @@ export function MagneticLink({
   size?: keyof typeof SIZES;
   icon?: ReactNode;
   iconMotion?: "right" | "down";
-  /** Buka di tab baru, untuk layanan di luar SIRAMA */
+  /** Buka di tab baru, untuk layanan di luar HIMAYAH */
   external?: boolean;
   className?: string;
 }) {

@@ -13,7 +13,7 @@ export const LANDING_NAV = [
 ] as const;
 
 export const HERO_LEAD =
-  "SIRAMA mendampingi pesantren membangun perlindungan santri, membuka jalan melapor yang aman, dan mengukur kemajuan menuju Pesantren Ramah Anak.";
+  "HIMAYAH mendampingi pesantren membangun perlindungan santri, membuka jalan melapor yang aman, dan mengukur kemajuan menuju Pesantren Ramah Anak.";
 
 export const PRINCIPLES = [
   "Kepentingan terbaik anak",
@@ -24,7 +24,7 @@ export const PRINCIPLES = [
 ] as const;
 
 export const MODULES_INTRO =
-  "SIRAMA adalah tempat pesantren menjalankan transformasi tata kelola perlindungan santri, sekaligus tempat Kementerian Agama memantau perkembangan Pesantren Ramah Anak.";
+  "HIMAYAH adalah tempat pesantren menjalankan transformasi tata kelola perlindungan santri, sekaligus tempat Kementerian Agama memantau perkembangan Pesantren Ramah Anak.";
 
 export type ModuleVisualKind = "guard" | "lapor" | "indeks";
 
@@ -135,7 +135,7 @@ export const LEVELS: readonly Level[] = [
   },
 ];
 
-/** Dasar penyelenggaraan, sesuai penyebutan dari tim SIRAMA. */
+/** Dasar penyelenggaraan, sesuai penyebutan dari tim HIMAYAH. */
 export const LEGAL_BASIS =
   "Juknis Transformasi Tata Kelola Sistem Perlindungan Santri (Keputusan Dirjen Pesantren Nomor 13 Tahun 2026)";
 
@@ -146,24 +146,24 @@ export interface Faq {
 
 export const FAQS: readonly Faq[] = [
   {
-    question: "Apa itu SIRAMA?",
+    question: "Apa itu HIMAYAH?",
     answer:
-      "SIRAMA (Sistem Informasi Pesantren Ramah Anak) adalah sistem yang membantu pesantren menjalankan tata kelola perlindungan santri melalui tiga modul: SAFEGUARD untuk membangun perlindungan, SAFELAPOR untuk melapor dengan aman, dan SAFEINDEKS untuk mengukur kemajuan.",
+      "HIMAYAH (Sistem Informasi Perlindungan Santri dan Pesantren Ramah Anak) adalah sistem yang membantu pesantren menjalankan tata kelola perlindungan santri melalui tiga modul: SAFEGUARD untuk membangun perlindungan, SAFELAPOR untuk melapor dengan aman, dan SAFEINDEKS untuk mengukur kemajuan.",
   },
   {
-    question: "Siapa yang menggunakan SIRAMA?",
+    question: "Siapa yang menggunakan HIMAYAH?",
     answer:
-      "Pesantren memakai SIRAMA untuk membangun dan menilai perlindungan santrinya. Kementerian Agama memakainya untuk memantau perkembangan Pesantren Ramah Anak.",
+      "Pesantren memakai HIMAYAH untuk membangun dan menilai perlindungan santrinya. Kementerian Agama memakainya untuk memantau perkembangan Pesantren Ramah Anak.",
   },
   {
-    question: "Apa dasar penyelenggaraan SIRAMA?",
+    question: "Apa dasar penyelenggaraan HIMAYAH?",
     answer:
-      "SIRAMA mengacu pada Petunjuk Teknis (Juknis) Transformasi Tata Kelola Sistem Perlindungan Santri, yang ditetapkan melalui Keputusan Direktur Jenderal Pesantren Nomor 13 Tahun 2026.",
+      "HIMAYAH mengacu pada Petunjuk Teknis (Juknis) Transformasi Tata Kelola Sistem Perlindungan Santri, yang ditetapkan melalui Keputusan Direktur Jenderal Pesantren Nomor 13 Tahun 2026.",
   },
   {
     question: "Apakah laporan dijaga kerahasiaannya?",
     answer:
-      "Ya. Kerahasiaan termasuk prinsip perlindungan yang dipegang SIRAMA. Laporan diperlakukan sebagai hal yang rahasia dan ditangani dengan berpihak pada korban.",
+      "Ya. Kerahasiaan termasuk prinsip perlindungan yang dipegang HIMAYAH. Laporan diperlakukan sebagai hal yang rahasia dan ditangani dengan berpihak pada korban.",
   },
   {
     question: "Bagaimana pesantren mengetahui jenjangnya?",

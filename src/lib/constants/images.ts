@@ -5,11 +5,17 @@ export const IMAGES = {
   /** Versi vektor dari dua berkas di atas, untuk tampilan yang perlu tajam di semua ukuran atau dipakai sebagai topeng CSS */
   logoVector: "/images/logo.svg",
   logoOnlyVector: "/images/logo-only.svg",
+  /**
+   * Logo dengan nama baru produk, HIMAYAH, sementara baru dipakai landing page. Lambangnya sama dengan
+   * `logo-only.svg`; tulisannya HIMAYAH saja, tanpa nama lengkap.
+   */
+  logoHimayahVector: "/images/logo-himayah.svg",
 } as const;
 
 export const IMAGE_ALT = {
   logo: "SIRAMA, Sistem Informasi Ramah Anak",
   logoOnly: "Logo SIRAMA",
+  logoHimayah: "HIMAYAH",
 } as const;
 
 /**

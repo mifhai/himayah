@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 import { HELP_CONTACTS, LANDING_NAV, LEGAL_BASIS, MODULES } from "./content";
 import { LANDING_CONTAINER } from "./css-vars";
 import styles from "./landing.module.css";
+import { LandingLogo } from "./landing-logo";
 import { MagneticLink } from "./magnetic-link";
-import { SiramaLogo } from "./sirama-logo";
 import { StarLattice } from "./star-lattice";
 
 /** Tahun di baris hak cipta; halaman ini statis, jadi dihitung saat dibangun. */
@@ -23,7 +23,7 @@ export function LandingFooter() {
           </p>
           <div className="flex flex-wrap gap-3 lg:justify-end">
             <MagneticLink href="/dashboard" size="lg" icon={<LoginIcon size={18} />}>
-              Masuk ke SIRAMA
+              Masuk ke HIMAYAH
             </MagneticLink>
             <MagneticLink href="#bantuan" size="lg" variant="light">
               Hubungi bantuan
@@ -33,7 +33,10 @@ export function LandingFooter() {
 
         <div className={styles.footerGrid}>
           <div className="sm:col-span-2 lg:col-span-5">
-            <SiramaLogo tone="reversed" className={styles.footerLogo} />
+            <LandingLogo tone="reversed" className={styles.footerLogo} />
+            <p className={styles.footerMeaning}>
+              HIMAYAH berasal dari <i>Himayatu Tholabah</i>, yang berarti perlindungan santri.
+            </p>
             <p className={styles.footerOwner}>Direktorat Jenderal Pesantren, Kementerian Agama Republik Indonesia</p>
           </div>
 
@@ -86,7 +89,7 @@ export function LandingFooter() {
         <p className={styles.footerBasis}>Mengacu pada {LEGAL_BASIS}.</p>
 
         <div className={styles.footerBottom}>
-          <p>© {YEAR} SIRAMA, Direktorat Jenderal Pesantren</p>
+          <p>© {YEAR} HIMAYAH, Direktorat Jenderal Pesantren</p>
           <a href="#top" className={styles.backToTop}>
             Kembali ke atas
             <ArrowUpIcon size={16} />
@@ -94,7 +97,7 @@ export function LandingFooter() {
         </div>
       </div>
       <p aria-hidden="true" className={styles.footerWordmark}>
-        SIRAMA
+        HIMAYAH
       </p>
     </footer>
   );

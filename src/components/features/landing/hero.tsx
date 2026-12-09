@@ -24,7 +24,7 @@ export function Hero() {
       <div className={cn(LANDING_CONTAINER, styles.heroContent)}>
         <div className={styles.heroCopy}>
           <p className={cn(styles.eyebrow, styles.eyebrowOnDeep, styles.heroIntro)} style={cssVars({ "--d": 150 })}>
-            Sistem Informasi Pesantren Ramah Anak
+            Himayatu Tholabah
           </p>
           <h1 id="hero-title" className={styles.heroTitle}>
             <SplitWords parts={TITLE} mode="intro" />
@@ -34,7 +34,7 @@ export function Hero() {
           </p>
           <div className={cn(styles.heroActions, styles.heroIntro)} style={cssVars({ "--d": 1150 })}>
             <MagneticLink href="#modul" size="lg" icon={<ArrowDownIcon size={18} />} iconMotion="down">
-              Kenali SIRAMA
+              Kenali HIMAYAH
             </MagneticLink>
             <MagneticLink href="#bantuan" size="lg" variant="light">
               Butuh bantuan?

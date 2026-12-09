@@ -22,7 +22,7 @@ export function octagramPath(cx: number, cy: number, radius: number): string {
 }
 
 /**
- * Kubah dua tingkat seperti bingkai logo SIRAMA, dari kaki kiri ke kaki kanan. Koordinatnya
+ * Kubah dua tingkat seperti bingkai logo HIMAYAH, dari kaki kiri ke kaki kanan. Koordinatnya
  * dinormalkan dari jalur bingkai di `public/images/logo-only.svg`.
  */
 export function domePath(cx: number, base: number, halfWidth: number, height: number): string {

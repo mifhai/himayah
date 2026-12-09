@@ -8,9 +8,9 @@ import { LANDING_NAV, SAPA_129, TELEPONTREN } from "./content";
 import { cssVars } from "./css-vars";
 import styles from "./landing.module.css";
 import { PauseIcon, PlayIcon } from "./landing-icons";
+import { LandingLogo } from "./landing-logo";
 import { useLandingMotion } from "./landing-motion";
 import { MagneticLink } from "./magnetic-link";
-import { SiramaLogo } from "./sirama-logo";
 
 /** Kepala halaman mengecil dan menjadi kaca buram setelah digulir sejauh ini (px). */
 const SCROLLED_AT = 24;
@@ -85,8 +85,8 @@ export function LandingHeader() {
     <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
       <header className={styles.header} data-scrolled={scrolled ? "true" : "false"}>
         <div className={styles.headerBar}>
-          <a href="#top" className={styles.brand} aria-label="SIRAMA, ke awal halaman">
-            <SiramaLogo tone="header" eager decorative className={styles.brandLogo} />
+          <a href="#top" className={styles.brand} aria-label="HIMAYAH, ke awal halaman">
+            <LandingLogo tone="header" eager decorative className={styles.brandLogo} />
           </a>
 
           <nav aria-label="Bagian halaman" className="hidden lg:block">
@@ -129,7 +129,7 @@ export function LandingHeader() {
 
         <Dialog.Content className={styles.menu} aria-describedby={undefined} onCloseAutoFocus={handleCloseAutoFocus}>
           <div className="flex items-center justify-between">
-            <SiramaLogo tone="reversed" className={styles.brandLogo} />
+            <LandingLogo tone="reversed" className={styles.brandLogo} />
             <Dialog.Title className="sr-only">Menu</Dialog.Title>
             <Dialog.Close className={styles.iconButton} aria-label="Tutup menu">
               <CloseIcon size={20} />
@@ -151,7 +151,7 @@ export function LandingHeader() {
           </nav>
           <div className="mt-auto grid gap-5 pt-12">
             <MagneticLink href="/dashboard" size="lg" icon={<LoginIcon size={18} />}>
-              Masuk ke SIRAMA
+              Masuk ke HIMAYAH
             </MagneticLink>
             <p className={styles.menuHelp}>
               Butuh bantuan sekarang? Kirim pesan WhatsApp ke{" "}
