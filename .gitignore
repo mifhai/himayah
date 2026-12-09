@@ -43,6 +43,7 @@ yarn-error.log*
 next-env.d.ts
 
 # deployment
+/logs/
 !/deploy/.env.example
 /deploy/certs/
 /deploy/.release.lock

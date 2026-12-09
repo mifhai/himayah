@@ -1,10 +1,15 @@
-/** Central registry for static image paths under /public */
+import { withBasePath } from "@/lib/base-path";
+
+/**
+ * Alamat gambar statis di `public/`, sudah berawalan `basePath` (lihat `withBasePath`), jadi bisa langsung dipakai
+ * sebagai `src` next/image maupun `url()` CSS.
+ */
 export const IMAGES = {
-  logo: "/images/logo.png",
-  logoOnly: "/images/logo-only.png",
+  logo: withBasePath("/images/logo.png"),
+  logoOnly: withBasePath("/images/logo-only.png"),
   /** Versi vektor dari dua berkas di atas, untuk tampilan yang perlu tajam di semua ukuran atau dipakai sebagai topeng CSS */
-  logoVector: "/images/logo.svg",
-  logoOnlyVector: "/images/logo-only.svg",
+  logoVector: withBasePath("/images/logo.svg"),
+  logoOnlyVector: withBasePath("/images/logo-only.svg"),
   /**
    * Logo dengan nama baru produk, HIMAYAH, sementara baru dipakai landing page. Lambangnya sama dengan
    * `logo-only.svg`; tulisannya HIMAYAH saja, tanpa nama lengkap.
@@ -13,7 +18,7 @@ export const IMAGES = {
    * `next.config.ts`). Setiap kali isi logo berubah, naikkan nomornya supaya browser tidak memakai
    * salinan lama.
    */
-  logoHimayahVector: "/images/logo-himayah-v2.svg",
+  logoHimayahVector: withBasePath("/images/logo-himayah-v2.svg"),
 } as const;
 
 export const IMAGE_ALT = {

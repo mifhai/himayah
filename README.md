@@ -31,3 +31,19 @@ Buka `http://localhost:3000` untuk landing page publik; tombol Masuk di sana men
 
 1. Buat rute di `src/app/(dashboard)/<modul>/page.tsx`.
 2. Daftarkan menunya di `NAV_SECTIONS` (`src/lib/constants/navigation.ts`).
+
+## Deploy
+
+Di server, aplikasi ini berjalan di PM2 (`ecosystem.config.cjs`, nama `himayah`, port 3002) dan dibuka lewat nginx di `https://pesantren.kemenag.go.id/himayah`, berdampingan dengan portal pesantren (`/`, port 3000) dan Rumah Kitab (`/rumahkitab`, port 3001).
+
+Sekali di awal, di `/var/www/himayah`:
+
+```bash
+echo "NEXT_PUBLIC_BASE_PATH=/himayah" > .env.production
+npm ci && npm run build
+pm2 start ecosystem.config.cjs && pm2 save
+```
+
+Sesudahnya cukup `npm run deploy`: tarik kode, build, lalu reload PM2.
+
+`NEXT_PUBLIC_BASE_PATH` menjadi `basePath` Next. `next/link` dan router menambahkan awalan itu sendiri; alamat berkas di `public/` (gambar, `fetch`, `url()` CSS) harus lewat `withBasePath` dari `src/lib/base-path.ts`, atau `IMAGES` yang sudah memakainya. Di lokal variabel ini kosong, jadi `npm run dev` tetap di `http://localhost:3000`.

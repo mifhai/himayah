@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "pm2:start": "pm2 start ecosystem.config.cjs",
+    "pm2:reload": "pm2 reload ecosystem.config.cjs --update-env",
+    "pm2:stop": "pm2 stop himayah",
+    "pm2:logs": "pm2 logs himayah",
+    "deploy": "bash scripts/deploy.sh"
   },
   "dependencies": {
     "@ckeditor/ckeditor5-react": "^12.0.0",

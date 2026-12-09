@@ -11,3 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Komponen
 
 Sebelum membuat atau mengubah komponen, baca `src/components/ui/README.md` dan cek katalog di `/ui-kit`.
+
+## Alamat
+
+Di server aplikasi ini berjalan di bawah `/himayah` (`basePath`). Alamat berkas di `public/` (gambar, `fetch`, `url()` CSS) ditulis lewat `withBasePath` (`src/lib/base-path.ts`) atau `IMAGES`; tautan antarhalaman lewat `next/link` atau router, bukan `<a href="/...">`.

@@ -9,6 +9,11 @@ const eslintConfig = defineConfig([
     files: ["src/**/*.{ts,tsx}"],
     rules: { "object-shorthand": ["error", "always"], "no-useless-rename": "error" },
   },
+  {
+    // Berkas CommonJS (mis. ecosystem.config.cjs yang dibaca PM2) memang memuat modul dengan require().
+    files: ["**/*.cjs"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 ]);
 

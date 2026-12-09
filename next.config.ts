@@ -9,7 +9,10 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // Di server aplikasi ini disajikan nginx di /himayah, berbagi domain dengan portal pesantren. Nilainya dari
+  // `.env.production`, dibaca saat build dan saat start; di lokal kosong, jadi tetap di akar. Rumusnya sama dengan
+  // `src/lib/base-path.ts`.
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH?.trim() ?? "",
   devIndicators: false,
   poweredByHeader: false,
   async headers() {

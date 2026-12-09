@@ -17,6 +17,7 @@ import {
   type ProvinceLabelPosition,
   type ProvinceMapDatum,
 } from "@/lib/map/indonesia-geo";
+import { withBasePath } from "@/lib/base-path";
 import { formatNumber } from "@/lib/formatters";
 import type { ProvinceMapStat } from "@/types/chart";
 
@@ -157,7 +158,7 @@ export function IndonesiaGeoMap({
   const [activeProvince, setActiveProvince] = useState<MapProvince | null>(null);
 
   useEffect(() => {
-    fetch("/geo-indonesia-province.json")
+    fetch(withBasePath("/geo-indonesia-province.json"))
       .then((res) => res.json())
       .then((json: GeoData) => setGeoData(json))
       .catch(() => setGeoFailed(true));
