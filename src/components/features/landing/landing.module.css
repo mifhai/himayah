@@ -81,13 +81,13 @@
 
 /* ---------- Logo ---------- */
 
-/* Rasio logo HIMAYAH, `IMAGES.logoHimayahVector` (2750 x 600). Lapisan berwarna dan lapisan terbalik saling menumpuk. */
+/* Rasio logo HIMAYAH, `IMAGES.logoHimayahVector` (2594 x 600). Lapisan berwarna dan lapisan terbalik saling menumpuk. */
 .logo {
   position: relative;
   display: inline-block;
   flex: none;
   height: 2.5rem;
-  aspect-ratio: 2750 / 600;
+  aspect-ratio: 2594 / 600;
 }
 
 .logoColor,
@@ -1843,10 +1843,8 @@
   border-radius: 999px;
 }
 
-/* Mulai 375px tingginya tetap 2,375rem (2,125rem setelah digulir). Di layar yang lebih sempit logo
-   mengecil sebanding lebar layar, supaya tetap muat bersama tombol jeda dan menu sampai 320px. */
 .brandLogo {
-  height: min(2.375rem, 10.2vw);
+  height: 2.375rem;
   transition: height 0.6s var(--ease-out);
 }
 
@@ -1854,7 +1852,7 @@
    `<header>`, tetapi latarnya selalu hijau tua, jadi logonya tidak ikut mengecil atau disembunyikan
    saat halaman sudah digulir. */
 .header[data-scrolled="true"] .brand .brandLogo {
-  height: min(2.125rem, 9.1vw);
+  height: 2.125rem;
 }
 
 /* Di atas hero logo dibalik (tulisan krem). Setelah digulir, kaca terang memakai logo berwarna;

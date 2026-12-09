@@ -12,13 +12,13 @@ export const IMAGES = {
   logoOnlyVector: withBasePath("/images/logo-only.svg"),
   /**
    * Logo dengan nama baru produk, HIMAYAH, sementara baru dipakai landing page. Lambangnya sama dengan
-   * `logo-only.svg`; tulisannya HIMAYAH saja, tanpa nama lengkap.
+   * `logo-only.svg`; tulisannya HIMAYAH saja, tanpa nama lengkap, dengan Inter SemiBold (600) berspasi 0,05em.
    *
    * Nama berkasnya bernomor versi karena browser menyimpan `/images/*` selama 7 hari (lihat
    * `next.config.ts`). Setiap kali isi logo berubah, naikkan nomornya supaya browser tidak memakai
    * salinan lama.
    */
-  logoHimayahVector: withBasePath("/images/logo-himayah-v2.svg"),
+  logoHimayahVector: withBasePath("/images/logo-himayah-v4.svg"),
 } as const;
 
 export const IMAGE_ALT = {

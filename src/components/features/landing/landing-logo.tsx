@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils";
 import styles from "./landing.module.css";
 
 /**
- * Ukuran viewBox logo HIMAYAH (`IMAGES.logoHimayahVector`): lambang menempati lebar 500 dari 2750,
+ * Ukuran viewBox logo HIMAYAH (`IMAGES.logoHimayahVector`): lambang menempati lebar 500 dari 2594,
  * tingginya 600. Rasio ini juga ada di `.logo` (landing.module.css).
  */
-const LOGO_WIDTH = 2750;
+const LOGO_WIDTH = 2594;
 const LOGO_HEIGHT = 600;
 const EMBLEM_WIDTH = 500;
 
