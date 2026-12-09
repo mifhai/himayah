@@ -226,7 +226,7 @@ Daftar ini melengkapi empat tindakan di akhir PRD.
 
 Prototipe memakai data contoh satu pesantren pilot (PP Darul Hikmah, rekaan) dan "saat ini" yang tetap: Rabu, 9 Desember 2026, 09.00 WIB.
 
-- **Ganti peran.** Peran diganti lewat tombol **Prototipe** di kepala halaman atau dari halaman masuk.
+- **Ganti peran.** Peran diganti lewat tombol **Prototipe** di kepala halaman dasbor.
 - **Laporan dari formulir publik.** Laporan yang dikirim lewat `/lapor` langsung masuk register Satgas.
 
 | Usulan | Letak di prototipe |
