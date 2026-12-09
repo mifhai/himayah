@@ -16,6 +16,8 @@ export const ABBREVIATION = {
   PIRT: "Pangan Industri Rumah Tangga",
   SLF: "Sertifikat Laik Fungsi",
   SLHS: "Sertifikat Laik Higiene Sanitasi",
+  // Juknis HIMAYAH Bab IV C butir 2 menulisnya lengkap: surat keterangan catatan kepolisian.
+  SKCK: "Surat Keterangan Catatan Kepolisian",
   LPQ: "Lembaga Pendidikan Al-Qur'an",
   MDT: "Madrasah Diniyah Takmiliyah",
   NSPP: "Nomor Statistik Pondok Pesantren",

@@ -1,6 +1,6 @@
 # Library komponen
 
-Folder ini berisi komponen dasar SIRAMA. Semua komponen, varian, dan statusnya bisa dilihat di halaman `/ui-kit`.
+Folder ini berisi komponen dasar HIMAYAH. Semua komponen, varian, dan statusnya bisa dilihat di halaman `/ui-kit`.
 
 ## Lapisan
 

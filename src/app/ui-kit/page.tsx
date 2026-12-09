@@ -3,7 +3,7 @@ import { UiKitPage } from "@/components/features/ui-kit/ui-kit-page";
 
 export const metadata: Metadata = {
   title: "Katalog komponen",
-  description: "Katalog komponen dasar SIRAMA",
+  description: "Katalog komponen dasar HIMAYAH",
   robots: { index: false, follow: false },
 };
 

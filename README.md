@@ -1,6 +1,6 @@
-# SIRAMA
+# HIMAYAH
 
-Frontend SIRAMA (Direktorat Jenderal Pesantren). Fondasi UI kit dan kerangka dashboard diambil dari `simtren-fe`, tanpa modul fitur Simtren.
+Frontend HIMAYAH (Direktorat Jenderal Pesantren). Fondasi UI kit dan kerangka dashboard diambil dari `simtren-fe`, tanpa modul fitur Simtren.
 
 ## Menjalankan
 
@@ -10,6 +10,16 @@ npm run dev
 ```
 
 Buka `http://localhost:3000` untuk landing page publik; tombol Masuk di sana menuju halaman masuk `/login`. Selama autentikasi belum tersedia, form di sana hanya memeriksa bentuk isian lalu membuka `/dashboard`. Katalog komponen ada di `/ui-kit`.
+
+## Mode prototipe
+
+Semua modul masih memakai data contoh satu pesantren pilot (PP Darul Hikmah, rekaan) dan "saat ini" yang tetap: Rabu, 9 Desember 2026, 09.00 WIB (`src/lib/himayah/clock.ts`), supaya tenggat dan hitung mundur selalu sama saat didemokan.
+
+- **Peran.** Pilih akun contoh di halaman masuk, atau ganti kapan saja lewat tombol **Prototipe** di kepala halaman. Menu dan isi halaman mengikuti peran (`ROUTE_ROLES` di `src/lib/himayah/roles.ts`).
+- **Halaman pelapor tanpa akun.** `/lapor` (formulir santri), `/lapor/tablet` (tablet bersama), `/lacak` (cek status dengan kode lacak), dan `/survei` (survei anonim). Laporan yang dikirim di `/lapor` langsung masuk register Satgas.
+- **Keadaan demo** (laporan baru, perubahan kasus, jejak akses) disimpan di `localStorage` (`src/lib/himayah/demo-store.ts`). Kembalikan ke awal lewat **Prototipe → Atur ulang data contoh**.
+- **Acuan isi.** Daftar dari juknis (KDJ Pesantren No. 13/2026) ada di `src/lib/himayah/juknis.ts`; tiap halaman menandai fitur PRD yang diwujudkannya dengan lencana seperti "GD-1 · Rilis 1".
+- **Tinjauan PRD** dan rekomendasinya: `docs/tinjauan-prd.md`.
 
 ## Struktur
 
@@ -23,14 +33,18 @@ Buka `http://localhost:3000` untuk landing page publik; tombol Masuk di sana men
 | `src/components/features/ui-kit` | Halaman katalog `/ui-kit`. |
 | `src/components/features/landing` | Landing page publik di `/`. Isinya di `content.ts`, warnanya token `--landing-*` di `globals.css`, huruf judulnya Instrument Serif (`src/app/fonts`). |
 | `src/components/features/login` | Halaman masuk di `/login`, memakai warna, logo, dan simbol partikel landing page; isiannya dari form kit. |
+| `src/components/features/<modul>` | Halaman per modul: `beranda`, `safeguard`, `pembinaan`, `pustaka`, `safelapor`, `pelapor` (halaman publik), `safeindeks`, `rapor-pra`, `pantauan` (Kemenag), `pengaturan`. Komponen bersama HIMAYAH (penjaga peran, lencana fitur PRD, tenggat) di `features/himayah`. |
 | `src/app/(dashboard)` | Rute di dalam kerangka dashboard. |
-| `src/lib/constants/navigation.ts` | Daftar menu samping. |
-| `src/lib/auth/current-user.ts` | Akun di header (masih contoh statis sampai autentikasi tersedia). |
+| `src/app/{lapor,lacak,survei}` | Halaman publik pelapor, di luar dashboard. |
+| `src/lib/himayah` | Domain HIMAYAH: peran, acuan juknis, model kasus dan tenggat, hari kerja, data contoh (`demo/`), penyimpanan prototipe. |
+| `src/lib/constants/navigation.ts` | Daftar menu samping; tiap butir tampil hanya bagi peran yang boleh membuka rutenya. |
+| `src/lib/auth/current-user.ts` | Akun di header (akun contoh per peran sampai autentikasi tersedia). |
 
 ## Menambah modul
 
-1. Buat rute di `src/app/(dashboard)/<modul>/page.tsx`.
-2. Daftarkan menunya di `NAV_SECTIONS` (`src/lib/constants/navigation.ts`).
+1. Daftarkan rute dan peran yang boleh membukanya di `ROUTE_ROLES` (`src/lib/himayah/roles.ts`).
+2. Buat rute di `src/app/(dashboard)/<modul>/page.tsx` yang mengekspor `metadata.title`, dan bungkus isinya dengan `RoleGate`.
+3. Daftarkan menunya di `NAV_ENTRIES` (`src/lib/constants/navigation.ts`) dengan `route` yang sama.
 
 ## Deploy
 

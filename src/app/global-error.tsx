@@ -18,7 +18,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
       >
         <main>
           <h1 style={{ margin: "0 0 8px", fontSize: 20 }}>Terjadi kesalahan</h1>
-          <p style={{ margin: "0 0 16px" }}>SIRAMA gagal dimuat. Coba lagi beberapa saat.</p>
+          <p style={{ margin: "0 0 16px" }}>HIMAYAH gagal dimuat. Coba lagi beberapa saat.</p>
           <button type="button" onClick={() => retry()}>
             Coba lagi
           </button>

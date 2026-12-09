@@ -72,7 +72,7 @@ export function UploadedFileChip({
             downloadMockFile(file.fileName, [
               file.fileName,
               `Ukuran: ${formatFileSize(file.size)}`,
-              "(Dokumen contoh — Mode prototipe SIRAMA)",
+              "(Dokumen contoh — Mode prototipe HIMAYAH)",
             ])
           }
         >

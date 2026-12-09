@@ -10,7 +10,14 @@ import { PageHeaderActions } from "@/components/layout/page-header";
  * Kerangka aplikasi: menu samping (lebar dan ciut), kepala halaman, dan area isi. Tombol aksi di
  * kepala halaman bisa dipasang lewat `PageHeaderActions`.
  */
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+export function DashboardShell({
+  children,
+  headerActions,
+}: {
+  children: React.ReactNode;
+  /** Tombol di kepala halaman sebelum menu akun, diisi rute karena kerangka tidak mengenal domain */
+  headerActions?: React.ReactNode;
+}) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const pathname = usePathname();
 
@@ -37,7 +44,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <AppHeader />
+          <AppHeader actions={headerActions} />
           <PageHeaderActions actions={null}>
             <main id="isi-halaman" tabIndex={-1} className="flex-1 space-y-6 p-4 outline-none lg:p-6">
               {children}

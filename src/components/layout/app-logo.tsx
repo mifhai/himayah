@@ -6,13 +6,13 @@ import {
 } from "@/lib/constants/images";
 import { cn } from "@/lib/utils";
 
-const { width, height } = IMAGE_DIMENSIONS.logo;
+const { width, height } = IMAGE_DIMENSIONS.logoHimayah;
 const logoOnlyDimensions = IMAGE_DIMENSIONS.logoOnly;
 
 export type AppLogoVariant = "full" | "sidebar" | "header" | "icon";
 
 /**
- * Brand logo — Dashboard Eksekutif.
+ * Logo HIMAYAH di kerangka dashboard: berkas yang sama dengan landing page, dibuat putih di mode gelap.
  * Variants:
  * - full: largest, standalone pages
  * - sidebar: expanded sidebar (full logo)
@@ -53,11 +53,11 @@ export function AppLogo({
   return (
     <div className={cn("flex w-full justify-center", className)}>
       <Image
-        src={IMAGES.logo}
-        alt={IMAGE_ALT.logo}
+        src={IMAGES.logoHimayahVector}
+        alt={IMAGE_ALT.logoHimayah}
         width={width}
         height={height}
-        sizes="auto"
+        unoptimized
         priority={priority}
         className={cn("object-contain object-center dark:brightness-0 dark:invert", sizeClass)}
       />

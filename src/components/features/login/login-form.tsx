@@ -6,6 +6,9 @@ import { PasswordField, TextField } from "@/components/form";
 import { ArrowRightIcon, LoaderIcon } from "@/components/icons";
 import { useFieldErrorFocus } from "@/components/ui/use-field-error-focus";
 import { isValidEmail } from "@/lib/form-validation";
+import { DEMO_USERS } from "@/lib/himayah/demo/people";
+import { setDemoRole } from "@/lib/himayah/demo-store";
+import { ROLE_LABEL, ROLES, type Role } from "@/lib/himayah/roles";
 import styles from "./login.module.css";
 
 interface LoginErrors {
@@ -43,8 +46,18 @@ export function LoginForm() {
       return;
     }
     // Autentikasi belum tersedia, jadi isian hanya diperiksa bentuknya lalu Dasbor dibuka, sama dengan
-    // tombol Masuk di landing sebelum halaman ini ada. Ganti dengan panggilan ke layanan autentikasi
-    // begitu tersedia, lalu isi `useCurrentUser` (`@/lib/auth/current-user`) dari sesinya.
+    // tombol Masuk di landing sebelum halaman ini ada. Email akun contoh memilih perannya (mode prototipe).
+    // Ganti dengan panggilan ke layanan autentikasi begitu tersedia, lalu isi `useCurrentUser`
+    // (`@/lib/auth/current-user`) dari sesinya.
+    const demo = ROLES.find((role) => DEMO_USERS[role].email === email.trim().toLowerCase());
+    if (demo) setDemoRole(demo);
+    startTransition(() => router.push("/dashboard"));
+  }
+
+  /** Masuk langsung dengan akun contoh satu peran, untuk demo prototipe. */
+  function enterAs(role: Role) {
+    if (pending) return;
+    setDemoRole(role);
     startTransition(() => router.push("/dashboard"));
   }
 
@@ -89,6 +102,17 @@ export function LoginForm() {
           </span>
         )}
       </button>
+
+      <fieldset className={styles.demo}>
+        <legend className={styles.demoLegend}>Mode prototipe: masuk sebagai</legend>
+        <div className={styles.demoRoles}>
+          {ROLES.map((role) => (
+            <button key={role} type="button" className={styles.demoRole} onClick={() => enterAs(role)} disabled={pending}>
+              {ROLE_LABEL[role]}
+            </button>
+          ))}
+        </div>
+      </fieldset>
     </form>
   );
 }

@@ -13,7 +13,8 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { HeaderUserMenu, MobileAccountRole } from "@/components/layout/header-user-menu";
 import { useSignOut } from "@/lib/auth/sign-out";
 
-export function AppHeader() {
+/** Kepala halaman dashboard. `actions` tampil di kiri menu akun, mis. pemilih peran mode prototipe. */
+export function AppHeader({ actions }: { actions?: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const signOut = useSignOut();
 
@@ -48,6 +49,7 @@ export function AppHeader() {
         </div>
 
         <div className="flex min-w-0 items-center gap-2">
+          {actions}
           <HeaderUserMenu onLogout={signOut} />
         </div>
       </div>

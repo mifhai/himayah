@@ -1,5 +1,5 @@
 /**
- * Form kit SIRAMA — kontrol input reusable dengan label, hint, dan error.
+ * Form kit HIMAYAH — kontrol input reusable dengan label, hint, dan error.
  *
  *  - Field-level (berlabel): TextField, NumberField, YearField, CurrencyField,
  *    PhoneField, DigitField (NIK/NISN/NSPP angka saja; NPSN huruf besar atau angka),

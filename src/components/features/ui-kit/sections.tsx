@@ -1136,7 +1136,7 @@ export function FeedbackSection() {
         </Stack>
       </Demo>
       <Demo name="QrCode" source="@/components/ui/qr-code">
-        <QrCode value="https://sirama.example/verifikasi/7Q4M-2KD9-XWRT-3HNC" label="Contoh kode QR" />
+        <QrCode value="https://himayah.example/verifikasi/7Q4M-2KD9-XWRT-3HNC" label="Contoh kode QR" />
       </Demo>
     </div>
   );
@@ -1427,7 +1427,7 @@ export function DataSection() {
 }
 
 const RICH_TEXT_SAMPLE =
-  '<h2>Pengumuman pendataan</h2><p>Lembaga <strong>wajib</strong> melengkapi data sebelum akhir semester. Baca <a href="https://sirama.example">panduan pengisian</a>.</p><ul><li>Profil lembaga</li><li>Data santri dan ustadz</li></ul><blockquote><p>Data harus sesuai dokumen.</p></blockquote><figure class="table"><table><thead><tr><th>Tahap</th><th>Tanggal</th></tr></thead><tbody><tr><td>Pengisian</td><td>1 Juli</td></tr><tr><td>Validasi</td><td>15 Juli</td></tr></tbody></table></figure>';
+  '<h2>Pengumuman pendataan</h2><p>Lembaga <strong>wajib</strong> melengkapi data sebelum akhir semester. Baca <a href="https://himayah.example">panduan pengisian</a>.</p><ul><li>Profil lembaga</li><li>Data santri dan ustadz</li></ul><blockquote><p>Data harus sesuai dokumen.</p></blockquote><figure class="table"><table><thead><tr><th>Tahap</th><th>Tanggal</th></tr></thead><tbody><tr><td>Pengisian</td><td>1 Juli</td></tr><tr><td>Validasi</td><td>15 Juli</td></tr></tbody></table></figure>';
 
 const PROVINCE_OPTIONS = provinces.map((province) => ({
   value: province.code,
