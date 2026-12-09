@@ -22,7 +22,7 @@ export function LandingFooter() {
             Pesantren yang aman tumbuh dari <em className={styles.emphasis}>kepedulian bersama.</em>
           </p>
           <div className="flex flex-wrap gap-3 lg:justify-end">
-            <MagneticLink href="/dashboard" size="lg" icon={<LoginIcon size={18} />}>
+            <MagneticLink href="/login" size="lg" icon={<LoginIcon size={18} />}>
               Masuk ke HIMAYAH
             </MagneticLink>
             <MagneticLink href="#bantuan" size="lg" variant="light">

@@ -1,8 +1,8 @@
 /*
- * Partikel cahaya di hero: naik dari balik siluet pesantren lalu berkumpul membentuk simbol Naungan
- * (kubah, buaian, dan hati dari logo HIMAYAH; bentuknya di `hero-symbol.ts`). Hatinya berdenyut
- * pelan sesekali. Digambar di kanvas 2D dengan sprite yang dibuat sekali, supaya ratusan partikel
- * tetap 60 fps. Berhenti saat hero tidak terlihat atau tab disembunyikan.
+ * Partikel cahaya di hero dan di panel halaman masuk: naik dari bawah kanvas lalu berkumpul membentuk
+ * simbol Naungan (kubah, buaian, dan hati dari logo HIMAYAH; bentuknya di `hero-symbol.ts`). Hatinya
+ * berdenyut pelan sesekali. Digambar di kanvas 2D dengan sprite yang dibuat sekali, supaya ratusan
+ * partikel tetap 60 fps. Berhenti saat kanvasnya tidak terlihat atau tab disembunyikan.
  */
 
 import { PULSE_CENTER, symbolParts, symbolTargets, type Point, type SymbolTarget, type Tint } from "./hero-symbol";
@@ -47,6 +47,23 @@ export interface ParticleField {
   destroy(): void;
 }
 
+/** Ukuran kanvas (px), untuk menentukan letak simbol. */
+export interface FieldSize {
+  width: number;
+  height: number;
+  /** Tinggi layar; kanvas hero bisa lebih tinggi dari layar */
+  viewport: number;
+}
+
+/** Pusat dan jari-jari simbol di kanvas (px). */
+export interface SymbolSpot {
+  cx: number;
+  cy: number;
+  radius: number;
+}
+
+export type PlaceSymbol = (size: FieldSize) => SymbolSpot;
+
 /** Emas dan koral sama dengan `--landing-gold` dan `--landing-coral`; krem dan hijau muda dibuat lembut. */
 const TINTS: Record<Tint, string> = {
   gold: "227, 185, 85",
@@ -79,7 +96,24 @@ function makeSprite(rgb: string): HTMLCanvasElement {
   return sprite;
 }
 
-export function createParticleField(canvas: HTMLCanvasElement, host: HTMLElement): ParticleField | null {
+/** Letak simbol di hero. Harus sejalan dengan jarak atas teks hero di CSS (`.heroContent`). */
+export function placeInHero({ width, height, viewport }: FieldSize): SymbolSpot {
+  if (width >= 1024) {
+    return { cx: width * 0.74, cy: Math.min(height, viewport) * 0.45, radius: Math.min(width * 0.18, viewport * 0.3) };
+  }
+  return {
+    cx: width * 0.5,
+    cy: clamp(viewport * 0.235, 140, 220),
+    radius: Math.min(width * 0.29, viewport * 0.14, 140),
+  };
+}
+
+/** `host` menerima gerak kursor dan dipantau keterlihatannya; `place` menentukan letak simbol di kanvas. */
+export function createParticleField(
+  canvas: HTMLCanvasElement,
+  host: HTMLElement,
+  place: PlaceSymbol = placeInHero,
+): ParticleField | null {
   const context = canvas.getContext("2d");
   if (!context) return null;
   const ctx: CanvasRenderingContext2D = context;
@@ -140,7 +174,7 @@ export function createParticleField(canvas: HTMLCanvasElement, host: HTMLElement
     particles = [...targets.map(makeParticle), ...Array.from({ length: free }, () => makeParticle(null))];
   }
 
-  /** Ukuran kanvas dan letak simbol. Harus sejalan dengan jarak atas teks hero di CSS. */
+  /** Ukuran kanvas dan letak simbol. */
   function layout() {
     const rect = canvas.getBoundingClientRect();
     const firstLayout = particles.length === 0;
@@ -152,16 +186,7 @@ export function createParticleField(canvas: HTMLCanvasElement, host: HTMLElement
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const viewport = window.innerHeight || height;
-    if (width >= 1024) {
-      cx = width * 0.74;
-      cy = Math.min(height, viewport) * 0.45;
-      radius = Math.min(width * 0.18, viewport * 0.3);
-    } else {
-      cx = width * 0.5;
-      cy = clamp(viewport * 0.235, 140, 220);
-      radius = Math.min(width * 0.29, viewport * 0.14, 140);
-    }
+    ({ cx, cy, radius } = place({ width, height, viewport: window.innerHeight || height }));
     dotScale = clamp(radius / 200, 0.55, 1);
 
     halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 1.9);

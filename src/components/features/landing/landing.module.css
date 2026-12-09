@@ -242,7 +242,7 @@
   display: flex;
   flex: 1;
   align-items: flex-start;
-  /* Di bawah 1024px bintang ada di atas teks; letaknya dihitung di particle-field.ts. */
+  /* Di bawah 1024px simbol partikel ada di atas teks; letaknya dihitung `placeInHero` di particle-field.ts. */
   padding-top: max(300px, 40svh);
   padding-bottom: 150px;
   opacity: calc(1 - var(--hero-progress, 0) * 1.2);
@@ -263,9 +263,20 @@
   text-wrap: balance;
 }
 
+/* Tagline di bawah judul: huruf judul yang lebih kecil, emas, dan tegak supaya tidak menyaingi kata miring di judul. */
+.heroTagline {
+  margin-top: 1.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.3vw, 2.125rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--landing-gold);
+  text-wrap: balance;
+}
+
 .heroLead {
   max-width: 34rem;
-  margin-top: 1.75rem;
+  margin-top: 1.5rem;
   font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
   line-height: 1.7;
   color: var(--landing-mist);

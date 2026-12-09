@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils";
 import { LANDING_NAV, SAPA_129, TELEPONTREN } from "./content";
 import { cssVars } from "./css-vars";
 import styles from "./landing.module.css";
-import { PauseIcon, PlayIcon } from "./landing-icons";
 import { LandingLogo } from "./landing-logo";
 import { useLandingMotion } from "./landing-motion";
 import { MagneticLink } from "./magnetic-link";
+import { MotionToggle } from "./motion-toggle";
 
 /** Kepala halaman mengecil dan menjadi kaca buram setelah digulir sejauh ini (px). */
 const SCROLLED_AT = 24;
@@ -59,7 +59,7 @@ export function LandingHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   /** Bagian tujuan dari menu ponsel; digulir setelah menu tertutup dan kunci gulirnya lepas. */
   const pendingTarget = useRef<string | null>(null);
-  const { animate, toggle } = useLandingMotion();
+  const { animate } = useLandingMotion();
 
   function handleMenuLink(event: MouseEvent<HTMLAnchorElement>, id: string) {
     event.preventDefault();
@@ -106,17 +106,8 @@ export function LandingHeader() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className={styles.iconButton}
-              onClick={toggle}
-              aria-pressed={!animate}
-              title={animate ? "Jeda animasi" : "Putar animasi"}
-            >
-              {animate ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
-              <span className="sr-only">Jeda animasi</span>
-            </button>
-            <MagneticLink href="/dashboard" size="sm" icon={<LoginIcon size={16} />} className={styles.headerCta}>
+            <MotionToggle />
+            <MagneticLink href="/login" size="sm" icon={<LoginIcon size={16} />} className={styles.headerCta}>
               Masuk
             </MagneticLink>
             <Dialog.Trigger asChild>
@@ -150,7 +141,7 @@ export function LandingHeader() {
             </ol>
           </nav>
           <div className="mt-auto grid gap-5 pt-12">
-            <MagneticLink href="/dashboard" size="lg" icon={<LoginIcon size={18} />}>
+            <MagneticLink href="/login" size="lg" icon={<LoginIcon size={18} />}>
               Masuk ke HIMAYAH
             </MagneticLink>
             <p className={styles.menuHelp}>

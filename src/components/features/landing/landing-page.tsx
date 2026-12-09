@@ -10,7 +10,7 @@ import { FaqSection, HelpSection, LevelsSection, RecoverySection } from "./story
 
 /**
  * Landing page publik HIMAYAH di `/`. Bagian: hero, prinsip, modul, alur penanganan, lima jenjang,
- * tanya jawab, bantuan, dan kaki halaman. Tombol Masuk menuju `/dashboard`.
+ * tanya jawab, bantuan, dan kaki halaman. Tombol Masuk menuju halaman masuk di `/login`.
  */
 export function LandingPage() {
   return (

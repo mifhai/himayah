@@ -12,6 +12,9 @@ export const LANDING_NAV = [
   { id: "bantuan", label: "Bantuan" },
 ] as const;
 
+/** Tagline HIMAYAH, tepat di bawah judul hero. */
+export const HERO_TAGLINE = "Menjaga santri, menjaga amanah.";
+
 export const HERO_LEAD =
   "HIMAYAH mendampingi pesantren membangun perlindungan santri, membuka jalan melapor yang aman, dan mengukur kemajuan menuju Pesantren Ramah Anak.";
 

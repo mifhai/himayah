@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Buka `http://localhost:3000` untuk landing page publik; tombol Masuk di sana menuju `/dashboard`. Katalog komponen ada di `/ui-kit`.
+Buka `http://localhost:3000` untuk landing page publik; tombol Masuk di sana menuju halaman masuk `/login`. Selama autentikasi belum tersedia, form di sana hanya memeriksa bentuk isian lalu membuka `/dashboard`. Katalog komponen ada di `/ui-kit`.
 
 ## Struktur
 
@@ -22,6 +22,7 @@ Buka `http://localhost:3000` untuk landing page publik; tombol Masuk di sana men
 | `src/components/layout` | Kerangka dashboard: sidebar, header, menu akun, page header, halaman status. |
 | `src/components/features/ui-kit` | Halaman katalog `/ui-kit`. |
 | `src/components/features/landing` | Landing page publik di `/`. Isinya di `content.ts`, warnanya token `--landing-*` di `globals.css`, huruf judulnya Instrument Serif (`src/app/fonts`). |
+| `src/components/features/login` | Halaman masuk di `/login`, memakai warna, logo, dan simbol partikel landing page; isiannya dari form kit. |
 | `src/app/(dashboard)` | Rute di dalam kerangka dashboard. |
 | `src/lib/constants/navigation.ts` | Daftar menu samping. |
 | `src/lib/auth/current-user.ts` | Akun di header (masih contoh statis sampai autentikasi tersedia). |

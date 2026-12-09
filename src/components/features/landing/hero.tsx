@@ -1,6 +1,6 @@
 import { ArrowDownIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
-import { HERO_LEAD } from "./content";
+import { HERO_LEAD, HERO_TAGLINE } from "./content";
 import { cssVars, LANDING_CONTAINER } from "./css-vars";
 import { HeroScene } from "./hero-scene";
 import styles from "./landing.module.css";
@@ -29,6 +29,9 @@ export function Hero() {
           <h1 id="hero-title" className={styles.heroTitle}>
             <SplitWords parts={TITLE} mode="intro" />
           </h1>
+          <p className={cn(styles.heroTagline, styles.heroIntro)} style={cssVars({ "--d": 800 })}>
+            {HERO_TAGLINE}
+          </p>
           <p className={cn(styles.heroLead, styles.heroIntro)} style={cssVars({ "--d": 950 })}>
             {HERO_LEAD}
           </p>
