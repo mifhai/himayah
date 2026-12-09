@@ -5,14 +5,14 @@ import { cn } from "@/lib/utils";
 import styles from "./landing.module.css";
 
 /**
- * Ukuran viewBox `logo-himayah.svg`: lambang menempati lebar 500 dari 2750, tingginya 600. Rasio ini
- * juga ada di `.logo` (landing.module.css).
+ * Ukuran viewBox logo HIMAYAH (`IMAGES.logoHimayahVector`): lambang menempati lebar 500 dari 2750,
+ * tingginya 600. Rasio ini juga ada di `.logo` (landing.module.css).
  */
 const LOGO_WIDTH = 2750;
 const LOGO_HEIGHT = 600;
 const EMBLEM_WIDTH = 500;
 
-/** Tulisan logo diambil dari `logo-himayah.svg` sebagai topeng, jadi bentuk hurufnya sama persis dengan logonya. */
+/** Tulisan logo diambil dari berkas logo HIMAYAH sebagai topeng, jadi bentuk hurufnya sama persis dengan logonya. */
 const WORD_MASK: CSSProperties = {
   WebkitMaskImage: `url(${IMAGES.logoHimayahVector})`,
   maskImage: `url(${IMAGES.logoHimayahVector})`,
@@ -20,7 +20,7 @@ const WORD_MASK: CSSProperties = {
 
 /**
  * Logo HIMAYAH dari `public/images`, tanpa diubah.
- * - `color`: `logo-himayah.svg` apa adanya, untuk latar terang.
+ * - `color`: berkas logo HIMAYAH apa adanya, untuk latar terang.
  * - `reversed`: untuk latar gelap. Lambangnya tetap berwarna (`logo-only.svg`), tulisannya krem.
  * - `header`: keduanya, dan kepala halaman memilih sesuai latarnya (lihat aturan `.brand` di CSS).
  */

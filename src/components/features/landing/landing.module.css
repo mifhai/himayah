@@ -81,7 +81,7 @@
 
 /* ---------- Logo ---------- */
 
-/* Rasio logo-himayah.svg (2750 x 600). Lapisan berwarna dan lapisan terbalik saling menumpuk. */
+/* Rasio logo HIMAYAH, `IMAGES.logoHimayahVector` (2750 x 600). Lapisan berwarna dan lapisan terbalik saling menumpuk. */
 .logo {
   position: relative;
   display: inline-block;
@@ -108,7 +108,7 @@
   height: 100%;
 }
 
-/* Sisa lebar sesudah lambang, berisi tulisan logo yang dipotong dari kanan logo-himayah.svg. */
+/* Sisa lebar sesudah lambang, berisi tulisan logo yang dipotong dari kanan berkas logo HIMAYAH. */
 .logoWord {
   flex: 1;
   background-color: var(--landing-on-deep);

@@ -8,8 +8,12 @@ export const IMAGES = {
   /**
    * Logo dengan nama baru produk, HIMAYAH, sementara baru dipakai landing page. Lambangnya sama dengan
    * `logo-only.svg`; tulisannya HIMAYAH saja, tanpa nama lengkap.
+   *
+   * Nama berkasnya bernomor versi karena browser menyimpan `/images/*` selama 7 hari (lihat
+   * `next.config.ts`). Setiap kali isi logo berubah, naikkan nomornya supaya browser tidak memakai
+   * salinan lama.
    */
-  logoHimayahVector: "/images/logo-himayah.svg",
+  logoHimayahVector: "/images/logo-himayah-v2.svg",
 } as const;
 
 export const IMAGE_ALT = {
