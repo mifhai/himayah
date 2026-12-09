@@ -11,9 +11,11 @@ import {
 } from "@/components/ui/sheet";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { HeaderUserMenu, MobileAccountRole } from "@/components/layout/header-user-menu";
+import { useSignOut } from "@/lib/auth/sign-out";
 
 export function AppHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const signOut = useSignOut();
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-sidebar/80 backdrop-blur-xl backdrop-saturate-150">
@@ -46,7 +48,7 @@ export function AppHeader() {
         </div>
 
         <div className="flex min-w-0 items-center gap-2">
-          <HeaderUserMenu />
+          <HeaderUserMenu onLogout={signOut} />
         </div>
       </div>
     </header>
