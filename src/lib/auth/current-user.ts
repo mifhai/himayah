@@ -3,9 +3,9 @@ import { useDemoRole } from "@/lib/himayah/demo-store";
 import type { Role } from "@/lib/himayah/roles";
 
 /**
- * Akun yang tampil di kepala halaman. Masih akun contoh per peran (mode prototipe, dipilih lewat menu
- * Prototipe atau email akun contoh di halaman masuk) sampai autentikasi HIMAYAH tersedia; ganti
- * sumbernya di `useCurrentUser` tanpa mengubah komponen layout.
+ * Akun yang tampil di kepala halaman. Masih akun contoh per peran (mode prototipe, dipilih saat masuk
+ * dengan akun contoh atau lewat menu Prototipe) sampai autentikasi HIMAYAH tersedia; ganti sumbernya
+ * di `useCurrentUser` tanpa mengubah komponen layout.
  */
 export interface CurrentUser {
   name: string;

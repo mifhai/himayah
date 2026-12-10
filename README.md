@@ -15,7 +15,7 @@ Buka `http://localhost:3000` untuk landing page publik; tombol Masuk di sana men
 
 Semua modul masih memakai data contoh satu pesantren pilot (PP Darul Hikmah, rekaan) dan "saat ini" yang tetap: Rabu, 9 Desember 2026, 09.00 WIB (`src/lib/himayah/clock.ts`), supaya tenggat dan hitung mundur selalu sama saat didemokan.
 
-- **Peran.** Isi email dan kata sandi apa saja di halaman masuk, lalu ganti peran kapan saja lewat tombol **Prototipe** di kepala halaman dasbor. Peran awalnya Ketua Satgas; email akun contoh (`DEMO_USERS` di `src/lib/himayah/demo/people.ts`) langsung memakai perannya. Menu dan isi halaman mengikuti peran (`ROUTE_ROLES` di `src/lib/himayah/roles.ts`).
+- **Peran.** Masuk dengan salah satu akun contoh: emailnya di `DEMO_USERS` dan kata sandinya di `DEMO_PASSWORDS` (`src/lib/himayah/demo/people.ts`). Perannya mengikuti akun itu, dan sesudah masuk bisa diganti kapan saja lewat tombol **Prototipe** di kepala halaman dasbor. Menu dan isi halaman mengikuti peran (`ROUTE_ROLES` di `src/lib/himayah/roles.ts`).
 - **Halaman pelapor tanpa akun.** `/lapor` (formulir santri), `/lapor/tablet` (tablet bersama), `/lacak` (cek status dengan kode lacak), dan `/survei` (survei anonim). Laporan yang dikirim di `/lapor` langsung masuk register Satgas.
 - **Keadaan demo** (laporan baru, perubahan kasus, jejak akses) disimpan di `localStorage` (`src/lib/himayah/demo-store.ts`). Kembalikan ke awal lewat **Prototipe → Atur ulang data contoh**.
 - **Acuan isi.** Daftar dari juknis (KDJ Pesantren No. 13/2026) ada di `src/lib/himayah/juknis.ts`; tiap halaman menandai fitur PRD yang diwujudkannya dengan lencana seperti "GD-1 · Rilis 1".

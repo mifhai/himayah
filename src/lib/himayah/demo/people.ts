@@ -143,3 +143,19 @@ export const DEMO_USERS: Record<Role, DemoUser> = {
   kanwil: { role: "kanwil", name: "Drs. Bambang Hermawan", email: "pontren.jabar@kemenag.example", initials: "BH", roleLabel: "Kanwil Kemenag Jawa Barat" },
   ditjen: { role: "ditjen", name: "Dr. Arif Setiawan", email: "pra@ditjenpesantren.example", initials: "AS", roleLabel: "Ditjen Pesantren · Nasional" },
 };
+
+/**
+ * Kata sandi akun contoh di halaman masuk (mode prototipe), dibuat acak. Bukan pengaman: repo ini publik dan
+ * pemeriksaannya berjalan di browser, jadi isinya boleh dibagikan ke penguji. Hapus bersama `DEMO_USERS` begitu
+ * autentikasi HIMAYAH tersedia.
+ */
+export const DEMO_PASSWORDS: Record<Role, string> = {
+  pimpinan: "semesta-harapan-8693",
+  operator: "telaga-gemilang-8945",
+  ketua_satgas: "lazuardi-lentera-4257",
+  anggota_satgas: "teratai-rembulan-8195",
+  personel: "gunung-nirwana-8430",
+  kankemenag: "cendana-rimba-8995",
+  kanwil: "pualam-merpati-7209",
+  ditjen: "cahaya-embun-1941",
+};

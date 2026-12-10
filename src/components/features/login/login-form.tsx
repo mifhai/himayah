@@ -6,7 +6,7 @@ import { PasswordField, TextField } from "@/components/form";
 import { ArrowRightIcon, LoaderIcon } from "@/components/icons";
 import { useFieldErrorFocus } from "@/components/ui/use-field-error-focus";
 import { isValidEmail } from "@/lib/form-validation";
-import { DEMO_USERS } from "@/lib/himayah/demo/people";
+import { DEMO_PASSWORDS, DEMO_USERS } from "@/lib/himayah/demo/people";
 import { setDemoRole } from "@/lib/himayah/demo-store";
 import { ROLES } from "@/lib/himayah/roles";
 import styles from "./login.module.css";
@@ -15,6 +15,9 @@ interface LoginErrors {
   email?: string;
   password?: string;
 }
+
+/** Satu galat untuk email yang tidak dikenal maupun kata sandi yang salah, supaya tidak menunjukkan akun mana yang ada. */
+const CREDENTIAL_ERROR = "Email atau kata sandi salah.";
 
 function validate(email: string, password: string): LoginErrors {
   const errors: LoginErrors = {};
@@ -40,24 +43,31 @@ export function LoginForm() {
     event.preventDefault();
     if (pending) return;
     const found = validate(email, password);
+    // Autentikasi belum tersedia. Mode prototipe: hanya akun contoh (`DEMO_USERS`) dengan kata sandinya
+    // (`DEMO_PASSWORDS`) yang bisa masuk, dan perannya mengikuti akun itu; sesudah masuk, peran bisa
+    // diganti lewat tombol Prototipe di kepala halaman dasbor. Ganti dengan panggilan ke layanan
+    // autentikasi begitu tersedia, lalu isi `useCurrentUser` (`@/lib/auth/current-user`) dari sesinya.
+    const role = ROLES.find((item) => DEMO_USERS[item].email === email.trim().toLowerCase());
+    if (!found.email && !found.password && (!role || DEMO_PASSWORDS[role] !== password.trim())) {
+      found.password = CREDENTIAL_ERROR;
+    }
     setErrors(found);
-    if (found.email || found.password) {
+    if (!role || found.email || found.password) {
       expectErrors();
       return;
     }
-    // Autentikasi belum tersedia, jadi isian hanya diperiksa bentuknya lalu Dasbor dibuka, sama dengan
-    // tombol Masuk di landing sebelum halaman ini ada. Mode prototipe: email akun contoh (`DEMO_USERS`)
-    // memilih perannya; email lain memakai peran terakhir, yang bisa diganti lewat tombol Prototipe di
-    // kepala halaman dasbor. Ganti dengan panggilan ke layanan autentikasi begitu tersedia, lalu isi
-    // `useCurrentUser` (`@/lib/auth/current-user`) dari sesinya.
-    const demo = ROLES.find((role) => DEMO_USERS[role].email === email.trim().toLowerCase());
-    if (demo) setDemoRole(demo);
+    setDemoRole(role);
     startTransition(() => router.push("/dashboard"));
   }
 
   function changeEmail(value: string) {
     setEmail(value);
-    if (errors.email) setErrors((current) => ({ ...current, email: validate(value, password).email }));
+    if (errors.email || errors.password === CREDENTIAL_ERROR) {
+      setErrors((current) => ({
+        email: current.email ? validate(value, password).email : undefined,
+        password: current.password === CREDENTIAL_ERROR ? undefined : current.password,
+      }));
+    }
   }
 
   function changePassword(value: string) {
