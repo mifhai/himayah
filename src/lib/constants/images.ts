@@ -32,7 +32,7 @@ export const IMAGE_ALT = {
 /**
  * Ukuran intrinsik (rasio) untuk next/image, sama dengan rasio berkasnya: logo 2600 x 662,
  * ikon 800 x 960, logo HIMAYAH 2594 x 600 (viewBox-nya). Rasio yang salah membuat logo mengecil di
- * dalam kotaknya (`w-auto`). Ganti `logoHimayah` bersama berkasnya, juga `.logo` di landing.module.css.
+ * dalam kotaknya (`w-auto`). Ganti `logoHimayah` bersama berkasnya.
  */
 export const IMAGE_DIMENSIONS = {
   logo: { width: 236, height: 60 },

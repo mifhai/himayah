@@ -73,23 +73,18 @@
   --done-strong: oklch(39% 0.05 50);
 
   /*
-   * Landing page publik: hijau-teal tua, krem hangat, dan emas lembut, diturunkan dari warna logo
-   * (hijau #0B8F53, emas #F9C423, koral #F7685A, teks #0B3B2B). `landing-deep` dipakai bagian gelap
-   * (hero, alur, kaki halaman) dan teksnya `landing-on-deep`; bagian terang memakai `landing-paper`
-   * dengan teks `landing-ink`. `landing-gold-strong` untuk teks emas di atas krem.
+   * Halaman masuk dan logo: hijau-teal tua, krem hangat, dan emas lembut, diturunkan dari warna logo (hijau #0B8F53,
+   * emas #F9C423, teks #0B3B2B). `landing-deep` dipakai panel gelap dan teksnya `landing-on-deep`; lembar form memakai
+   * `landing-paper` dengan teks `landing-ink`. `landing-gold-strong` untuk teks emas di atas krem.
    */
   --landing-paper: #fbf7ee;
   --landing-cream: #f4ecdc;
-  --landing-sand: #e4d6ba;
   --landing-ink: #0b3b2b;
   --landing-ink-soft: #3c5a4f;
   --landing-deep: #082b24;
-  --landing-deep-raised: #0e3a31;
   --landing-on-deep: #f4ecdc;
-  --landing-mist: #a9c2b8;
   --landing-gold: #e3b955;
   --landing-gold-strong: #7d5a0f;
-  --landing-coral: #f7685a;
   --landing-green: #0b8f53;
 
   /*
@@ -202,11 +197,9 @@
 
   --landing-paper: #0c1c18;
   --landing-cream: #132823;
-  --landing-sand: #24403a;
   --landing-ink: #efe6d3;
   --landing-ink-soft: #b5c4bc;
   --landing-deep: #061411;
-  --landing-deep-raised: #0d2621;
   --landing-gold-strong: #e8c46a;
   --landing-green: #2cc27c;
 
@@ -323,19 +316,15 @@
   --color-done-border: var(--done-border);
   --color-done-strong: var(--done-strong);
 
-  /* Landing page publik */
+  /* Halaman masuk dan logo */
   --color-landing-paper: var(--landing-paper);
   --color-landing-cream: var(--landing-cream);
-  --color-landing-sand: var(--landing-sand);
   --color-landing-ink: var(--landing-ink);
   --color-landing-ink-soft: var(--landing-ink-soft);
   --color-landing-deep: var(--landing-deep);
-  --color-landing-deep-raised: var(--landing-deep-raised);
   --color-landing-on-deep: var(--landing-on-deep);
-  --color-landing-mist: var(--landing-mist);
   --color-landing-gold: var(--landing-gold);
   --color-landing-gold-strong: var(--landing-gold-strong);
-  --color-landing-coral: var(--landing-coral);
   --color-landing-green: var(--landing-green);
 
   /* Halaman depan */
@@ -396,7 +385,7 @@ body {
   background-image: none;
 }
 
-/* Tautan ke bagian di landing page digulir halus, kecuali pengguna meminta gerak dikurangi. */
+/* Tautan ke bagian halaman digulir halus, kecuali pengguna meminta gerak dikurangi. */
 html:has([data-landing]),
 html:has([data-halaman-depan]) {
   scroll-behavior: smooth;

@@ -1,5 +1,5 @@
 /*
- * Partikel cahaya di hero dan di panel halaman masuk: naik dari bawah kanvas lalu berkumpul membentuk
+ * Partikel cahaya di panel halaman masuk: naik dari bawah kanvas lalu berkumpul membentuk
  * simbol Naungan (kubah, buaian, dan hati dari logo HIMAYAH; bentuknya di `hero-symbol.ts`). Hatinya
  * berdenyut pelan sesekali. Digambar di kanvas 2D dengan sprite yang dibuat sekali, supaya ratusan
  * partikel tetap 60 fps. Berhenti saat kanvasnya tidak terlihat atau tab disembunyikan.
@@ -51,8 +51,6 @@ export interface ParticleField {
 export interface FieldSize {
   width: number;
   height: number;
-  /** Tinggi layar; kanvas hero bisa lebih tinggi dari layar */
-  viewport: number;
 }
 
 /** Pusat dan jari-jari simbol di kanvas (px). */
@@ -64,7 +62,7 @@ export interface SymbolSpot {
 
 export type PlaceSymbol = (size: FieldSize) => SymbolSpot;
 
-/** Emas dan koral sama dengan `--landing-gold` dan `--landing-coral`; krem dan hijau muda dibuat lembut. */
+/** Emas sama dengan `--landing-gold`, koral warna hati di logo; krem dan hijau muda dibuat lembut. */
 const TINTS: Record<Tint, string> = {
   gold: "227, 185, 85",
   cream: "246, 236, 214",
@@ -96,23 +94,11 @@ function makeSprite(rgb: string): HTMLCanvasElement {
   return sprite;
 }
 
-/** Letak simbol di hero. Harus sejalan dengan jarak atas teks hero di CSS (`.heroContent`). */
-export function placeInHero({ width, height, viewport }: FieldSize): SymbolSpot {
-  if (width >= 1024) {
-    return { cx: width * 0.74, cy: Math.min(height, viewport) * 0.45, radius: Math.min(width * 0.18, viewport * 0.3) };
-  }
-  return {
-    cx: width * 0.5,
-    cy: clamp(viewport * 0.235, 140, 220),
-    radius: Math.min(width * 0.29, viewport * 0.14, 140),
-  };
-}
-
 /** `host` menerima gerak kursor dan dipantau keterlihatannya; `place` menentukan letak simbol di kanvas. */
 export function createParticleField(
   canvas: HTMLCanvasElement,
   host: HTMLElement,
-  place: PlaceSymbol = placeInHero,
+  place: PlaceSymbol,
 ): ParticleField | null {
   const context = canvas.getContext("2d");
   if (!context) return null;
@@ -186,7 +172,7 @@ export function createParticleField(
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    ({ cx, cy, radius } = place({ width, height, viewport: window.innerHeight || height }));
+    ({ cx, cy, radius } = place({ width, height }));
     dotScale = clamp(radius / 200, 0.55, 1);
 
     halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 1.9);

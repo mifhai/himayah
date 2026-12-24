@@ -28,7 +28,7 @@
 
 /* ---------- Logo di bilah atas ---------- */
 
-/* Dua kelas supaya menang atas tinggi bawaan `.logo` di landing.module.css. */
+/* Menggantikan tinggi bawaan `LandingLogo` (`h-10`). */
 .brandBar .brandLogo {
   height: 2rem;
 }

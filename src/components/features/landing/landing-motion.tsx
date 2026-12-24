@@ -16,7 +16,7 @@ import styles from "./landing.module.css";
 type MotionChoice = "auto" | "on" | "off";
 
 interface LandingMotion {
-  /** Gerak yang berjalan sendiri (partikel, marquee, gambar modul) boleh diputar */
+  /** Gerak yang berjalan sendiri boleh diputar */
   animate: boolean;
   toggle: () => void;
 }
@@ -24,7 +24,7 @@ interface LandingMotion {
 const LandingMotionContext = createContext<LandingMotion>({ animate: false, toggle: () => {} });
 
 /**
- * Akar landing page. `data-motion` dibaca CSS, jadi pilihan gerak berlaku sejak HTML pertama
+ * Akar halaman yang bisa dijeda geraknya. `data-motion` dibaca CSS, jadi pilihan gerak berlaku sejak HTML pertama
  * tampil, sebelum JavaScript berjalan.
  */
 export function LandingMotionRoot({ className, children }: { className?: string; children: ReactNode }) {
