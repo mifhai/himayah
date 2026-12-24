@@ -21,8 +21,6 @@ export interface PesantrenPublik {
   namaPendek: string;
   /** "Kantor Kemenag Kabupaten Bogor": penerima laporan langsung (LP-8) */
   kantorKemenag: string;
-  /** Nomor pengaduan yang dikelola Satgas, bukan nomor pribadi pengasuh (Tabel 5.1) */
-  nomorPengaduan: string;
   /** Petugas penerima laporan yang dipasang di papan informasi (LP-1) */
   petugas: string[];
   /** Letak kotak pengaduan */
@@ -37,7 +35,6 @@ const DARUL_HIKMAH: PesantrenPublik = {
   nama: DEMO_PESANTREN.nama,
   namaPendek: "PP Darul Hikmah",
   kantorKemenag: DEMO_WILAYAH.kankemenag.replace("Kankemenag", "Kantor Kemenag"),
-  nomorPengaduan: DEMO_PESANTREN.nomorPengaduan,
   petugas: SATGAS.anggota.filter((member) => member.penerimaLaporan).map((member) => member.nama),
   kotak: KANAL_PESANTREN.kotak.map((item) => item.lokasi),
   tablet: KANAL_PESANTREN.tablet.lokasi,

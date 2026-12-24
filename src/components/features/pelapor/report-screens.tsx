@@ -225,19 +225,7 @@ export function AmanScreen({ mode, pesantren }: Pick<ScreenProps, "mode" | "pesa
       <EmergencyContacts mode={mode} />
 
       <p className="text-base leading-relaxed text-foreground">
-        Lebih suka bercerita langsung? Temui {pesantren.petugas.map(namaPendek).join(" atau ")}, atau hubungi nomor
-        pengaduan pesantren{" "}
-        {tablet ? (
-          <strong className="font-semibold tabular-nums">{pesantren.nomorPengaduan}</strong>
-        ) : (
-          <a
-            href={`tel:${pesantren.nomorPengaduan.replace(/\D/g, "")}`}
-            className="rounded-sm font-semibold tabular-nums text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {pesantren.nomorPengaduan}
-          </a>
-        )}
-        .
+        Lebih suka bercerita langsung? Temui {pesantren.petugas.map(namaPendek).join(" atau ")}.
       </p>
 
       <p className="flex items-start gap-3 rounded-2xl border border-border p-4 text-base leading-relaxed text-foreground">

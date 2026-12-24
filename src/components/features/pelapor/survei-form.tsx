@@ -208,7 +208,6 @@ function CaraMelapor({ pesantren }: { pesantren: PesantrenPublik }) {
       <ul className="mt-3 list-disc space-y-1.5 pl-6 text-base leading-relaxed text-foreground marker:text-info">
         <li>Bercerita ke petugas Satgas PPK: {petugas}.</li>
         <li>Menaruh surat di kotak pengaduan: {pesantren.kotak.join(" dan ").toLowerCase()}.</li>
-        <li>Telepon atau WhatsApp nomor pengaduan pesantren: {pesantren.nomorPengaduan}.</li>
         <li>
           Mengisi formulir <strong className="font-semibold">Laporkan</strong> di HP, atau di tablet di{" "}
           {pesantren.tablet.toLowerCase()}.
