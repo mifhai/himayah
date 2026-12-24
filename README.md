@@ -18,7 +18,7 @@ Buka `http://localhost:3000` untuk halaman depan publik. Melapor di `/lapor`, me
 Semua isinya data contoh dengan "saat ini" yang tetap: Rabu, 9 Desember 2026, 09.00 WIB (`src/lib/himayah/clock.ts`), supaya tenggat dan hitung mundur selalu sama saat didemokan.
 
 - **Laporannya belum dibaca siapa pun.** Laporan dari `/lapor` hanya tersimpan di browser pelapor. Selama itu, semua halaman pelapor menampilkan peringatan beserta nomor darurat. Peringatannya hilang lewat `LAPORAN_DITERIMA_PETUGAS` di `src/lib/himayah/pelapor.ts`; ubah hanya sesudah laporan tersimpan di server dan ada petugas piket yang membacanya setiap hari.
-- **Akun.** Masuk dengan salah satu akun contoh: daftarnya di `AKUN_DEMO`, emailnya di `AKUN`, dan kata sandinya di `DEMO_PASSWORDS` (`src/lib/himayah/demo/lembaga.ts`). Sesudah masuk, akunnya bisa diganti lewat tombol **Prototipe** di kepala halaman, supaya satu kasus bisa dilihat dari tiap satgas.
+- **Akun.** Masuk dengan salah satu akun contoh: daftarnya di `AKUN_DEMO`, emailnya di `AKUN`, dan kata sandinya di `DEMO_PASSWORDS` (`src/lib/himayah/demo/lembaga.ts`). Sesudah masuk, akunnya bisa diganti lewat tombol **Prototipe** (di menu samping, atau di kepala halaman pada ponsel), supaya satu kasus bisa dilihat dari tiap satgas.
 - **Mencoba alurnya.** Kirim laporan di `/lapor`, tugaskan sebagai koordinator Satgas Safesantri, kerjakan sebagai Kanwil Jawa Barat, undang Satgas RMI PBNU, lalu cek statusnya di `/lacak` dengan kode lacaknya. `/lapor/tablet` adalah mode tablet bersama.
 - **Keadaan demo** disimpan di `localStorage` (`src/lib/himayah/demo-store.ts`). Kembalikan ke awal lewat **Prototipe → Atur ulang data contoh**.
 - **Acuan isi.** Daftar dari juknis (KDJ Pesantren No. 13/2026) ada di `src/lib/himayah/juknis.ts`. Tiap halaman menandai fitur PRD yang diwujudkannya dengan lencana seperti "Fitur 4".
@@ -44,12 +44,11 @@ Aturan ini baru berjalan di browser. Di server, jawaban API harus sudah disaring
 | `src/components/ui` | Komponen dasar (button, card, dialog, data table, tabs, dst). Baca `README.md` di folder ini. |
 | `src/components/form` | Kontrol form berlabel (field, tanggal, unggah berkas, peta, rich text). |
 | `src/components/icons` | Set ikon. |
-| `src/components/charts` | Grafik ECharts dan peta Indonesia. |
-| `src/components/layout` | Kerangka dashboard: sidebar, header, menu akun, page header, halaman status. |
+| `src/components/charts` | Grafik batang dari HTML biasa, serta donat dan peta Indonesia dengan ECharts. |
+| `src/components/layout` | Kerangka dashboard: menu samping, bilah menu ponsel, menu akun, judul halaman, halaman status. Bilah nomor pertolongan halaman publik (`help-bar.tsx`) juga di sini. |
 | `src/components/features/ui-kit` | Halaman katalog `/ui-kit`. |
 | `src/components/features/halaman-depan` | Halaman depan publik di `/`. Teksnya di `isi.ts` dan bersumber dari `juknis.ts`, warnanya token `--depan-*` dan `--payung-*` di `globals.css`, adegan payungnya di folder `payung` (lihat Halaman depan di bawah). |
-| `src/components/features/landing` | Sisa halaman depan yang lama, masih dipakai halaman masuk dan halaman pelapor: logo, simbol partikel, huruf Instrument Serif, dan tombol jeda gerak. |
-| `src/components/features/login` | Halaman masuk di `/login`, memakai warna, logo, dan simbol partikel dari `features/landing`; isiannya dari form kit. |
+| `src/components/features/login` | Halaman masuk di `/login`. Payungnya adegan yang sama dengan halaman depan (pemandangan `masuk` di `views.ts`), dan panelnya terisi sejauh hari sudah berjalan. |
 | `src/components/features/<modul>` | Halaman satgas per modul: `beranda`, `laporan` (Laporan Masuk dan Catat Laporan), `kasus`, `pesantren`, `angka`, `pengaturan`. Halaman pelapor di `pelapor`. Komponen bersama (penjaga peran, lencana fitur PRD, tenggat) di `himayah`. |
 | `src/app/(dashboard)` | Rute satgas, di dalam kerangka dashboard. |
 | `src/app/{lapor,lacak}` | Halaman publik pelapor, di luar dashboard. |
@@ -57,17 +56,30 @@ Aturan ini baru berjalan di browser. Di server, jawaban API harus sudah disaring
 | `src/lib/constants/navigation.ts` | Daftar menu samping; tiap butir tampil hanya bagi akun yang boleh membuka rutenya. |
 | `src/lib/auth/current-user.ts` | Akun yang sedang dipakai (akun contoh sampai autentikasi tersedia). |
 
+## Gaya tampilan
+
+Semua halaman memakai satu gagasan: payung. Bentuknya selalu berarti sama, jadi jangan dipakai sebagai hiasan:
+
+- **Payung bulat dari atas adalah waktu.** Yang menyala adalah waktu yang tersisa (`PayungWaktu`).
+- **Tepi payung yang berlekuk adalah langkah.** Satu lengkung satu langkah (`Stepper`): langkah melapor, kabar laporan, dan tahap kasus.
+- **Payung dengan satu panel per butir adalah kelengkapan.** Yang belum terpenuhi tampil sebagai lubang (`PayungPanel`).
+- **Kuning hanya untuk yang perlu dikerjakan, koral hanya untuk yang lewat batas.** Hijau berarti aman atau selesai. Artinya selalu ditulis juga, tidak lewat warna saja.
+
+Di halaman pelapor langitnya makin terang di tiap langkah, dan nomor pertolongan selalu ada di bawah layar. Selama `LAPORAN_DITERIMA_PETUGAS` masih `false`, nomor itu tampil paling besar dan formulirnya hanya "Coba formulirnya".
+
+Warna dan ukurannya token di `src/app/globals.css`; rinciannya di [`src/components/ui/README.md`](src/components/ui/README.md).
+
+**Huruf judul** (kelas `judul`) `himayah-judul.woff2` dibuat dari Inter oleh `scripts/huruf-judul.mjs`: "a" satu tingkat, titik bulat, sudut lunak. Hanya memuat huruf Latin dasar; tanda lain memakai Inter.
+
 ## Halaman depan
 
 Gagasannya satu: payung. Santri melihatnya dari dalam, orang tua mencondongkannya ke anak, pesantren membukanya lewat lima langkah, dan Satgas membacanya sebagai jam 24 rusuk.
 
 - **Warna payungnya sengaja hijau.** Payung merah, hitam, kuning polos, dan pelangi sudah menjadi lambang gerakan lain, jadi jangan dipakai untuk payung utama.
 - **Orang-orangannya sengaja tanpa raut wajah**, dan halaman ini tidak memakai foto anak.
-
 - **Adegan 3D** (`features/halaman-depan/payung`) digambar langsung dengan WebGL2 tanpa pustaka, dan dimuat sesudah teksnya tampil. Pemandangan tiap bagian ada di `views.ts`; `stage.ts` menghubungkannya dengan gulir dan tombol. Tidak ada model atau gambar yang diunduh.
 - **Tanpa WebGL2 atau JavaScript**, yang tampil gambar diam di `public/images/halaman-depan`, dipotret dari adegan yang sama. Bila adegannya diubah, gambar ini dan gambar berbagi (`berbagi-v1.jpg`) perlu dipotret ulang dengan nomor versi baru.
 - **Gerak dikurangi**: hujan diam dan pemandangan berganti tanpa peralihan, mengikuti pengaturan perangkat atau tombol jeda.
-- **Huruf judul** `himayah-judul.woff2` dibuat dari Inter oleh `scripts/huruf-judul.mjs`: "a" satu tingkat, titik bulat, sudut lunak. Hanya memuat huruf Latin dasar.
 - **Nomor pertolongan** diambil dari `KONTAK_NASIONAL`. Selama `LAPORAN_DITERIMA_PETUGAS` masih `false`, halaman ini hanya mengarahkan ke nomor itu dan menyebut `/lapor` sebagai percobaan.
 
 ## Menambah modul
