@@ -15,7 +15,7 @@ import { formatDateId, formatNumber } from "@/lib/formatters";
 import { AFILIASI_LABEL, PESANTREN, SIMTREN_DIBACA, jumlahSantri, terpenuhi, type Pesantren } from "@/lib/himayah/demo/pesantren";
 import { useSemuaKasus } from "@/lib/himayah/demo-store";
 import { statusKasus } from "@/lib/himayah/kasus";
-import { NilaiRamahAnak } from "./kartu-pesantren";
+import { NilaiRamahAnak, PayungRamahAnak } from "./kartu-pesantren";
 
 const PROVINSI = [...new Map(PESANTREN.map((item) => [item.provinsiKode, item.provinsi])).entries()].map(([value, label]) => ({ value, label }));
 
@@ -25,6 +25,20 @@ export function PesantrenPage() {
       <DaftarPesantren />
     </RoleGate>
   );
+}
+
+function PenilaianRingkas({ pesantren }: { pesantren: Pesantren }) {
+  return (
+    <span className="flex items-center gap-3">
+      <PayungRamahAnak pesantren={pesantren} ukuran="sm" />
+      <NilaiRamahAnak pesantren={pesantren} />
+    </span>
+  );
+}
+
+function JumlahKasus({ jumlah }: { jumlah: number }) {
+  if (!jumlah) return <span className="text-sm text-muted-foreground">Tidak ada</span>;
+  return <Badge variant="severe">{jumlah} kasus</Badge>;
 }
 
 /** Daftar pesantren dari SIMTREN (PRD bagian 5, fitur 10), hanya dibaca, dengan jumlah kasus yang sedang berjalan. */
@@ -51,15 +65,15 @@ function DaftarPesantren() {
         accessorFn: (row) => `${row.nama} ${row.nspp}`,
         header: "Pesantren",
         cell: ({ row: { original } }) => (
-          <div className="xl:min-w-48">
-            <p className="font-medium">{original.nama}</p>
+          <div className="xl:min-w-52">
+            <p className="text-base leading-snug font-semibold">{original.nama}</p>
             <p className="text-xs text-muted-foreground">NSPP {original.nspp}</p>
           </div>
         ),
       },
       {
         id: "wilayah",
-        accessorFn: (row) => row.kabko,
+        accessorFn: (row) => `${row.kabko} ${row.provinsi}`,
         header: "Wilayah",
         cell: ({ row: { original } }) => (
           <div>
@@ -80,18 +94,13 @@ function DaftarPesantren() {
         id: "nilai",
         accessorFn: (row) => terpenuhi(row) ?? -1,
         header: "Penilaian Ramah Anak",
-        meta: { headerWrap: true },
-        cell: ({ row: { original } }) => <NilaiRamahAnak pesantren={original} />,
+        cell: ({ row: { original } }) => <PenilaianRingkas pesantren={original} />,
       },
       {
         id: "kasus",
         accessorFn: (row) => berjalan.get(row.id) ?? 0,
         header: "Kasus Berjalan",
-        meta: { headerWrap: true },
-        cell: ({ row: { original } }) => {
-          const jumlah = berjalan.get(original.id) ?? 0;
-          return jumlah ? <Badge variant="severe">{jumlah}</Badge> : <span className="text-sm text-muted-foreground">Tidak ada</span>;
-        },
+        cell: ({ row: { original } }) => <JumlahKasus jumlah={berjalan.get(original.id) ?? 0} />,
       },
     ],
     [berjalan]
@@ -114,9 +123,20 @@ function DaftarPesantren() {
         stateKey="pesantren"
         searchPlaceholder="Cari nama atau NSPP…"
         onRowClick={(row) => router.push(`/pesantren/${row.id}`)}
+        renderCardSummary={(row) => (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              {row.kabko}, {row.provinsi} · {formatNumber(jumlahSantri(row))} santri
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <PenilaianRingkas pesantren={row} />
+              {berjalan.get(row.id) ? <JumlahKasus jumlah={berjalan.get(row.id) ?? 0} /> : null}
+            </div>
+          </div>
+        )}
         emptyText="Belum ada pesantren dari SIMTREN."
         onResetFilters={provinsi === FILTER_ALL ? undefined : () => setProvinsi(FILTER_ALL)}
-        filters={<FilterSelect value={provinsi} onChange={setProvinsi} options={PROVINSI} allLabel="Semua provinsi" label="Saring provinsi" />}
+        filters={<FilterSelect value={provinsi} onChange={setProvinsi} options={PROVINSI} allLabel="Semua provinsi" label="Saring provinsi" className="w-full sm:w-48" />}
       />
     </>
   );

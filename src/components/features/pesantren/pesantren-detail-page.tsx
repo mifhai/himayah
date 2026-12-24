@@ -1,26 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { AwardIcon, CheckCircleIcon, FolderIcon, MosqueIcon, WarningIcon } from "@/components/icons";
+import { AwardIcon, CheckCircleIcon, MosqueIcon, WarningIcon } from "@/components/icons";
 import { FeatureTag } from "@/components/features/himayah/feature-tag";
-import { DeadlineBadge } from "@/components/features/himayah/deadline-badge";
+import { PayungTahap } from "@/components/features/himayah/payung-tahap";
 import { RoleGate } from "@/components/features/himayah/role-gate";
 import { useHydrated } from "@/components/features/kasus/kasus-logic";
-import { JalurBadge, KasusSkeleton, Muted } from "@/components/features/kasus/kasus-shared";
+import { JalurBadge, KasusSkeleton } from "@/components/features/kasus/kasus-shared";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeading } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { InfoRow } from "@/components/ui/info-row";
-import { Progress } from "@/components/ui/progress";
-import { formatDateId, formatNumber } from "@/lib/formatters";
+import { PayungPanel } from "@/components/ui/payung-panel";
+import { PayungWaktu } from "@/components/ui/payung-waktu";
+import { formatDateId, formatNumber, lowerFirst } from "@/lib/formatters";
 import { AFILIASI_LABEL, SIMTREN_DIBACA, jumlahSantri, pesantrenById } from "@/lib/himayah/demo/pesantren";
 import { useSemuaKasus } from "@/lib/himayah/demo-store";
 import { SAFEINDEKS_DIMENSI } from "@/lib/himayah/juknis";
-import { STATUS_LABEL, statusKasus, usulJalur } from "@/lib/himayah/kasus";
+import { STATUS_LABEL, statusKasus, teksTenggat, usulJalur } from "@/lib/himayah/kasus";
 import { tahapDitulis } from "@/lib/himayah/tugas";
-import { NilaiRamahAnak } from "./kartu-pesantren";
+import { cn } from "@/lib/utils";
+import { NilaiRamahAnak, PayungRamahAnak } from "./kartu-pesantren";
 
 export function PesantrenDetailPage({ id }: { id: string }) {
   return (
@@ -70,75 +72,87 @@ function PesantrenDetail({ id }: { id: string }) {
         }
       />
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeading icon={MosqueIcon} title="Profil" description={`Dari SIMTREN, ${formatDateId(SIMTREN_DIBACA, true)}. Hanya dibaca.`} />
-          <CardContent className="grid gap-4 sm:grid-cols-2">
-            <InfoRow label="NSPP" value={pesantren.nspp} copyValue={pesantren.nspp} />
-            <InfoRow label="Wilayah" value={`${pesantren.kecamatan}, ${pesantren.kabko}`} helper={pesantren.provinsi} />
-            <InfoRow label="Santri" value={formatNumber(jumlahSantri(pesantren))} helper={`${formatNumber(pesantren.santri.putra)} putra, ${formatNumber(pesantren.santri.putri)} putri`} />
-            <InfoRow label="Afiliasi" value={AFILIASI_LABEL[pesantren.afiliasi]} />
-            <InfoRow label="Pimpinan" value={pesantren.pimpinan} helper={pesantren.telepon} />
-            <InfoRow label="Yayasan" value={pesantren.yayasan} />
-            <InfoRow label="Satgas PPK Pesantren" value={pesantren.satgasPpk?.nama ?? "Belum dibentuk"} helper={pesantren.satgasPpk?.telepon} />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeading icon={AwardIcon} title="Penilaian Ramah Anak" description="Diisi operator lembaga di SIMTREN, diperiksa Kankemenag." actions={<NilaiRamahAnak pesantren={pesantren} />} />
+          <CardHeading title="Penilaian Ramah Anak" description="Diisi operator lembaga di SIMTREN, diperiksa Kankemenag. Satu panel untuk satu dimensi; lubangnya yang belum terpenuhi." />
           <CardContent>
             {pesantren.penilaian.dimensi ? (
-              <ul className="space-y-3">
-                {SAFEINDEKS_DIMENSI.map((dimensi) => {
-                  const nilai = pesantren.penilaian.dimensi![dimensi.id];
-                  return (
-                    <li key={dimensi.id} className="space-y-1">
-                      <div className="flex justify-between gap-3 text-sm">
-                        <span>{dimensi.title}</span>
-                        <span className="tabular-nums text-muted-foreground">{nilai} dari 5</span>
-                      </div>
-                      <Progress value={(nilai / 5) * 100} label={`${dimensi.title}: ${nilai} dari 5 terpenuhi`} tone={nilai >= 4 ? "success" : "warning"} />
-                    </li>
-                  );
-                })}
-              </ul>
+              <>
+                <PayungRamahAnak pesantren={pesantren} jenjang={5} ukuran="penuh" className="mx-auto max-w-72" />
+                <div className="mt-4 flex justify-center">
+                  <NilaiRamahAnak pesantren={pesantren} />
+                </div>
+                <ol className="mt-6 divide-y divide-border border-t border-border">
+                  {SAFEINDEKS_DIMENSI.map((dimensi, index) => {
+                    const nilai = pesantren.penilaian.dimensi![dimensi.id];
+                    return (
+                      <li key={dimensi.id} className="flex items-center gap-4 py-3">
+                        <PayungPanel isi={SAFEINDEKS_DIMENSI.map((_, urutan) => (urutan === index ? nilai / 5 : 0))} ukuran="sm" />
+                        <span className="min-w-0 flex-1 text-sm font-medium">{dimensi.title}</span>
+                        <span className={cn("text-sm tabular-nums", nilai < 4 ? "font-semibold" : "text-muted-foreground")}>{nilai} dari 5</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </>
             ) : (
               <EmptyState icon={AwardIcon}>Operator lembaga belum mengisi penilaiannya di SIMTREN.</EmptyState>
             )}
           </CardContent>
         </Card>
-      </div>
 
-      <Card>
-        <CardHeading icon={FolderIcon} title="Kasus" description="Hanya terlihat di HIMAYAH." />
-        <CardContent>
-          {kasus.length ? (
-            <ul className="divide-y divide-border/60">
-              {kasus.map((item) => {
-                const status = statusKasus(item);
-                const tahap = tahapDitulis(item);
-                return (
-                  <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                    <div className="min-w-0 space-y-0.5">
-                      <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                        <Link href={status === "baru" ? "/laporan" : `/kasus/${item.id}`} className="underline-offset-2 hover:text-primary hover:underline">
-                          {item.id}
+        <div className="space-y-4">
+          <Card>
+            <CardHeading title="Kasus" description="Hanya terlihat di HIMAYAH." />
+            <CardContent>
+              {kasus.length ? (
+                <ul className="divide-y divide-border border-t border-border">
+                  {kasus.map((item) => {
+                    const status = statusKasus(item);
+                    const tahap = status === "selesai" ? undefined : tahapDitulis(item);
+                    return (
+                      <li key={item.id} className="last:-mb-3">
+                        <Link
+                          href={status === "baru" ? "/laporan" : `/kasus/${item.id}`}
+                          className="-mx-3 flex items-center gap-4 rounded-xl px-3 py-3.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          {tahap ? <PayungTahap tahap={tahap} ukuran="sm" /> : <PayungWaktu nada="selesai" ukuran="sm" />}
+                          <span className="min-w-0 flex-1">
+                            <span className="flex flex-wrap items-center gap-2">
+                              <span className="text-base font-semibold">{item.id}</span>
+                              <JalurBadge jalur={item.jalur} />
+                              <Badge variant={STATUS_LABEL[status].tone}>{STATUS_LABEL[status].label}</Badge>
+                            </span>
+                            <span className="mt-0.5 block text-xs text-muted-foreground">
+                              Diterima {formatDateId(item.diterimaAt)}
+                              {tahap ? `, ${lowerFirst(tahap.judul)} ${teksTenggat(tahap)}` : ""}
+                            </span>
+                          </span>
                         </Link>
-                        <JalurBadge jalur={item.jalur} size="sm" />
-                        <Badge variant={STATUS_LABEL[status].tone} size="sm">{STATUS_LABEL[status].label}</Badge>
-                      </p>
-                      <Muted>Diterima {formatDateId(item.diterimaAt)}</Muted>
-                    </div>
-                    {status !== "selesai" && tahap ? <DeadlineBadge tahap={tahap} /> : null}
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <EmptyState icon={FolderIcon}>Belum pernah ada kasus yang tercatat.</EmptyState>
-          )}
-        </CardContent>
-      </Card>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted-foreground">Belum pernah ada kasus yang tercatat.</p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeading title="Profil" description={`Dari SIMTREN, ${formatDateId(SIMTREN_DIBACA, true)}. Hanya dibaca.`} />
+            <CardContent className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+              <InfoRow label="NSPP" value={pesantren.nspp} copyValue={pesantren.nspp} />
+              <InfoRow label="Wilayah" value={`${pesantren.kecamatan}, ${pesantren.kabko}`} helper={pesantren.provinsi} />
+              <InfoRow label="Santri" value={formatNumber(jumlahSantri(pesantren))} helper={`${formatNumber(pesantren.santri.putra)} putra, ${formatNumber(pesantren.santri.putri)} putri`} />
+              <InfoRow label="Afiliasi" value={AFILIASI_LABEL[pesantren.afiliasi]} />
+              <InfoRow label="Pimpinan" value={pesantren.pimpinan} helper={pesantren.telepon} />
+              <InfoRow label="Yayasan" value={pesantren.yayasan} />
+              <InfoRow label="Satgas PPK Pesantren" value={pesantren.satgasPpk?.nama ?? "Belum dibentuk"} helper={pesantren.satgasPpk?.telepon} />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </>
   );
 }

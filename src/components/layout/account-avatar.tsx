@@ -18,7 +18,7 @@ export function AccountAvatar({
   return (
     <span
       className={cn(
-        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted font-semibold text-muted-foreground",
+        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-semibold text-primary-foreground",
         size === 40 ? "h-10 w-10 text-sm" : "h-16 w-16 text-lg"
       )}
     >

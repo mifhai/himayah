@@ -6,6 +6,8 @@ export interface Cue {
   steps: number;
   /** Tahap penanganan yang dipilih di bagian Satgas */
   stage: number;
+  /** Halaman masuk: bagian hari yang sudah lewat, 0 sampai 1 */
+  day?: number;
 }
 
 export const INITIAL_CUE: Cue = { people: [false, false, false], steps: 0, stage: 1 };

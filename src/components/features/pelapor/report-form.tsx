@@ -1,17 +1,19 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ArrowRightIcon, SendIcon } from "@/components/icons";
-import { Card } from "@/components/ui/card";
 import { Stepper, type StepperStep } from "@/components/ui/stepper";
-import { TextLink } from "@/components/ui/text-link";
 import { useFieldErrorFocus } from "@/components/ui/use-field-error-focus";
+import { withBasePath } from "@/lib/base-path";
 import { kirimLaporan } from "@/lib/himayah/demo-store";
 import type { Pesantren } from "@/lib/himayah/demo/pesantren";
 import { LAPORAN_DITERIMA_PETUGAS } from "@/lib/himayah/pelapor";
-import { SCREEN_TITLE_ID, ScreenNav } from "./kid-ui";
-import { PUBLIC_TOAST, type PublicMode } from "./public-frame";
+import { cn } from "@/lib/utils";
+import { BigButton, PublicLink, SCREEN_TITLE_ID, ScreenNav } from "./kid-ui";
+import styles from "./pelapor.module.css";
+import { PUBLIC_TOAST, PublicBody, type Langit, type PublicMode } from "./public-frame";
 import { ReportDone } from "./report-done";
 import {
   SCREENS,
@@ -48,16 +50,32 @@ interface Sent {
   bahaya: boolean;
 }
 
+/** Santri di bawah payung, gambar diam dari halaman depan. Hiasan: di ponsel kecil di samping judul, di layar lebar di kanan kolom. */
+function SantriTeduh() {
+  return (
+    <Image
+      src={withBasePath("/images/halaman-depan/payung-pembuka-v1.webp")}
+      alt=""
+      width={900}
+      height={900}
+      unoptimized
+      loading="eager"
+      className={cn(
+        styles.teduh,
+        "float-right -mt-6 -mr-5 ml-1 size-36 min-[23rem]:size-40 sm:-mt-10 sm:-mr-4 sm:size-56 xl:absolute xl:top-52 xl:left-[calc(50%+22rem)] xl:m-0 xl:size-[min(26rem,calc(50vw-23rem))]"
+      )}
+    />
+  );
+}
+
 /** Langkah selesai bila layar terakhirnya sudah dilewati. */
 function stepDone(step: StepId, reached: number): boolean {
   const last = SCREENS.reduce((found, screen, index) => (screen.step === step ? index : found), -1);
   return last < reached;
 }
 
-function ScreenBody({ screen, props, onEdit }: { screen: ScreenId; props: ScreenProps; onEdit: (screen: ScreenId) => void }) {
+function ScreenBody({ screen, props, onEdit }: { screen: Exclude<ScreenId, "aman">; props: ScreenProps; onEdit: (screen: ScreenId) => void }) {
   switch (screen) {
-    case "aman":
-      return <AmanScreen mode={props.mode} />;
     case "bentuk":
       return <BentukScreen {...props} />;
     case "cerita":
@@ -194,70 +212,67 @@ export function ReportForm({
 
   const props: ScreenProps = { draft, update, errors, mode };
   const copy = screenCopy(screen, draft);
+  const stepIndex = STEPS.findIndex((step) => step.id === current.step);
   const steps: StepperStep<StepId>[] = STEPS.map((step) => ({
     id: step.id,
     label: step.label,
     shortLabel: step.shortLabel,
     state: step.id === current.step ? undefined : stepDone(step.id, reached) ? "completed" : "pending",
   }));
-  const nextLabel =
-    screen === "aman"
-      ? "Mulai bercerita"
-      : screen === "periksa"
-        ? "Kirim laporan"
-        : fromReview
-          ? "Kembali ke ringkasan"
-          : "Lanjut";
+
+  if (sent) {
+    return (
+      <PublicBody langit={5} kepala={<Stepper label="Langkah laporan" variant="kubah" steps={STEPS.map((step) => ({ ...step, state: "completed" }))} active="kirim" className="-mt-px" />}>
+        <ReportDone kodeLacak={sent.kodeLacak} bahaya={sent.bahaya} mode={mode} headingRef={headingRef} onFinish={onFinish} />
+      </PublicBody>
+    );
+  }
 
   return (
-    <Card>
-      <div className="p-5 sm:p-8">
-        {sent ? (
-          <ReportDone
-            kodeLacak={sent.kodeLacak}
-            bahaya={sent.bahaya}
-            mode={mode}
-            headingRef={headingRef}
-            onFinish={onFinish}
-          />
-        ) : (
-          <>
-            <Stepper label="Langkah laporan" steps={steps} active={current.step} onSelect={selectStep} className="mb-8" />
-            <form
-              autoComplete="off"
-              noValidate
-              onSubmit={(event) => event.preventDefault()}
-              aria-labelledby={SCREEN_TITLE_ID}
-            >
-              <div ref={fieldsRef}>
-                <h2
-                  id={SCREEN_TITLE_ID}
-                  ref={headingRef}
-                  tabIndex={-1}
-                  className="text-2xl font-semibold leading-tight tracking-tight text-balance text-foreground outline-none sm:text-3xl"
-                >
-                  {copy.title}
-                </h2>
-                {copy.lead ? <p className="mt-2 text-lg leading-relaxed text-foreground/80">{copy.lead}</p> : null}
-                <div className="mt-6 space-y-8">
-                  <ScreenBody screen={screen} props={props} onEdit={edit} />
-                </div>
-                <ScreenNav
-                  onBack={screen === "aman" ? undefined : back}
-                  onNext={screen === "periksa" ? submit : next}
-                  nextLabel={nextLabel}
-                  nextIcon={screen === "periksa" ? SendIcon : ArrowRightIcon}
-                />
-              </div>
-            </form>
-            {mode === "daring" && screen === "aman" ? (
-              <p className="mt-6 text-center text-base text-muted-foreground">
-                Sudah pernah melapor? <TextLink href="/lacak">Cek laporanmu</TextLink>
-              </p>
-            ) : null}
-          </>
-        )}
-      </div>
-    </Card>
+    <PublicBody
+      langit={(stepIndex + 1) as Langit}
+      kepala={<Stepper label="Langkah laporan" variant="kubah" steps={steps} active={current.step} onSelect={selectStep} className="-mt-px" />}
+    >
+      <form autoComplete="off" noValidate onSubmit={(event) => event.preventDefault()} aria-labelledby={SCREEN_TITLE_ID}>
+        <div ref={fieldsRef}>
+          {screen === "aman" ? <SantriTeduh /> : null}
+          <h1 className="text-sm font-semibold text-depan-tinta-lembut">{pesantren ? `Laporkan, ${pesantren.nama}` : "Laporkan"}</h1>
+          <h2 id={SCREEN_TITLE_ID} ref={headingRef} tabIndex={-1} className="judul mt-2 text-[2.625rem] leading-[0.98] outline-none sm:text-6xl">
+            {copy.title}
+          </h2>
+          {copy.lead ? <p className="mt-4 text-lg leading-relaxed text-pretty text-depan-tinta-lembut">{copy.lead}</p> : null}
+          <div className="mt-8 space-y-10">
+            {screen === "aman" ? (
+              <AmanScreen
+                mode={mode}
+                mulai={
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+                    <BigButton variant={LAPORAN_DITERIMA_PETUGAS ? "primary" : "outline"} onClick={next}>
+                      {LAPORAN_DITERIMA_PETUGAS ? "Mulai bercerita" : "Coba formulirnya"}
+                      <ArrowRightIcon size={22} />
+                    </BigButton>
+                    {mode === "daring" ? (
+                      <p className="text-base text-depan-tinta-lembut">
+                        Sudah pernah melapor? <PublicLink href="/lacak">Cek laporanmu</PublicLink>
+                      </p>
+                    ) : null}
+                  </div>
+                }
+              />
+            ) : (
+              <ScreenBody screen={screen} props={props} onEdit={edit} />
+            )}
+          </div>
+          {screen === "aman" ? null : (
+            <ScreenNav
+              onBack={back}
+              onNext={screen === "periksa" ? submit : next}
+              nextLabel={screen === "periksa" ? "Kirim laporan" : fromReview ? "Kembali ke ringkasan" : "Lanjut"}
+              nextIcon={screen === "periksa" ? SendIcon : ArrowRightIcon}
+            />
+          )}
+        </div>
+      </form>
+    </PublicBody>
   );
 }

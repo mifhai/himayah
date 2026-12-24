@@ -1,8 +1,9 @@
 import { HoverPrefetchLink } from "@/components/ui/hover-prefetch-link";
+import { KONTAK } from "@/lib/himayah/kontak";
 import { LAPORAN_DITERIMA_PETUGAS } from "@/lib/himayah/pelapor";
 import { cn } from "@/lib/utils";
 import styles from "./halaman-depan.module.css";
-import { KONTAK, PENUTUP } from "./isi";
+import { PENUTUP } from "./isi";
 import { Window } from "./window";
 
 export function ClosingSection() {

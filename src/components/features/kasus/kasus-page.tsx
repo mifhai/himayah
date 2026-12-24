@@ -5,20 +5,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { PlusIcon } from "@/components/icons";
-import { DeadlineBadge } from "@/components/features/himayah/deadline-badge";
 import { FeatureTag } from "@/components/features/himayah/feature-tag";
+import { PayungTahap } from "@/components/features/himayah/payung-tahap";
 import { RoleGate } from "@/components/features/himayah/role-gate";
+import { TahapMini } from "@/components/features/himayah/tahap-mini";
 import { PageHeader } from "@/components/layout/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { FILTER_ALL, FilterSelect, type FilterValue } from "@/components/ui/filter-select";
 import { useCurrentUser } from "@/lib/auth/current-user";
-import { formatDateId } from "@/lib/formatters";
+import { formatDateId, lowerFirst } from "@/lib/formatters";
 import { useDirektori, useKasusTerlihat, type KasusTerlihat } from "@/lib/himayah/demo-store";
-import { JALUR_LABEL, PERAN_KASUS_LABEL, STATUS_LABEL, statusKasus, type Jalur, type StatusKasus } from "@/lib/himayah/kasus";
+import { JALUR_LABEL, PERAN_KASUS_LABEL, STATUS_LABEL, TAHAP, statusKasus, tahapKasus, teksTenggat, type Jalur, type StatusKasus } from "@/lib/himayah/kasus";
 import { isKoordinatorKemenag } from "@/lib/himayah/roles";
 import { tahapDitulis } from "@/lib/himayah/tugas";
+import { cn } from "@/lib/utils";
 import { tempatKasus, useHydrated } from "./kasus-logic";
 import { JalurBadge, KasusSkeleton } from "./kasus-shared";
 
@@ -37,6 +38,38 @@ export function KasusPage() {
     <RoleGate route="/kasus">
       <DaftarKasus />
     </RoleGate>
+  );
+}
+
+function Peristiwa({ item: { kasus, akses } }: { item: KasusTerlihat }) {
+  const tempat = tempatKasus(kasus);
+  return (
+    <div className="max-w-xl md:min-w-64">
+      <p className="text-sm font-semibold">
+        {tempat.nama} <span className="font-normal text-muted-foreground">{tempat.wilayah}</span>
+      </p>
+      <p className="mt-0.5 text-sm text-pretty text-muted-foreground">{akses.ringkas ? kasus.ringkasan : "Dicatat lembaga Anda. Isinya ditangani Satgas Kemenag."}</p>
+    </div>
+  );
+}
+
+function Tahap({ kasus }: { kasus: KasusTerlihat["kasus"] }) {
+  return (
+    <div className="whitespace-nowrap">
+      <TahapMini tahap={tahapKasus(kasus)} />
+      <p className="mt-1 text-sm">{tahapDitulis(kasus)?.singkat ?? "Selesai"}</p>
+    </div>
+  );
+}
+
+function BatasWaktu({ kasus }: { kasus: KasusTerlihat["kasus"] }) {
+  const tahap = tahapDitulis(kasus);
+  if (!tahap) return <span className="text-sm text-muted-foreground">Ditutup {formatDateId(kasus.penutupan?.at)}</span>;
+  return (
+    <div className="flex items-center gap-2.5 whitespace-nowrap">
+      <PayungTahap tahap={tahap} ukuran="sm" />
+      <span className={cn("text-sm font-medium", tahap.overdue && "text-danger")}>{teksTenggat(tahap)}</span>
+    </div>
   );
 }
 
@@ -59,78 +92,57 @@ function DaftarKasus() {
     [terlihat, status, jalur]
   );
 
+  // Bagi koordinator Kemenag perannya sama di semua baris, jadi kolomnya tidak ditulis.
+  const berperan = !isKoordinatorKemenag(user);
   const kolom = useMemo<ColumnDef<KasusTerlihat, unknown>[]>(
     () => [
       {
         id: "id",
         accessorFn: ({ kasus }) => kasus.id,
-        header: "Nomor",
+        header: "Kasus",
         cell: ({ row: { original } }) => (
-          <div className="space-y-1">
-            <span className="whitespace-nowrap font-semibold">{original.kasus.id}</span>
-            <div>
-              <JalurBadge jalur={original.kasus.jalur} size="sm" />
-            </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 md:block md:space-y-1.5">
+            <span className="judul block text-xl whitespace-nowrap tracking-[-0.02em]">{original.kasus.id}</span>
+            <JalurBadge jalur={original.kasus.jalur} />
           </div>
         ),
       },
       {
         id: "pesantren",
-        accessorFn: ({ kasus }) => tempatKasus(kasus).nama,
+        accessorFn: ({ kasus, akses }) => [tempatKasus(kasus).nama, tempatKasus(kasus).wilayah, akses.ringkas ? kasus.ringkasan : ""].join(" "),
         header: "Pesantren",
-        cell: ({ row: { original } }) => {
-          const tempat = tempatKasus(original.kasus);
-          return (
-            <div className="xl:min-w-40">
-              <p className="text-sm">{tempat.nama}</p>
-              <p className="text-xs text-muted-foreground">{tempat.wilayah}</p>
-            </div>
-          );
-        },
-      },
-      {
-        id: "ringkasan",
-        accessorFn: ({ kasus, akses }) => (akses.ringkas ? kasus.ringkasan : ""),
-        header: "Ringkasan",
-        enableSorting: false,
-        cell: ({ row: { original } }) => (
-          <p className="line-clamp-2 max-w-72 text-sm">{original.akses.ringkas ? original.kasus.ringkasan : "Dicatat lembaga Anda. Isinya ditangani Satgas Kemenag."}</p>
-        ),
+        cell: ({ row: { original } }) => <Peristiwa item={original} />,
       },
       {
         id: "tahap",
-        accessorFn: ({ kasus }) => tahapDitulis(kasus)?.judul ?? "Selesai",
+        accessorFn: ({ kasus }) => TAHAP.findIndex((item) => item.id === tahapDitulis(kasus)?.id),
         header: "Tahap",
-        cell: ({ row: { original } }) => {
-          const tahap = tahapDitulis(original.kasus);
-          if (!tahap) return <p className="text-xs text-muted-foreground">Ditutup {formatDateId(original.kasus.penutupan?.at)}</p>;
-          return (
-            <div className="space-y-1 xl:min-w-28">
-              <p className="text-sm">{tahap.judul}</p>
-              <DeadlineBadge tahap={tahap} />
-            </div>
-          );
-        },
+        cell: ({ row: { original } }) => <Tahap kasus={original.kasus} />,
+      },
+      {
+        id: "batas",
+        accessorFn: (row) => urutan(row),
+        header: "Batas Waktu",
+        cell: ({ row: { original } }) => <BatasWaktu kasus={original.kasus} />,
       },
       {
         id: "pj",
         accessorFn: ({ kasus }) => nama(kasus.penanggungJawab),
         header: "Penanggung Jawab",
-        meta: { headerWrap: true },
-        cell: ({ row: { original } }) => <p className="text-sm xl:min-w-28">{nama(original.kasus.penanggungJawab)}</p>,
+        cell: ({ row: { original } }) => <span className="text-sm">{nama(original.kasus.penanggungJawab)}</span>,
       },
-      {
-        id: "peran",
-        accessorFn: ({ akses }) => PERAN_KASUS_LABEL[akses.peran],
-        header: "Peran Anda",
-        cell: ({ row: { original } }) => (
-          <Badge variant={original.akses.kelola ? "default" : "muted"} className="whitespace-normal">
-            {PERAN_KASUS_LABEL[original.akses.peran]}
-          </Badge>
-        ),
-      },
+      ...(berperan
+        ? ([
+            {
+              id: "peran",
+              accessorFn: ({ akses }) => PERAN_KASUS_LABEL[akses.peran],
+              header: "Peran Anda",
+              cell: ({ row: { original } }) => <span className="text-sm">{PERAN_KASUS_LABEL[original.akses.peran]}</span>,
+            },
+          ] satisfies ColumnDef<KasusTerlihat, unknown>[])
+        : []),
     ],
-    [nama]
+    [nama, berperan]
   );
 
   if (!hydrated) return <KasusSkeleton />;
@@ -149,7 +161,7 @@ function DaftarKasus() {
         actions={
           <Button asChild variant="outline">
             <Link href="/laporan/catat">
-              <PlusIcon size={16} />
+              <PlusIcon size={18} />
               Catat laporan
             </Link>
           </Button>
@@ -162,6 +174,18 @@ function DaftarKasus() {
         stateKey={`kasus/${user.id}`}
         searchPlaceholder="Cari nomor, pesantren, atau ringkasan…"
         onRowClick={({ kasus }) => router.push(`/kasus/${kasus.id}`)}
+        renderCardSummary={(item) => (
+          <div className="space-y-3">
+            <Peristiwa item={item} />
+            <div className="flex flex-wrap items-end justify-between gap-3 border-t border-border pt-3">
+              <Tahap kasus={item.kasus} />
+              <BatasWaktu kasus={item.kasus} />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {[`Penanggung jawab ${nama(item.kasus.penanggungJawab)}`, berperan ? `peran Anda: ${lowerFirst(PERAN_KASUS_LABEL[item.akses.peran])}` : null].filter(Boolean).join(" · ")}
+            </p>
+          </div>
+        )}
         emptyText="Belum ada kasus yang menunjuk atau mengundang Anda."
         onResetFilters={
           tersaring

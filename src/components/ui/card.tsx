@@ -2,15 +2,11 @@ import * as React from "react";
 import { IconBox, type IconBoxProps } from "@/components/ui/icon-box";
 import { cn } from "@/lib/utils";
 
-/** Neutral glass surface — primary/secondary reserved for accents elsewhere */
-export const glassSurfaceClass =
-  "rounded-2xl border border-white/70 bg-white/55 text-card-foreground shadow-[0_8px_32px_rgba(15,23,42,0.05)] backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow] duration-200 dark:border-card-border dark:bg-card dark:shadow-none hover:bg-white/70 hover:shadow-[0_12px_40px_rgba(15,23,42,0.07)] dark:hover:bg-card dark:hover:shadow-none";
-
 const Card = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn(glassSurfaceClass, className)} {...props} />
+  <div ref={ref} className={cn("rounded-2xl bg-card text-card-foreground", className)} {...props} />
 ));
 Card.displayName = "Card";
 
@@ -20,19 +16,20 @@ const CardHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex flex-col space-y-1.5 p-6", className)}
+    className={cn("flex flex-col space-y-1.5 p-5 sm:p-6", className)}
     {...props}
   />
 ));
 CardHeader.displayName = "CardHeader";
 
+/** Judul kartu. Tingkatnya h2, karena kartu biasanya langsung di bawah judul halaman. */
 const CardTitle = React.forwardRef<
-  HTMLParagraphElement,
+  HTMLHeadingElement,
   React.HTMLAttributes<HTMLHeadingElement>
 >(({ className, ...props }, ref) => (
-  <h3
+  <h2
     ref={ref}
-    className={cn("text-base font-semibold tracking-tight", className)}
+    className={cn("judul text-xl tracking-[-0.025em]", className)}
     {...props}
   />
 ));
@@ -54,7 +51,7 @@ const CardContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
+  <div ref={ref} className={cn("p-5 pt-0 sm:p-6 sm:pt-0", className)} {...props} />
 ));
 CardContent.displayName = "CardContent";
 
@@ -81,10 +78,10 @@ function CardHeading({
     >
       <div className="flex min-w-0 items-start gap-3">
         {icon ? <IconBox icon={icon} /> : null}
-        <div className="min-w-0 space-y-1">
+        <div className="min-w-0 space-y-1.5">
           <CardTitle>{title}</CardTitle>
           {description ? (
-            <CardDescription className="text-xs">{description}</CardDescription>
+            <CardDescription>{description}</CardDescription>
           ) : null}
         </div>
       </div>

@@ -79,8 +79,8 @@ export interface Ketepatan {
 
 /** Tiga ukuran keberhasilan (PRD bagian 10). */
 const UKURAN: Pick<Ketepatan, "id" | "label" | "target">[] = [
-  { id: "aman", label: "Korban aman dalam 1 × 24 jam", target: 95 },
-  { id: "rujuk", label: "Dugaan pidana dirujuk ke UPTD PPA dan polisi dalam 3 × 24 jam", target: 100 },
+  { id: "aman", label: "Korban aman dalam 1\u00a0×\u00a024\u00a0jam", target: 95 },
+  { id: "rujuk", label: "Dugaan pidana dirujuk ke UPTD PPA dan polisi dalam 3\u00a0×\u00a024\u00a0jam", target: 100 },
   { id: "hariSama", label: "Punya penanggung jawab pada hari yang sama", target: 100 },
 ];
 
@@ -118,6 +118,7 @@ export function hitungAngka(kasus: Kasus[], now: Date = demoNow()) {
   const perBulan: ChartDataPoint[] = BULAN.map((bulan) => ({
     name: NAMA_BULAN[bulan.slice(5)] ?? bulan,
     value: semua.filter((item) => item.bulan === bulan).length,
+    partial: bulan === wibDate(now.toISOString()).slice(0, 7),
   }));
 
   const bentuk = BENTUK_KEKERASAN.map(({ id }) => ({ name: BENTUK_PENDEK[id], value: semua.filter((item) => item.bentuk.includes(id)).length })).sort((a, b) => b.value - a.value);

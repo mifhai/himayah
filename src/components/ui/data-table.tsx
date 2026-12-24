@@ -272,9 +272,9 @@ function clickableRowProps<TData>(
 }
 
 function SortIndicator({ direction }: { direction: false | "asc" | "desc" }) {
-  if (direction === "asc") return <ArrowUpIcon size={14} className="text-foreground" />;
-  if (direction === "desc") return <ArrowDownIcon size={14} className="text-foreground" />;
-  return <SortIcon size={14} className="opacity-50" />;
+  if (direction === "asc") return <ArrowUpIcon size={14} className="shrink-0 text-foreground" />;
+  if (direction === "desc") return <ArrowDownIcon size={14} className="shrink-0 text-foreground" />;
+  return <SortIcon size={14} className="shrink-0 opacity-50" />;
 }
 
 export function DataTable<TData>({
@@ -535,7 +535,7 @@ export function DataTable<TData>({
             <div
               key={row.id}
               className={cn(
-                "rounded-xl border border-border/60 bg-card p-3 text-sm",
+                "rounded-2xl bg-card p-4 text-sm",
                 renderCardSummary ? "space-y-1.5" : "space-y-3",
                 onRowClick &&
                   "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -559,14 +559,14 @@ export function DataTable<TData>({
               {renderCardSummary ? (
                 <div className="min-w-0">{renderCardSummary(row.original)}</div>
               ) : fieldCells.length > 0 ? (
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
                   {fieldCells.map((cell) => {
                     const header = table
                       .getFlatHeaders()
                       .find((item) => item.column.id === cell.column.id);
                     return (
                       <div key={cell.id} className="min-w-0">
-                        <dt className="text-2xs uppercase text-muted-foreground">
+                        <dt className="text-xs text-muted-foreground">
                           {header
                             ? flexRender(cell.column.columnDef.header, header.getContext())
                             : null}
@@ -590,15 +590,15 @@ export function DataTable<TData>({
         data-fade={fade}
         className={cn(
           // Wadah ukuran untuk catatan baris, supaya lebarnya mengikuti bingkai yang terlihat (X-17).
-          "hidden overflow-x-auto rounded-xl border border-border/60 bg-card [container-type:inline-size]",
+          "hidden overflow-x-auto rounded-2xl bg-card [container-type:inline-size]",
           scrollFadeClass,
           table.getRowModel().rows.length > 0 && "md:block"
         )}
       >
         <table aria-label={label} className="w-full text-sm">
-          <thead className="sticky top-0 bg-muted/40">
+          <thead className="sticky top-0 bg-card">
             {table.getHeaderGroups().map((hg) => (
-              <tr key={hg.id} className="border-b border-border/60">
+              <tr key={hg.id} className="[&>:first-child]:pl-6 [&>:last-child]:pr-6">
                 {selection ? (
                   <th scope="col" className="w-10 px-3 py-3">
                     <SelectBox
@@ -627,7 +627,7 @@ export function DataTable<TData>({
                             : undefined
                       }
                       className={cn(
-                        "px-3 py-3 font-medium text-muted-foreground",
+                        "px-3 pt-5 pb-3 text-xs font-medium text-muted-foreground",
                         !headerWrap && "whitespace-nowrap",
                         getHeaderAlignClass(headerAlign)
                       )}
@@ -636,9 +636,9 @@ export function DataTable<TData>({
                         <button
                           type="button"
                           className={cn(
-                            "flex w-full cursor-pointer items-center gap-1 uppercase hover:text-foreground",
-                            headerAlign === "center" && "justify-center",
-                            headerAlign === "right" && "justify-end"
+                            "flex cursor-pointer items-center gap-1 rounded-sm text-left hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            headerAlign === "center" && "mx-auto justify-center",
+                            headerAlign === "right" && "ml-auto justify-end"
                           )}
                           onClick={header.column.getToggleSortingHandler()}
                         >
@@ -651,7 +651,7 @@ export function DataTable<TData>({
                       ) : (
                         <div
                           className={cn(
-                            "flex w-full items-center gap-1 uppercase",
+                            "flex w-full items-center gap-1",
                             headerAlign === "center" && "justify-center",
                             headerAlign === "right" && "justify-end"
                           )}
@@ -681,9 +681,9 @@ export function DataTable<TData>({
                   <tr
                     data-state={selection?.selected.has(row.id) ? "selected" : undefined}
                     className={cn(
-                      "border-t border-border/50 transition-colors data-[state=selected]:bg-muted/50",
+                      "border-t border-border transition-colors data-[state=selected]:bg-muted/50 [&>:first-child]:pl-6 [&>:last-child]:pr-6",
                       onRowClick &&
-                        "cursor-pointer hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                        "cursor-pointer hover:bg-primary-50 focus-visible:bg-primary-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                     )}
                     onClick={(event) => {
                 if (isOwnRowClick(event)) onRowClick?.(row.original);
@@ -697,7 +697,7 @@ export function DataTable<TData>({
                       <td
                         key={cell.id}
                         className={cn(
-                          "px-3 py-3",
+                          "px-3 py-4",
                           note && "pb-1",
                           getCellAlignClass(
                             cell.column.columnDef.meta?.cellAlign ?? "left"

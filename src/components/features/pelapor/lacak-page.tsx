@@ -8,12 +8,7 @@ import { useQuickExit } from "./use-quick-exit";
 export function LacakPage() {
   const { leaving, leave } = useQuickExit();
   return (
-    <PublicFrame
-      mode="daring"
-      title="Cek Laporan"
-      description="Masukkan kode lacakmu untuk melihat kabar laporan dan membaca pesan dari petugas."
-      action={<ExitButton mode="daring" onExit={leave} />}
-    >
+    <PublicFrame mode="daring" action={<ExitButton mode="daring" onExit={leave} />}>
       {leaving ? <LeavingNotice /> : <LacakPanel mode="daring" />}
     </PublicFrame>
   );

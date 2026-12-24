@@ -30,11 +30,11 @@ export const chartTheme = {
 
 /** Warna teks dan garis grafik ditulis untuk tema terang, lalu diganti lewat peta ini. */
 const DARK_CHART_COLORS: Record<string, string> = {
-  [BRAND.neutralDark.toLowerCase()]: "#cdd9e5",
-  [BRAND.neutralText.toLowerCase()]: "#909dab",
-  [BRAND.border.toLowerCase()]: "#444c56",
+  [BRAND.neutralDark.toLowerCase()]: "#e6efe8",
+  [BRAND.neutralText.toLowerCase()]: "#a2b8ad",
+  [BRAND.border.toLowerCase()]: "#2a4338",
   "#f1f5f9": "#2d333b",
-  "#fff": "#2d333b",
+  "#fff": "#1a2d25",
   "#64748b": "#909dab",
   "#0f172a": "#cdd9e5",
   "#cbd5e1": "#545d68",

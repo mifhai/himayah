@@ -296,8 +296,8 @@ export type TahapId = "terima" | "lindungi" | "nilai" | "tangani" | "pulihkan";
 
 export const TAHAP: { id: TahapId; judul: string; singkat: string; batas: string }[] = [
   { id: "terima", judul: "Terima", singkat: "Terima", batas: "Hari yang sama" },
-  { id: "lindungi", judul: "Lindungi", singkat: "Lindungi", batas: "1 × 24 jam" },
-  { id: "nilai", judul: "Nilai", singkat: "Nilai", batas: "3 × 24 jam" },
+  { id: "lindungi", judul: "Lindungi", singkat: "Lindungi", batas: "1\u00a0×\u00a024\u00a0jam" },
+  { id: "nilai", judul: "Nilai", singkat: "Nilai", batas: "3\u00a0×\u00a024\u00a0jam" },
   { id: "tangani", judul: "Tangani", singkat: "Tangani", batas: "14 hari kerja tiap langkah" },
   { id: "pulihkan", judul: "Pulihkan dan Tutup", singkat: "Pulihkan", batas: "Berkelanjutan" },
 ];
@@ -311,6 +311,8 @@ export interface TahapStatus {
   /** Langkah yang sedang dikerjakan di dalam tahap, mis. "Pemeriksaan" */
   langkah: string;
   state: TahapState;
+  /** Saat hitungan waktunya mulai, untuk menggambar bagian yang tersisa */
+  startAt?: string;
   dueAt?: string;
   doneAt?: string;
   overdue: boolean;
@@ -336,40 +338,44 @@ export function batasHariKerja(iso: string, kali = 1): string {
 }
 
 /** Langkah di dalam tahap Tangani: pemeriksaan dulu, lalu keputusan, masing-masing 14 hari kerja. */
-export function langkahTangani(kasus: Kasus): { langkah: "Pemeriksaan" | "Keputusan"; dueAt?: string; diperpanjang: boolean } {
+export function langkahTangani(kasus: Kasus): { langkah: "Pemeriksaan" | "Keputusan"; startAt?: string; dueAt?: string; diperpanjang: boolean } {
   if (!kasus.pemeriksaan?.selesaiAt) {
     const diperpanjang = kasus.pemeriksaan?.diperpanjangSampai;
-    return { langkah: "Pemeriksaan", dueAt: diperpanjang ?? (kasus.nilai ? batasHariKerja(kasus.nilai.at) : undefined), diperpanjang: !!diperpanjang };
+    return { langkah: "Pemeriksaan", startAt: kasus.nilai?.at, dueAt: diperpanjang ?? (kasus.nilai ? batasHariKerja(kasus.nilai.at) : undefined), diperpanjang: !!diperpanjang };
   }
   const diperpanjang = kasus.putusanDiperpanjang?.sampai;
-  return { langkah: "Keputusan", dueAt: diperpanjang ?? batasHariKerja(kasus.pemeriksaan.selesaiAt), diperpanjang: !!diperpanjang };
+  return { langkah: "Keputusan", startAt: kasus.pemeriksaan.selesaiAt, dueAt: diperpanjang ?? batasHariKerja(kasus.pemeriksaan.selesaiAt), diperpanjang: !!diperpanjang };
 }
 
 /** Lima tahap sebuah kasus beserta tenggatnya. Lindungi dan Nilai berjalan bersamaan sejak laporan diterima. */
 export function tahapKasus(kasus: Kasus, now: Date = demoNow()): TahapStatus[] {
   const tangani = langkahTangani(kasus);
-  const isi: Record<TahapId, { state: TahapState; langkah: string; dueAt?: string; doneAt?: string; hariKerja?: boolean }> = {
+  const isi: Record<TahapId, { state: TahapState; langkah: string; startAt?: string; dueAt?: string; doneAt?: string; hariKerja?: boolean }> = {
     terima: {
       state: kasus.ditugaskanAt ? "selesai" : "berjalan",
       langkah: "Tunjuk penanggung jawab",
+      startAt: kasus.diterimaAt,
       dueAt: akhirHari(kasus.diterimaAt),
       doneAt: kasus.ditugaskanAt,
     },
     lindungi: {
       state: kasus.lindungiSelesaiAt ? "selesai" : "berjalan",
       langkah: "Pelindungan segera",
+      startAt: kasus.diterimaAt,
       dueAt: plusJam(kasus.diterimaAt, 24),
       doneAt: kasus.lindungiSelesaiAt,
     },
     nilai: {
       state: kasus.nilai ? "selesai" : kasus.ditugaskanAt ? "berjalan" : "menunggu",
       langkah: "Penilaian",
+      startAt: kasus.diterimaAt,
       dueAt: plusJam(kasus.diterimaAt, 72),
       doneAt: kasus.nilai?.at,
     },
     tangani: {
       state: kasus.putusan ? "selesai" : kasus.nilai ? "berjalan" : "menunggu",
       langkah: tangani.langkah,
+      startAt: tangani.startAt,
       dueAt: tangani.dueAt,
       doneAt: kasus.putusan?.at,
       hariKerja: true,
@@ -393,6 +399,7 @@ export function tahapKasus(kasus: Kasus, now: Date = demoNow()): TahapStatus[] {
       singkat,
       langkah: item.langkah,
       state: item.state,
+      startAt: item.startAt,
       dueAt: item.dueAt,
       doneAt: item.doneAt,
       overdue,
@@ -411,6 +418,14 @@ export function tenggatTerdekat(tahap: TahapStatus[]): TahapStatus | undefined {
   return tahap
     .filter((item) => item.state === "berjalan" && item.dueAt)
     .sort((a, b) => Date.parse(a.dueAt!) - Date.parse(b.dueAt!))[0];
+}
+
+/** Bagian waktu sebuah tahap yang masih tersisa, 0 sampai 1. Kosong bila tahapnya tidak berbatas waktu. */
+export function bagianTersisa(tahap: TahapStatus, now: Date = demoNow()): number | undefined {
+  if (!tahap.startAt || !tahap.dueAt) return undefined;
+  const mulai = Date.parse(tahap.startAt);
+  const batas = Date.parse(tahap.dueAt);
+  return Math.min(Math.max((batas - now.getTime()) / Math.max(batas - mulai, 1), 0), 1);
 }
 
 export function teksTenggat(tahap: TahapStatus): string {
@@ -522,10 +537,10 @@ export function teksAkses(akses: Akses): string {
 
 /** Status di `/lacak`: bahasa sederhana, tanpa rincian penanganan (juknis Bab V A8). */
 export const LANGKAH_PUBLIK = [
-  { id: "diterima", label: "Laporan diterima" },
-  { id: "dilindungi", label: "Korban sedang diamankan" },
-  { id: "ditangani", label: "Sedang ditangani" },
-  { id: "selesai", label: "Selesai ditangani" },
+  { id: "diterima", label: "Laporan diterima", singkat: "Diterima" },
+  { id: "dilindungi", label: "Korban sedang diamankan", singkat: "Diamankan" },
+  { id: "ditangani", label: "Sedang ditangani", singkat: "Ditangani" },
+  { id: "selesai", label: "Selesai ditangani", singkat: "Selesai" },
 ] as const;
 
 export type LangkahPublikId = (typeof LANGKAH_PUBLIK)[number]["id"];

@@ -2,8 +2,8 @@ import type { Cue } from "./cue";
 import { clamp01, lerp, smoothstep } from "./math";
 import type { SceneState } from "./state";
 
-/** Pemandangan payung untuk tiap bagian halaman, berurutan seperti di halaman. */
-export type ViewId = "pembuka" | "santri" | "tiga-orang" | "orang-tua" | "pengelola" | "satgas" | "tegas" | "bersama";
+/** Pemandangan payung untuk tiap bagian halaman depan, berurutan seperti di halaman, dan satu untuk halaman masuk. */
+export type ViewId = "pembuka" | "santri" | "tiga-orang" | "orang-tua" | "pengelola" | "satgas" | "tegas" | "bersama" | "masuk";
 
 const TOP = Math.PI / 2;
 
@@ -69,6 +69,8 @@ interface View {
   scene: Partial<SceneState>;
   /** Di tata letak dua kolom payung selalu di kanan teks, kecuali yang memenuhi layar. */
   full?: boolean;
+  /** Bagian tinggi layar yang dipakai payung di tata letak dua kolom; bawaannya 0,86 */
+  wideHeight?: number;
   /**
    * Lebar dan tinggi benda dalam satuan adegan. Jarak kamera dihitung darinya supaya payung selalu muat di ruangnya.
    * Kosong: jarak kamera tetap dan gambarnya boleh melewati ruang itu.
@@ -77,6 +79,12 @@ interface View {
   wide?: Partial<SceneState>;
   tall?: Partial<SceneState>;
 }
+
+/** Payung dilihat dari atas sebagai jam 24 rusuk. */
+const JAM: View = {
+  fit: [3.3, 3.3],
+  scene: { azimuth: 0, elevation: 1.47, targetY: 2.55, child: 0, spin: TOP, dial: 1, rain: 0.55, pool: 0.6, mirror: 0, rainAlpha: 0.4 },
+};
 
 const VIEWS: Record<ViewId, View> = {
   pembuka: { fit: [3.35, 3.5], scene: {} },
@@ -97,10 +105,8 @@ const VIEWS: Record<ViewId, View> = {
     fit: [3.35, 3.5],
     scene: { azimuth: 0.3, open: 0, child: 0, rain: 0, pool: 0, spin: 1.2, childX: 0.46, childZ: 0.55 },
   },
-  satgas: {
-    fit: [3.3, 3.3],
-    scene: { azimuth: 0, elevation: 1.47, targetY: 2.55, child: 0, spin: TOP, dial: 1, rain: 0.55, pool: 0.6, mirror: 0, rainAlpha: 0.4 },
-  },
+  satgas: JAM,
+  masuk: { ...JAM, wideHeight: 0.68 },
   tegas: {
     scene: { azimuth: 0, elevation: 1.32, targetY: 2.55, child: 0, spin: TOP + 1.1, dial: 1, day1: 1, day2: 1, day3: 1, workdays: 1, rain: 0.2, pool: 0.9, mirror: 0, rainAlpha: 0.4 },
     wide: { shiftX: 0.34, distance: 7.2 },
@@ -115,9 +121,9 @@ const VIEWS: Record<ViewId, View> = {
 };
 
 /** Ruang payung di tata letak dua kolom: separuh kanan layar. */
-function wideFrame(full: boolean, width: number, height: number): Frame {
+function wideFrame({ full, wideHeight = 0.86 }: View, width: number, height: number): Frame {
   if (full) return { left: 0, top: 0, width, height };
-  return { left: width * 0.53, top: height * 0.07, width: width * 0.45, height: height * 0.86 };
+  return { left: width * 0.53, top: height * 0.07, width: width * 0.45, height: height * wideHeight };
 }
 
 /**
@@ -127,7 +133,7 @@ function wideFrame(full: boolean, width: number, height: number): Frame {
 export function viewState(id: ViewId, width: number, height: number, tallFrame: Frame | null): SceneState {
   const view = VIEWS[id];
   const state: SceneState = { ...BASE, ...view.scene, ...(tallFrame ? view.tall : view.wide) };
-  const frame = tallFrame ?? wideFrame(view.full ?? false, width, height);
+  const frame = tallFrame ?? wideFrame(view, width, height);
   state.shiftX += ((frame.left + frame.width / 2) / width) * 2 - 1;
   state.shiftY += 1 - ((frame.top + frame.height / 2) / height) * 2;
   if (view.fit) {
@@ -187,6 +193,8 @@ export function applyCue(state: SceneState, id: ViewId, cue: Cue): void {
       state.rain = 0.05;
       state.pool = 1;
     }
+  } else if (id === "masuk") {
+    state.day1 = state.day2 = state.day3 = cue.day ?? 0;
   }
 }
 

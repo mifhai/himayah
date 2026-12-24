@@ -3,21 +3,20 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { TextAreaField } from "@/components/form";
-import { CheckCircleIcon, CircleIcon, ShieldCheckIcon, WarningIcon } from "@/components/icons";
-import { DeadlineBadge } from "@/components/features/himayah/deadline-badge";
+import { CheckIcon, MinusIcon } from "@/components/icons";
 import { JuknisRef } from "@/components/features/himayah/juknis-ref";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeading } from "@/components/ui/card";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { FormDialog } from "@/components/ui/form-dialog";
-import { Progress } from "@/components/ui/progress";
+import { PayungPanel } from "@/components/ui/payung-panel";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { formatDateId, lowerFirst } from "@/lib/formatters";
 import { DEMO_NOW_ISO } from "@/lib/himayah/clock";
 import { ubahKasus } from "@/lib/himayah/demo-store";
 import { PELINDUNGAN_SEGERA, type PelindunganSegeraId } from "@/lib/himayah/juknis";
-import { statusKasus, tahapKasus, terlaporBerkuasa, wajibBerat, type Akses, type Kasus } from "@/lib/himayah/kasus";
+import { statusKasus, tahapKasus, teksTenggat, terlaporBerkuasa, wajibBerat, type Akses, type Kasus } from "@/lib/himayah/kasus";
 import { pelindunganSelesai } from "@/lib/himayah/tugas";
+import { cn } from "@/lib/utils";
 import { LIMITS, WAKTU_SALAH, toWibIso, wibDate, wibTime } from "./kasus-logic";
 import { DateTimeFields, Muted } from "./kasus-shared";
 
@@ -31,9 +30,11 @@ function keterangan(kasus: Kasus, id: PelindunganSegeraId): string | null {
   if (id === "nonaktif" && terlaporBerkuasa(kasus.terlapor.kedudukan)) return "Terlapornya memegang kendali di pesantren: minta kepada yayasan, sesudah korban aman.";
   if (id === "nonaktif" && anak) return "Terlapor anak: dipisahkan dari korban, bukan dihukum.";
   if (id === "medis" && wajibBerat(kasus)) return "Dugaan kekerasan seksual: periksakan sesegera mungkin.";
-  if (id === "aph" && wajibBerat(kasus)) return "Wajib, paling lambat 3 × 24 jam.";
+  if (id === "aph" && wajibBerat(kasus)) return "Wajib, paling lambat 3\u00a0×\u00a024\u00a0jam.";
   return null;
 }
+
+const kalimat = (teks: string) => `${teks.charAt(0).toUpperCase()}${teks.slice(1)}`;
 
 /** Daftar periksa pelindungan segera 1 × 24 jam (PRD bagian 5, fitur 8; juknis Bab VI A), tanpa menunggu pembuktian. */
 export function PanelPelindungan({ kasus, akses, user }: { kasus: Kasus; akses: Akses; user: CurrentUser }) {
@@ -82,61 +83,73 @@ export function PanelPelindungan({ kasus, akses, user }: { kasus: Kasus; akses: 
 
   return (
     <Card>
-      <CardHeading
-        icon={ShieldCheckIcon}
-        title="Pelindungan Segera"
-        description="Keselamatan lebih dulu, tanpa menunggu bukti. Batasnya 1 × 24 jam sejak laporan diterima."
-        actions={<DeadlineBadge tahap={tahap} />}
-      />
-      <CardContent className="space-y-4">
-        <div className="space-y-1.5">
-          <Progress value={(selesai / PELINDUNGAN_SEGERA.length) * 100} label="Butir pelindungan yang selesai" tone={tahap.overdue ? "danger" : "success"} />
-          <Muted>
-            {selesai} dari {PELINDUNGAN_SEGERA.length} selesai
-            {kasus.lindungiSelesaiAt ? `, lengkap ${formatDateId(kasus.lindungiSelesaiAt, true)}` : ""}. <JuknisRef>Bab VI A</JuknisRef>
-          </Muted>
+      <CardContent className="flex flex-wrap items-center gap-x-7 gap-y-5 pt-5 sm:pt-6">
+        <PayungPanel
+          ukuran="xl"
+          isi={PELINDUNGAN_SEGERA.map((item) => (kasus.pelindungan[item.id]?.at || kasus.pelindungan[item.id]?.tidakBerlaku ? 1 : 0))}
+          nada={tahap.overdue ? "lewat" : selesai < PELINDUNGAN_SEGERA.length ? "segera" : "tenang"}
+          className="max-sm:size-28"
+        />
+        <div className="min-w-0 flex-1 basis-60">
+          <CardTitle className="text-2xl">
+            {selesai} dari {PELINDUNGAN_SEGERA.length} pelindungan selesai
+          </CardTitle>
+          <p className="mt-2 max-w-md text-sm text-pretty text-muted-foreground">
+            Keselamatan lebih dulu, tanpa menunggu bukti. Batasnya 1&nbsp;×&nbsp;24&nbsp;jam sejak laporan diterima. <JuknisRef>Bab VI A</JuknisRef>
+          </p>
+          <p className={cn("mt-3 text-base font-semibold", tahap.overdue && "text-danger")}>
+            {kasus.lindungiSelesaiAt ? `Lengkap ${formatDateId(kasus.lindungiSelesaiAt, true)}` : kalimat(teksTenggat(tahap))}
+          </p>
         </div>
-        <ol className="divide-y divide-border/60">
-          {PELINDUNGAN_SEGERA.map((item) => {
+      </CardContent>
+      <CardContent>
+        <ol className="divide-y divide-border border-t border-border">
+          {PELINDUNGAN_SEGERA.map((item, index) => {
             const isi = kasus.pelindungan[item.id];
             const catatanKhusus = keterangan(kasus, item.id);
             const wajib = item.id === "aman" || (item.id === "aph" && wajibBerat(kasus));
+            const beres = !!isi?.at || !!isi?.tidakBerlaku;
             return (
-              <li key={item.id} className="flex gap-3 py-3">
-                {isi?.at ? (
-                  <CheckCircleIcon size={20} className="mt-0.5 shrink-0 text-success" />
-                ) : isi?.tidakBerlaku ? (
-                  <CircleIcon size={20} className="mt-0.5 shrink-0 text-muted-foreground" />
-                ) : (
-                  <WarningIcon size={20} className={tahap.overdue ? "mt-0.5 shrink-0 text-danger" : "mt-0.5 shrink-0 text-warning"} />
-                )}
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-medium">{item.title}</p>
-                    {isi?.at ? (
-                      <Badge variant="success" size="sm">{formatDateId(isi.at, true)}</Badge>
-                    ) : isi?.tidakBerlaku ? (
-                      <Badge variant="muted" size="sm">Tidak berlaku</Badge>
-                    ) : (
-                      <Badge variant={tahap.overdue ? "danger" : "warning"} size="sm">Belum</Badge>
-                    )}
-                  </div>
-                  {isi?.at || isi?.tidakBerlaku ? null : <Muted>{item.detail}</Muted>}
-                  {catatanKhusus && !isi?.at ? <p className="text-xs font-medium text-foreground/80">{catatanKhusus}</p> : null}
-                  {isi?.catatan || isi?.tidakBerlaku ? <Muted>{isi.catatan ?? isi.tidakBerlaku}</Muted> : null}
-                  {ubah ? (
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      <Button type="button" size="xs" variant={isi?.at ? "outline" : "default"} onClick={() => buka(item.id, true)}>
-                        {isi?.at ? "Ubah" : "Tandai selesai"}
-                      </Button>
-                      {!isi?.at && !wajib ? (
-                        <Button type="button" size="xs" variant="outline" onClick={() => buka(item.id, false)}>
-                          {isi?.tidakBerlaku ? "Ubah alasan" : "Tidak berlaku"}
-                        </Button>
-                      ) : null}
-                    </div>
-                  ) : null}
+              <li key={item.id} className="flex flex-wrap gap-x-4 gap-y-3 py-4 sm:flex-nowrap">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "judul flex size-8 shrink-0 items-center justify-center rounded-full text-base",
+                    isi?.at && "bg-payung-hijau text-white",
+                    isi?.tidakBerlaku && "bg-muted text-muted-foreground",
+                    !beres && (tahap.overdue ? "bg-payung-koral text-payung-koral-teks" : "bg-payung-emas text-warning-solid-foreground")
+                  )}
+                >
+                  {isi?.at ? <CheckIcon size={18} strokeWidth={3} /> : isi?.tidakBerlaku ? <MinusIcon size={18} strokeWidth={3} /> : index + 1}
+                </span>
+                <div className="min-w-0 flex-1 basis-56">
+                  <p className="text-base leading-snug font-semibold">
+                    {item.title}
+                    <span className="sr-only">{isi?.at ? ", selesai" : isi?.tidakBerlaku ? ", tidak berlaku" : ", belum"}</span>
+                  </p>
+                  {isi?.at ? (
+                    <Muted className="mt-1">{formatDateId(isi.at, true)}</Muted>
+                  ) : isi?.tidakBerlaku ? (
+                    <Muted className="mt-1">Tidak berlaku</Muted>
+                  ) : (
+                    <p className="mt-1 text-sm text-pretty text-muted-foreground">{item.detail}</p>
+                  )}
+                  {catatanKhusus && !isi?.at ? <p className="mt-1.5 text-sm font-medium text-pretty">{catatanKhusus}</p> : null}
+                  {isi?.catatan || isi?.tidakBerlaku ? <p className="mt-1.5 text-sm text-pretty">{isi.catatan ?? isi.tidakBerlaku}</p> : null}
                 </div>
+                {ubah ? (
+                  <div className="flex flex-wrap items-start gap-2 max-sm:w-full max-sm:justify-end sm:shrink-0">
+                    {!isi?.at && !wajib ? (
+                      <Button type="button" size="sm" variant="ghost" onClick={() => buka(item.id, false)}>
+                        {isi?.tidakBerlaku ? "Ubah alasan" : "Tidak berlaku"}
+                      </Button>
+                    ) : null}
+                    <Button type="button" size="sm" variant={isi?.at ? "outline" : "default"} onClick={() => buka(item.id, true)}>
+                      {isi?.at ? "Ubah" : "Tandai selesai"}
+                      <span className="sr-only">: {item.title}</span>
+                    </Button>
+                  </div>
+                ) : null}
               </li>
             );
           })}

@@ -18,7 +18,7 @@ export function PanelKronologi({ kasus, akses }: { kasus: Kasus; akses: Akses })
   const catatan = kasus.kronologi.filter((item) => akses.isi || item.untuk === "tim").sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   return (
     <Card>
-      <CardHeading icon={HistoryIcon} title="Kronologi" description="Catatan hanya bisa ditambah, tidak bisa diubah atau dihapus." />
+      <CardHeading title="Kronologi" description="Catatan hanya bisa ditambah, tidak bisa diubah atau dihapus." />
       <CardContent>
         {catatan.length ? (
           <Timeline

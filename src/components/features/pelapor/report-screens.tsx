@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   BathroomIcon,
   BriefcaseIcon,
@@ -14,13 +15,10 @@ import {
   FemaleStudentIcon,
   FieldIcon,
   GateIcon,
-  HeartIcon,
   HelpCircleIcon,
   HomeIcon,
   InfoIcon,
-  LandmarkIcon,
   LockIcon,
-  LogoutIcon,
   MaleStudentIcon,
   MapPinIcon,
   MosqueIcon,
@@ -37,7 +35,6 @@ import {
   type IconComponent,
 } from "@/components/icons";
 import { Alert } from "@/components/ui/alert";
-import { IconBox } from "@/components/ui/icon-box";
 import { lowerFirst } from "@/lib/formatters";
 import { pesantrenById } from "@/lib/himayah/demo/pesantren";
 import { BENTUK_KEKERASAN } from "@/lib/himayah/juknis";
@@ -47,6 +44,7 @@ import {
   KAMU_PILIHAN,
   KAPAN_PILIHAN,
   KORBAN_LAIN_PILIHAN,
+  LAPORAN_DITERIMA_PETUGAS,
   MASIH_TERJADI_PILIHAN,
   ORANG_LAIN_PILIHAN,
   PELAPOR_LIMITS,
@@ -162,7 +160,7 @@ const BENTUK_ITEMS = [
 export function screenCopy(screen: ScreenId, draft: ReportDraft): { title: string; lead?: string } {
   switch (screen) {
     case "aman":
-      return { title: "Kamu aman di sini", lead: "Terima kasih sudah berani bercerita. Ini bukan salahmu." };
+      return { title: "Kamu aman di\u00a0sini", lead: "Terima kasih sudah berani bercerita. Ini bukan salahmu." };
     case "bentuk":
       return { title: "Apa yang terjadi?", lead: "Pilih satu atau lebih. Pilih yang paling mirip dengan yang terjadi." };
     case "cerita":
@@ -188,50 +186,51 @@ export function screenCopy(screen: ScreenId, draft: ReportDraft): { title: strin
 
 // ---------- Langkah 1 ----------
 
-const JAMINAN: { icon: IconComponent; title: string; text: string }[] = [
-  { icon: EyeOffIcon, title: "Tanpa nama juga boleh.", text: "Kamu tidak harus menulis namamu." },
-  {
-    icon: ShieldCheckIcon,
-    title: "Tidak perlu izin siapa pun.",
-    text: "Kamu tidak perlu bertanya dulu ke pengasuh, ustadz, atau pengurus.",
-  },
-  {
-    icon: HeartIcon,
-    title: "Kamu dilindungi.",
-    text: "Siapa pun yang melapor tidak boleh dimarahi, dihukum, dipindahkan, atau dikeluarkan karena melapor.",
-  },
-  {
-    icon: LandmarkIcon,
-    title: `Langsung ke ${PENERIMA_LAPORAN}.`,
-    text: "Pesantrenmu tidak menerima laporan ini. Yang membacanya hanya petugas yang menolongmu.",
-  },
+const JAMINAN: { title: string; text: string }[] = [
+  { title: "Tanpa nama juga boleh.", text: "Kamu tidak harus menulis namamu." },
+  { title: "Tidak perlu izin siapa pun.", text: "Kamu tidak perlu bertanya dulu ke pengasuh, ustadz, atau pengurus." },
+  { title: "Kamu dilindungi.", text: "Siapa pun yang melapor tidak boleh dimarahi, dihukum, dipindahkan, atau dikeluarkan karena melapor." },
+  { title: `Langsung ke ${PENERIMA_LAPORAN}.`, text: "Pesantrenmu tidak menerima laporan ini. Yang membacanya hanya petugas yang menolongmu." },
 ];
 
-/** Bab V A1–A3 dan E, dengan kalimat lima langkah aman Bab III F. */
-export function AmanScreen({ mode }: Pick<ScreenProps, "mode">) {
-  const tablet = mode === "tablet";
+/**
+ * Bab V A1–A3 dan E, dengan kalimat lima langkah aman Bab III F. Selama laporannya belum dibaca petugas, yang diajak
+ * lebih dulu adalah menghubungi nomor resmi, dan formulirnya hanya bisa dicoba. `mulai` tombol ke layar berikutnya.
+ */
+export function AmanScreen({ mode, mulai }: Pick<ScreenProps, "mode"> & { mulai: ReactNode }) {
+  const keluar = mode === "tablet" ? "Selesai dan bersihkan" : "Keluar cepat";
+  const nomor = LAPORAN_DITERIMA_PETUGAS ? (
+    <EmergencyContacts
+      mode={mode}
+      title="Butuh pertolongan sekarang?"
+      text={mode === "tablet" ? "Ingat nomor ini. Kamu bisa menghubunginya dari telepon mana saja." : "Tekan nomornya untuk menghubungi."}
+    />
+  ) : (
+    <EmergencyContacts
+      mode={mode}
+      title="Butuh pertolongan sungguhan?"
+      text={`Formulir ini masih percobaan, jadi laporannya belum dibaca petugas. ${mode === "tablet" ? "Ingat salah satu nomor ini, lalu hubungi dari telepon mana saja." : "Hubungi salah satu nomor ini sekarang."}`}
+    />
+  );
   return (
     <>
-      <ul className="grid gap-3">
-        {JAMINAN.map((item) => (
-          <li key={item.title} className="flex items-start gap-3.5 rounded-2xl bg-muted/60 p-4">
-            <IconBox icon={item.icon} size="lg" />
-            <p className="text-base leading-relaxed text-foreground">
-              <strong className="font-semibold">{item.title}</strong> {item.text}
-            </p>
+      {LAPORAN_DITERIMA_PETUGAS ? mulai : nomor}
+      <section aria-labelledby="jaminan">
+        <h3 id="jaminan" className="judul text-2xl">
+          {LAPORAN_DITERIMA_PETUGAS ? "Yang perlu kamu tahu" : "Kalau formulir ini nanti dibuka"}
+        </h3>
+        <ul className="mt-4 divide-y-2 divide-foreground/12 border-y-2 border-foreground/12">
+          {JAMINAN.map((item) => (
+            <li key={item.title} className="py-4 text-base leading-relaxed text-pretty text-depan-tinta-lembut">
+              <strong className="font-semibold text-foreground">{item.title}</strong> {item.text}
+            </li>
+          ))}
+          <li className="py-4 text-base leading-relaxed text-pretty text-depan-tinta-lembut">
+            <strong className="font-semibold text-foreground">Bisa berhenti kapan saja.</strong> Tekan {keluar} di atas, dan isianmu langsung dihapus.
           </li>
-        ))}
-      </ul>
-
-      <EmergencyContacts mode={mode} />
-
-      <p className="flex items-start gap-3 rounded-2xl border border-border p-4 text-base leading-relaxed text-foreground">
-        <LogoutIcon size={22} className="mt-0.5 shrink-0 text-muted-foreground" />
-        <span>
-          Tekan <strong className="font-semibold">{tablet ? "Selesai dan bersihkan" : "Keluar cepat"}</strong> di atas
-          kapan saja. Isianmu langsung dihapus.
-        </span>
-      </p>
+        </ul>
+      </section>
+      {LAPORAN_DITERIMA_PETUGAS ? nomor : mulai}
     </>
   );
 }
@@ -575,7 +574,7 @@ export function KorbanScreen({ draft, update, errors, mode }: ScreenProps) {
             shared={shared}
           />
         </div>
-        <p className="text-base leading-relaxed text-muted-foreground">
+        <p className="text-base leading-relaxed text-pretty text-depan-tinta-lembut">
           {self
             ? "Kalau diisi, petugas lebih mudah menemukan dan melindungimu. Kalau dikosongkan, laporanmu tetap diterima."
             : "Kalau tahu, tulis saja. Ini membantu petugas menemukan dan melindunginya."}
@@ -733,12 +732,12 @@ function summaryRows(draft: ReportDraft): SummaryRow[] {
 export function PeriksaScreen({ draft, onEdit }: Pick<ScreenProps, "draft"> & { onEdit: (screen: ScreenId) => void }) {
   return (
     <>
-      <dl className="divide-y divide-border rounded-2xl border border-border">
+      <dl className="divide-y divide-border rounded-3xl bg-card px-5 sm:px-6">
         {summaryRows(draft).map((row) => (
-          <div key={row.key} className="flex items-start justify-between gap-3 px-4 py-3.5">
+          <div key={row.key} className="flex items-start justify-between gap-4 py-4">
             <div className="min-w-0">
-              <dt className="text-sm font-medium text-muted-foreground">{row.label}</dt>
-              <dd className="mt-0.5 whitespace-pre-line text-base leading-relaxed wrap-break-word text-foreground">
+              <dt className="text-sm text-muted-foreground">{row.label}</dt>
+              <dd className="mt-0.5 whitespace-pre-line text-base leading-relaxed font-medium wrap-break-word text-foreground">
                 {row.value}
               </dd>
             </div>
@@ -746,7 +745,7 @@ export function PeriksaScreen({ draft, onEdit }: Pick<ScreenProps, "draft"> & { 
               type="button"
               onClick={() => onEdit(row.screen)}
               aria-label={`Ubah ${row.label.toLowerCase().replace(/\?$/, "")}`}
-              className="-mr-1 inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-base font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="-mr-2 inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-base font-semibold text-primary transition-colors hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Ubah
             </button>

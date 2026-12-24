@@ -1,14 +1,14 @@
 export const PRIMARY_SCALE = {
-  50: "#F0FDF1",
-  100: "#DCFBDF",
-  200: "#B8F5C0",
-  300: "#8AEA98",
-  400: "#56D869",
-  500: "#0B7914",
-  600: "#0E6B16",
-  700: "#125E18",
-  800: "#155119",
-  900: "#17431A",
+  50: "#E9F5ED",
+  100: "#D5EDDF",
+  200: "#B3DFC6",
+  300: "#84C9A3",
+  400: "#45A878",
+  500: "#0B7A49",
+  600: "#0A6B40",
+  700: "#095C38",
+  800: "#0A4C30",
+  900: "#0B3B2B",
 } as const;
 
 export const SECONDARY_SCALE = {
@@ -31,10 +31,10 @@ export const BRAND = {
   warning: SECONDARY_SCALE[400],
   danger: "#DC2626",
   info: "#2563EB",
-  neutralDark: "#1F2937",
-  neutralText: "#475569",
-  border: "#E2E8F0",
-  background: "#F8FAFC",
+  neutralDark: "#0B3B2B",
+  neutralText: "#496558",
+  border: "#D3DFD7",
+  background: "#EEF3EE",
   card: "#FFFFFF",
 } as const;
 
@@ -45,9 +45,9 @@ export const BRAND = {
 export const CHART_COLORS = {
   light: {
     series: PRIMARY_SCALE[500],
-    category: ["#0B7914", "#EFBF00", "#0369A1", "#C2410C", "#0F766E", "#78583C", "#64748B", "#65A30D"],
+    category: ["#0B7A49", "#EFBF00", "#0369A1", "#C2410C", "#0F766E", "#78583C", "#64748B", "#65A30D"],
     tone: {
-      success: "#0B7914",
+      success: "#0B7A49",
       warning: "#EFBF00",
       severe: "#EA580C",
       danger: "#DC2626",
@@ -57,10 +57,10 @@ export const CHART_COLORS = {
     },
   },
   dark: {
-    series: "#57AB5A",
-    category: ["#57AB5A", "#C69026", "#539BF5", "#CC6B2C", "#39C5CF", "#A58A6F", "#909DAB", "#8DB33C"],
+    series: "#5CC98F",
+    category: ["#5CC98F", "#C69026", "#539BF5", "#CC6B2C", "#39C5CF", "#A58A6F", "#909DAB", "#8DB33C"],
     tone: {
-      success: "#57AB5A",
+      success: "#5CC98F",
       warning: "#C69026",
       severe: "#CC6B2C",
       danger: "#E5534B",

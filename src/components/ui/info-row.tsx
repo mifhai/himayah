@@ -28,17 +28,12 @@ export function InfoRow({
     <div
       className={cn(
         boxed
-          ? "space-y-0.5 rounded-lg border border-border/50 bg-muted/20 px-4 py-2.5 print:bg-white"
-          : "space-y-1",
+          ? "space-y-1 rounded-xl bg-muted px-4 py-3 print:bg-white"
+          : "space-y-0.5",
         className
       )}
     >
-      <p
-        className={cn(
-          "font-medium uppercase tracking-wide text-muted-foreground",
-          boxed ? "text-2xs" : "text-xs"
-        )}
-      >
+      <p className="text-xs text-muted-foreground">
         {label}
         {labelMark}
       </p>

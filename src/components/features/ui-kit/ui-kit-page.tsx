@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ArrowLeftIcon, ArrowRightIcon, MenuIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { GridPanel } from "@/components/ui/grid-panel";
+import { TepiKubah } from "@/components/layout/tepi-kubah";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   CATALOG_SECTIONS,
@@ -56,7 +56,7 @@ function SectionLink({ section, next = false }: { section: CatalogSection; next?
     <a
       href={`#${section.id}`}
       className={cn(
-        "flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-sm transition-colors hover:border-primary/40",
+        "flex items-center gap-3 rounded-2xl bg-card p-5 ring-2 ring-transparent transition-shadow ring-inset hover:ring-foreground/20",
         next && "flex-row-reverse text-right sm:col-start-2"
       )}
     >
@@ -90,14 +90,14 @@ export function UiKitPage() {
 
   return (
     <div className="min-h-screen bg-background lg:flex">
-      <aside className="hidden w-72 shrink-0 border-r border-border/60 bg-sidebar lg:block">
+      <aside className="hidden w-72 shrink-0 bg-card lg:block">
         <div className="sticky top-0 h-screen overflow-y-auto p-4">
           <CatalogNav hash={hash} activeId={section.id} />
         </div>
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-border/60 bg-sidebar/90 px-2 py-1 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-border bg-card px-2 py-2 lg:hidden">
           <Sheet side="left" open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" aria-label="Buka daftar isi">
@@ -119,24 +119,17 @@ export function UiKitPage() {
 
         <main>
           <section id={section.id} className="scroll-mt-16 lg:scroll-mt-0">
-            <GridPanel compact className="pb-16">
-              <div className="relative mx-auto max-w-5xl px-4 pt-6 sm:px-6 lg:pt-8">
-                <p className="text-xs font-semibold text-foreground/70">{section.group}</p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                  {section.title}
-                </h1>
-                <p className="mt-2 max-w-xl text-sm text-pretty text-foreground/75">
-                  {section.description}
-                </p>
-                <Icon
-                  size={112}
-                  variant="duotone"
-                  className="pointer-events-none absolute -bottom-3 right-6 hidden text-foreground/15 sm:block"
-                />
+            <div className="bg-kubah text-kubah-teks">
+              <div className="relative mx-auto max-w-5xl px-4 pt-8 pb-9 sm:px-6 lg:pt-12">
+                <p className="text-sm text-kubah-lembut">{section.group}</p>
+                <h1 className="judul mt-2 text-4xl sm:text-5xl">{section.title}</h1>
+                <p className="mt-3 max-w-xl text-base text-pretty text-kubah-lembut">{section.description}</p>
+                <Icon size={112} className="pointer-events-none absolute right-6 bottom-4 hidden text-kubah-lembut/40 sm:block" />
               </div>
-            </GridPanel>
+            </div>
+            <TepiKubah />
 
-            <div className="relative mx-auto -mt-10 max-w-5xl px-4 sm:px-6">
+            <div className="relative mx-auto mt-6 max-w-5xl px-4 sm:px-6">
               <Content />
             </div>
           </section>

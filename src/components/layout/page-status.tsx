@@ -3,7 +3,7 @@
 import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AlertCircleIcon, ArrowLeftIcon, FileXIcon } from "@/components/icons";
+import { AlertCircleIcon, ArrowLeftIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useDocumentTitle } from "@/hooks/use-document-title";
@@ -13,19 +13,19 @@ function BackHomeButton() {
   return (
     <Button asChild variant="outline">
       <Link href="/dashboard">
-        <ArrowLeftIcon size={16} />
-        Kembali ke Dasbor
+        <ArrowLeftIcon size={18} />
+        Kembali ke halaman awal
       </Link>
     </Button>
   );
 }
 
-/** Isi halaman 404, dipakai di dalam dan di luar kerangka dashboard. */
+/** Isi halaman 404 di dalam kerangka dashboard. */
 export function PageNotFound() {
   // Di dalam kerangka dashboard judul tab masih milik rute yang dibuka.
   useDocumentTitle(null, "Halaman tidak ditemukan");
   return (
-    <EmptyState framed icon={FileXIcon} title="Halaman tidak ditemukan" action={<BackHomeButton />}>
+    <EmptyState framed title="Halaman tidak ditemukan" action={<BackHomeButton />}>
       Alamatnya mungkin salah, atau halaman ini sudah tidak tersedia.
     </EmptyState>
   );

@@ -12,13 +12,7 @@ import { useQuickExit } from "./use-quick-exit";
 export function LaporPage({ pesantren }: { pesantren?: Pesantren }) {
   const { leaving, leave } = useQuickExit();
   return (
-    <PublicFrame
-      mode="daring"
-      eyebrow={pesantren?.nama}
-      title="Laporkan"
-      description="Ceritakan apa yang terjadi di pesantren. Tanpa nama juga boleh."
-      action={<ExitButton mode="daring" onExit={leave} />}
-    >
+    <PublicFrame mode="daring" action={<ExitButton mode="daring" onExit={leave} />}>
       {leaving ? <LeavingNotice /> : <ReportForm mode="daring" pesantren={pesantren} onFinish={leave} />}
     </PublicFrame>
   );

@@ -9,13 +9,16 @@ import { FeatureTag } from "@/components/features/himayah/feature-tag";
 import { RoleGate } from "@/components/features/himayah/role-gate";
 import { LIMITS, useHydrated } from "@/components/features/kasus/kasus-logic";
 import { KasusSkeleton, Muted } from "@/components/features/kasus/kasus-shared";
+import { AccountAvatar } from "@/components/layout/account-avatar";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DataTable } from "@/components/ui/data-table";
+import { EmptyState } from "@/components/ui/empty-state";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { SearchInput } from "@/components/ui/search-input";
 import { Tabs, TabsContent, TabsCount, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCurrentUser, type CurrentUser } from "@/lib/auth/current-user";
 import { formatDateId, lowerFirst } from "@/lib/formatters";
@@ -52,7 +55,7 @@ function LembagaDanAkun() {
           titleBadge={<FeatureTag ids={[12]} />}
           actions={
             <Button type="button" onClick={() => setDialog("akun")}>
-              <PlusIcon size={16} />
+              <PlusIcon size={18} />
               Tambah akun
             </Button>
           }
@@ -82,12 +85,12 @@ function LembagaDanAkun() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="lembaga">
-          <TabelLembaga
+          <DaftarLembaga
             lembaga={lembaga}
             akun={akun}
             aksi={
-              <Button type="button" size="sm" onClick={() => setDialog("lembaga")}>
-                <PlusIcon size={16} />
+              <Button type="button" onClick={() => setDialog("lembaga")}>
+                <PlusIcon size={18} />
                 Daftarkan lembaga
               </Button>
             }
@@ -98,8 +101,8 @@ function LembagaDanAkun() {
             akun={akun}
             user={user}
             aksi={
-              <Button type="button" size="sm" onClick={() => setDialog("akun")}>
-                <PlusIcon size={16} />
+              <Button type="button" onClick={() => setDialog("akun")}>
+                <PlusIcon size={18} />
                 Tambah akun
               </Button>
             }
@@ -112,77 +115,84 @@ function LembagaDanAkun() {
   );
 }
 
-function TabelLembaga({ lembaga, akun, aksi }: { lembaga: Lembaga[]; akun: Akun[]; aksi: React.ReactNode }) {
+const URUTAN_JENIS: LembagaKind[] = ["kemenag", "pppa", "ormas", "pemantau"];
+
+/**
+ * Daftar lembaga menurut jenisnya. Andil dan hak lihatnya sama bagi satu jenis, jadi ditulis sekali di kepala
+ * kelompoknya, bukan diulang di tiap baris.
+ */
+function DaftarLembaga({ lembaga, akun, aksi }: { lembaga: Lembaga[]; akun: Akun[]; aksi: React.ReactNode }) {
   const [perjanjian, setPerjanjian] = useState<Lembaga | null>(null);
-  const kolom = useMemo<ColumnDef<Lembaga, unknown>[]>(
-    () => [
-      {
-        id: "nama",
-        accessorKey: "nama",
-        header: "Lembaga",
-        cell: ({ row: { original } }) => (
-          <div className="xl:min-w-56">
-            <p className="font-medium">{original.nama}</p>
-            <Muted>{original.cakupan}</Muted>
-          </div>
-        ),
-      },
-      {
-        id: "kind",
-        accessorFn: (row) => LEMBAGA_KIND_LABEL[row.kind],
-        header: "Jenis dan Andil",
-        cell: ({ row: { original } }) => (
-          <div className="max-w-80">
-            <p className="text-sm">{LEMBAGA_KIND_LABEL[original.kind]}</p>
-            <Muted>{LEMBAGA_KIND_ANDIL[original.kind].andil}</Muted>
-          </div>
-        ),
-      },
-      {
-        id: "akun",
-        accessorFn: (row) => akun.filter((item) => item.lembagaId === row.id).length,
-        header: "Akun",
-        meta: { headerAlign: "right", cellAlign: "right" },
-        cell: ({ row: { original } }) => <span className="tabular-nums">{akun.filter((item) => item.lembagaId === original.id).length}</span>,
-      },
-      {
-        id: "perjanjian",
-        accessorFn: (row) => PERJANJIAN_LABEL[row.perjanjian.status].label,
-        header: "Perjanjian Data",
-        meta: { headerWrap: true },
-        cell: ({ row: { original } }) => {
-          const { label, tone } = PERJANJIAN_LABEL[original.perjanjian.status];
-          return (
-            <div className="space-y-1">
-              <Badge variant={tone}>{label}</Badge>
-              {original.perjanjian.nomor ? (
-                <Muted className="wrap-anywhere">
-                  {original.perjanjian.nomor}, sampai {formatDateId(original.perjanjian.sampai)}
-                </Muted>
-              ) : null}
-            </div>
-          );
-        },
-      },
-      {
-        id: "actions",
-        header: "",
-        enableSorting: false,
-        cell: ({ row: { original } }) =>
-          original.perjanjian.status === "proses" ? (
-            <Button type="button" size="xs" variant="outline" onClick={() => setPerjanjian(original)}>
-              Catat perjanjian
-            </Button>
-          ) : null,
-      },
-    ],
-    [akun]
-  );
+  const [cari, setCari] = useState("");
+  const kata = cari.trim().toLowerCase();
+  const cocok = kata ? lembaga.filter((item) => `${item.nama} ${item.singkat} ${item.cakupan}`.toLowerCase().includes(kata)) : lembaga;
+  const kelompok = URUTAN_JENIS.map((kind) => ({ kind, isi: cocok.filter((item) => item.kind === kind) })).filter((item) => item.isi.length);
+
   return (
-    <>
-      <DataTable label="Daftar lembaga" columns={kolom} data={lembaga} searchPlaceholder="Cari lembaga…" emptyText="Belum ada lembaga." filters={aksi} />
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        {aksi}
+        <SearchInput value={cari} onChange={setCari} placeholder="Cari lembaga…" label="Cari lembaga" className="w-auto min-w-40" />
+      </div>
+      {kelompok.length ? (
+        kelompok.map(({ kind, isi }) => (
+          <section key={kind} aria-labelledby={`jenis-${kind}`} className="grid gap-x-10 gap-y-5 rounded-3xl bg-card p-5 sm:p-7 lg:grid-cols-[17rem_minmax(0,1fr)]">
+            <div>
+              <h2 id={`jenis-${kind}`} className="judul text-2xl">
+                {LEMBAGA_KIND_LABEL[kind]}
+              </h2>
+              <p className="mt-2 text-sm text-pretty text-muted-foreground">{LEMBAGA_KIND_ANDIL[kind].andil}</p>
+              <p className="mt-3 text-sm text-pretty">
+                <span className="font-semibold">Yang terlihat:</span> {lowerFirst(LEMBAGA_KIND_ANDIL[kind].terlihat)}
+              </p>
+            </div>
+            <ul className="divide-y divide-border max-lg:border-t max-lg:border-border">
+              {isi.map((item) => {
+                const { label, tone } = PERJANJIAN_LABEL[item.perjanjian.status];
+                const jumlah = akun.filter((orang) => orang.lembagaId === item.id).length;
+                return (
+                  <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4 last:pb-0 lg:first:pt-0">
+                    <div className="min-w-0 flex-1 basis-60">
+                      <p className="text-base leading-snug font-semibold">{item.nama}</p>
+                      <p className="mt-0.5 text-sm text-muted-foreground">
+                        {item.cakupan}, {jumlah ? `${jumlah} akun` : "belum punya akun"}
+                      </p>
+                    </div>
+                    {item.perjanjian.status === "tidak-perlu" ? null : (
+                      <div className="text-sm sm:text-right">
+                        <Badge variant={tone}>Perjanjian {lowerFirst(label)}</Badge>
+                        {item.perjanjian.nomor ? (
+                          <p className="mt-1 text-xs wrap-anywhere text-muted-foreground">
+                            {item.perjanjian.nomor}, sampai <span className="whitespace-nowrap">{formatDateId(item.perjanjian.sampai)}</span>
+                          </p>
+                        ) : null}
+                      </div>
+                    )}
+                    {item.perjanjian.status === "proses" ? (
+                      <Button type="button" onClick={() => setPerjanjian(item)}>
+                        Catat perjanjian
+                      </Button>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))
+      ) : (
+        <EmptyState
+          framed
+          action={
+            <Button type="button" variant="outline" onClick={() => setCari("")}>
+              Hapus pencarian
+            </Button>
+          }
+        >
+          Tidak ada lembaga yang cocok dengan pencarian.
+        </EmptyState>
+      )}
       {perjanjian ? <PerjanjianDialog lembaga={perjanjian} onClose={() => setPerjanjian(null)} /> : null}
-    </>
+    </div>
   );
 }
 
@@ -197,9 +207,14 @@ function TabelAkun({ akun, user, aksi }: { akun: Akun[]; user: CurrentUser; aksi
         accessorKey: "nama",
         header: "Nama",
         cell: ({ row: { original } }) => (
-          <div className="xl:min-w-44">
-            <p className="font-medium">{original.nama}</p>
-            <Muted className="wrap-anywhere">{original.email}</Muted>
+          <div className="flex items-center gap-3 xl:min-w-56">
+            <span className="max-md:hidden">
+              <AccountAvatar avatar="" initials={original.initials} size={40} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-base leading-snug font-semibold">{original.nama}</p>
+              <Muted className="wrap-anywhere">{original.email}</Muted>
+            </div>
           </div>
         ),
       },
@@ -247,7 +262,7 @@ function TabelAkun({ akun, user, aksi }: { akun: Akun[]; user: CurrentUser; aksi
           original.id === user.id ? (
             <Muted>Akun Anda</Muted>
           ) : (
-            <Button type="button" size="xs" variant="outline" onClick={() => setUbah(original)}>
+            <Button type="button" size="sm" variant="outline" onClick={() => setUbah(original)}>
               {original.nonaktif ? "Aktifkan" : "Nonaktifkan"}
             </Button>
           ),
@@ -257,7 +272,28 @@ function TabelAkun({ akun, user, aksi }: { akun: Akun[]; user: CurrentUser; aksi
   );
   return (
     <>
-      <DataTable label="Daftar akun" columns={kolom} data={akun} searchPlaceholder="Cari nama…" emptyText="Belum ada akun." filters={aksi} />
+      <DataTable
+        label="Daftar akun"
+        columns={kolom}
+        data={akun}
+        searchPlaceholder="Cari nama…"
+        emptyText="Belum ada akun."
+        filters={aksi}
+        renderCardSummary={(row) => {
+          const { label, tone } = AKUN_STATUS_LABEL[statusAkun(row, lembagaById(row.lembagaId))];
+          return (
+            <div className="space-y-2.5 pt-1">
+              <p className="text-sm">
+                {[ROLE_LABEL[row.role], admin ? lembagaById(row.lembagaId)?.singkat : null, row.jabatan].filter(Boolean).join(" · ")}
+              </p>
+              <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                <Badge variant={tone}>{label}</Badge>
+                SK sampai {formatDateId(row.skSampai)}
+              </p>
+            </div>
+          );
+        }}
+      />
       {ubah ? (
         <ConfirmDialog
           open

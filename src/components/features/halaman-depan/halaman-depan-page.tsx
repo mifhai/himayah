@@ -1,11 +1,9 @@
-import { cn } from "@/lib/utils";
+import { HelpBar } from "@/components/layout/help-bar";
+import { KONTAK } from "@/lib/himayah/kontak";
 import { ClosingSection } from "./closing-section";
-import { hurufJudul } from "./fonts";
 import styles from "./halaman-depan.module.css";
 import { HalamanDepanRoot } from "./halaman-depan-root";
-import { HelpBar } from "./help-bar";
 import { HeroSection } from "./hero-section";
-import { KONTAK } from "./isi";
 import { OrangTuaSection } from "./orang-tua-section";
 import { PayungCanvas } from "./payung-canvas";
 import { PengelolaSection } from "./pengelola-section";
@@ -20,7 +18,7 @@ import { SiteHeader } from "./site-header";
  */
 export function HalamanDepanPage() {
   return (
-    <HalamanDepanRoot className={cn(hurufJudul.variable, "font-sans antialiased")}>
+    <HalamanDepanRoot className="font-sans antialiased">
       <a href="#nomor-pertolongan" className={styles.skip}>
         Langsung ke nomor pertolongan
       </a>

@@ -13,14 +13,16 @@ import type { ViewId } from "./payung/views";
  */
 export function PayungStill({ view }: { view: ViewId }) {
   const { sceneFailed } = useHalamanDepan();
+  // Halaman masuk memakai payung jam yang sama dengan bagian Satgas.
+  const name = view === "masuk" ? "satgas" : view;
   const image = (
     <Image
-      src={withBasePath(`/images/halaman-depan/payung-${view}-v1.webp`)}
+      src={withBasePath(`/images/halaman-depan/payung-${name}-v1.webp`)}
       alt=""
       width={900}
       height={900}
       unoptimized
-      loading={view === "pembuka" ? "eager" : "lazy"}
+      loading={view === "pembuka" || view === "masuk" ? "eager" : "lazy"}
       className={cn(styles.still, view === "bersama" && styles.stillFull)}
     />
   );

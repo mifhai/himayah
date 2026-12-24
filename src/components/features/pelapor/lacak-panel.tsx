@@ -2,13 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { CheckIcon, ClockIcon, SearchIcon, SendIcon, WarningIcon } from "@/components/icons";
+import { SearchIcon, SendIcon, WarningIcon } from "@/components/icons";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { TextLink } from "@/components/ui/text-link";
+import { Stepper } from "@/components/ui/stepper";
 import { formatDateId, formatNumber } from "@/lib/formatters";
 import { KODE_LACAK_CONTOH } from "@/lib/himayah/demo/kasus";
 import { kirimPesan, useKasusDariKode, useSemuaKasus } from "@/lib/himayah/demo-store";
@@ -16,10 +14,10 @@ import { LANGKAH_PUBLIK, langkahPublik, rapikanKodeLacak, type Kasus } from "@/l
 import { LACAK_BATAS, LANGKAH_PENJELASAN, LAPORAN_DITERIMA_PETUGAS, PELAPOR_LIMITS } from "@/lib/himayah/pelapor";
 import { textLength } from "@/lib/text-limits";
 import { cn } from "@/lib/utils";
-import { BigButton, KidTextArea } from "./kid-ui";
+import { BigButton, FieldError, KidTextArea, PublicLink } from "./kid-ui";
 import { normalizeKode } from "./kode-lacak";
 import styles from "./pelapor.module.css";
-import { PUBLIC_TOAST, type PublicMode } from "./public-frame";
+import { PUBLIC_TOAST, PublicBody, type Langit, type PublicMode } from "./public-frame";
 
 /**
  * Tanggal kabar terakhir untuk pelapor: perubahan langkah yang terlihat pelapor dan pesan petugas. Tahap penanganan
@@ -33,66 +31,6 @@ function kabarTerakhir(laporan: Kasus, kasus: Kasus): string {
     ...laporan.pesan.filter((pesan) => pesan.dari === "petugas").map((pesan) => pesan.at),
   ].filter((value): value is string => Boolean(value));
   return dates.reduce((latest, at) => (Date.parse(at) > Date.parse(latest) ? at : latest), laporan.diterimaAt);
-}
-
-function StatusSteps({ kasus }: { kasus: Kasus }) {
-  const current = langkahPublik(kasus);
-  const currentIndex = LANGKAH_PUBLIK.findIndex((step) => step.id === current);
-  const finished = current === "selesai";
-  return (
-    <ol aria-label="Tahap laporan" className="mt-6">
-      {LANGKAH_PUBLIK.map((step, index) => {
-        const state = finished || index < currentIndex ? "done" : index === currentIndex ? "now" : "next";
-        const last = index === LANGKAH_PUBLIK.length - 1;
-        const explain = state === "now" || (finished && last);
-        return (
-          <li key={step.id} aria-current={state === "now" ? "step" : undefined} className="flex gap-4">
-            <div className="flex flex-col items-center">
-              <span
-                aria-hidden
-                className={cn(
-                  "flex size-10 shrink-0 items-center justify-center rounded-full border-2",
-                  state === "done" && "border-primary bg-primary text-primary-foreground",
-                  state === "now" && "border-info bg-info-soft text-info",
-                  state === "next" && "border-border bg-card text-muted-foreground"
-                )}
-              >
-                {state === "done" ? (
-                  <CheckIcon size={18} strokeWidth={3} />
-                ) : state === "now" ? (
-                  <ClockIcon size={20} />
-                ) : (
-                  <span className="text-sm font-semibold">{index + 1}</span>
-                )}
-              </span>
-              {last ? null : (
-                <span aria-hidden className={cn("my-1 w-0.5 flex-1 rounded-full", state === "done" ? "bg-primary" : "bg-border")} />
-              )}
-            </div>
-            <div className={cn("min-w-0 pt-1.5", !last && "pb-6")}>
-              <p
-                className={cn(
-                  "text-lg font-semibold leading-snug",
-                  state === "next" ? "text-muted-foreground" : "text-foreground"
-                )}
-              >
-                {step.label}
-                {state === "now" ? (
-                  <Badge variant="info" className="ml-2 align-middle">
-                    Sekarang
-                  </Badge>
-                ) : null}
-                <span className="sr-only">{state === "done" ? ", sudah" : state === "now" ? "" : ", belum"}</span>
-              </p>
-              {explain ? (
-                <p className="mt-1 text-base leading-relaxed text-foreground/80">{LANGKAH_PENJELASAN[step.id]}</p>
-              ) : null}
-            </div>
-          </li>
-        );
-      })}
-    </ol>
-  );
 }
 
 function Messages({ laporan, mode }: { laporan: Kasus; mode: PublicMode }) {
@@ -118,37 +56,37 @@ function Messages({ laporan, mode }: { laporan: Kasus; mode: PublicMode }) {
   }
 
   return (
-    <section aria-labelledby="pesan-judul" className="mt-10">
-      <h3 id="pesan-judul" className="text-xl font-semibold text-foreground">
+    <section aria-labelledby="pesan-judul" className="mt-14">
+      <h3 id="pesan-judul" className="judul text-3xl">
         Pesan
       </h3>
-      <p className="mt-1 text-base leading-relaxed text-muted-foreground">
+      <p className="mt-2 text-base leading-relaxed text-pretty text-depan-tinta-lembut">
         Pesan antara kamu dan petugas. Petugas bisa bertanya tanpa perlu tahu namamu.
       </p>
       {laporan.pesan.length === 0 ? (
-        <p className="mt-4 rounded-2xl border border-dashed border-border p-4 text-base text-muted-foreground">
+        <p className="mt-5 rounded-3xl bg-card p-5 text-base text-pretty text-muted-foreground">
           Belum ada pesan. Kalau ada yang ingin kamu sampaikan ke petugas, tulis di bawah.
         </p>
       ) : (
-        <ol className="mt-4 space-y-3">
-          {laporan.pesan.map((pesan, index) => (
-            <li
-              key={`${pesan.at}-${index}`}
-              className={cn(
-                "rounded-2xl p-4",
-                pesan.dari === "petugas" ? "mr-6 bg-muted/70 sm:mr-12" : "ml-6 bg-primary-50 sm:ml-12"
-              )}
-            >
-              <p className="text-sm font-medium text-muted-foreground">
-                {pesan.dari === "petugas" ? "Petugas" : "Kamu"} · {formatDateId(pesan.at, true)}
-              </p>
-              <p className="mt-1 whitespace-pre-line text-base leading-relaxed text-foreground">{pesan.teks}</p>
-            </li>
-          ))}
+        <ol className="mt-5 space-y-3">
+          {laporan.pesan.map((pesan, index) => {
+            const petugas = pesan.dari === "petugas";
+            return (
+              <li
+                key={`${pesan.at}-${index}`}
+                className={cn("w-fit max-w-[88%] rounded-3xl px-5 py-4", petugas ? "rounded-bl-md bg-card" : "ml-auto rounded-br-md bg-primary text-primary-foreground")}
+              >
+                <p className={cn("text-sm", petugas ? "text-muted-foreground" : "text-primary-foreground/90")}>
+                  <span className="font-semibold">{petugas ? "Petugas" : "Kamu"}</span>, {formatDateId(pesan.at, true)}
+                </p>
+                <p className="mt-1 text-base leading-relaxed whitespace-pre-line">{pesan.teks}</p>
+              </li>
+            );
+          })}
         </ol>
       )}
       <form
-        className="mt-6"
+        className="mt-8"
         autoComplete="off"
         noValidate
         onSubmit={(event) => {
@@ -172,8 +110,8 @@ function Messages({ laporan, mode }: { laporan: Kasus; mode: PublicMode }) {
           shared={mode === "tablet"}
         />
         <BigButton type="submit" className="mt-4">
-          <SendIcon size={20} />
           Kirim pesan
+          <SendIcon size={22} />
         </BigButton>
       </form>
     </section>
@@ -217,7 +155,10 @@ export function LacakPanel({ mode }: { mode: PublicMode }) {
   }, [lockedUntil]);
 
   useEffect(() => {
-    if (active) resultRef.current?.focus({ preventScroll: true });
+    if (!active) return;
+    resultRef.current?.focus({ preventScroll: true });
+    // Halamannya sudah tergulir waktu mengetik kode; tanpa ini kabarnya tertutup kepala halaman.
+    window.scrollTo({ top: 0 });
   }, [active]);
 
   function check(raw: string) {
@@ -264,52 +205,63 @@ export function LacakPanel({ mode }: { mode: PublicMode }) {
   }
 
   if (laporan && kasus) {
+    const sekarang = langkahPublik(kasus);
+    const urutan = LANGKAH_PUBLIK.findIndex((step) => step.id === sekarang);
+    const langkah = LANGKAH_PUBLIK[urutan]!;
+    const kabar = kabarTerakhir(laporan, kasus);
     return (
-      <Card>
-        <section aria-labelledby="hasil-judul" className="p-5 sm:p-8">
-          <h2
-            id="hasil-judul"
-            ref={resultRef}
-            tabIndex={-1}
-            className="text-2xl font-semibold leading-tight tracking-tight text-foreground outline-none sm:text-3xl"
-          >
-            Kabar laporanmu
+      <PublicBody
+        langit={(urutan + 2) as Langit}
+        kepala={
+          <Stepper
+            label="Tahap laporan"
+            variant="kubah"
+            active={sekarang}
+            className="-mt-px"
+            steps={LANGKAH_PUBLIK.map((step) => ({
+              id: step.id,
+              label: step.label,
+              shortLabel: step.singkat,
+              state: sekarang === "selesai" ? ("completed" as const) : undefined,
+            }))}
+          />
+        }
+      >
+        <section aria-labelledby="hasil-judul">
+          <h1 className="text-sm font-semibold text-depan-tinta-lembut">
+            Kabar laporan <span className="whitespace-nowrap text-foreground">{laporan.kodeLacak}</span>, dikirim {formatDateId(laporan.diterimaAt)}
+          </h1>
+          <h2 id="hasil-judul" ref={resultRef} tabIndex={-1} className="judul mt-2 text-[2.625rem] leading-[0.98] outline-none sm:text-6xl">
+            {langkah.label}.
           </h2>
-          <p className="mt-2 text-base leading-relaxed text-muted-foreground">
-            Kode <strong className="font-semibold tracking-wide text-foreground">{laporan.kodeLacak}</strong> · dikirim{" "}
-            {formatDateId(laporan.diterimaAt)}
-          </p>
-
-          <StatusSteps kasus={kasus} />
-
-          <p className="mt-2 rounded-2xl bg-muted/60 p-4 text-base leading-relaxed text-foreground">
-            {langkahPublik(kasus) === "diterima" && kabarTerakhir(laporan, kasus) === laporan.diterimaAt ? (
+          <p className="mt-4 text-lg leading-relaxed text-pretty text-depan-tinta-lembut">{LANGKAH_PENJELASAN[sekarang]}</p>
+          <p className="mt-4 text-base leading-relaxed text-pretty text-depan-tinta-lembut">
+            {sekarang === "diterima" && kabar === laporan.diterimaAt ? (
               <>
-                Diterima <strong className="font-semibold">{formatDateId(laporan.diterimaAt, true)}</strong>. Belum ada
-                kabar baru dari petugas.
+                Diterima <strong className="font-semibold text-foreground">{formatDateId(laporan.diterimaAt, true)}</strong>. Belum ada kabar baru dari petugas.
               </>
             ) : (
               <>
-                Kabar terakhir: <strong className="font-semibold">{formatDateId(kabarTerakhir(laporan, kasus), true)}</strong>.
+                Kabar terakhir: <strong className="font-semibold text-foreground">{formatDateId(kabar, true)}</strong>.
               </>
-            )}{" "}
-            Rincian penanganan dijaga kerahasiaannya untuk melindungi semua orang.
+            )}
+            {sekarang === "ditangani" ? null : " Rincian penanganan dijaga kerahasiaannya untuk melindungi semua orang."}
           </p>
 
           <Messages laporan={laporan} mode={mode} />
 
-          <div className="mt-10 border-t border-border pt-6">
+          <div className="mt-14 border-t-2 border-foreground/12 pt-7">
             <BigButton variant="outline" onClick={close}>
               Tutup dan bersihkan
             </BigButton>
-            <p className="mt-2 text-base text-muted-foreground">
+            <p className="mt-3 text-base text-pretty text-depan-tinta-lembut">
               {tablet
                 ? "Tutup sesudah selesai supaya kabar laporanmu tidak dibaca pemakai berikutnya."
                 : "Tutup sesudah selesai, apalagi kalau HP ini juga dipakai orang lain."}
             </p>
           </div>
         </section>
-      </Card>
+      </PublicBody>
     );
   }
 
@@ -317,98 +269,94 @@ export function LacakPanel({ mode }: { mode: PublicMode }) {
   const describedBy = [error ? "kode-error" : null, "kode-hint"].filter(Boolean).join(" ");
 
   return (
-    <Card>
-      <div className="p-5 sm:p-8">
-        <form
-          autoComplete="off"
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            check(input);
-          }}
-        >
-          <div className={styles.codeField}>
-            <label htmlFor="kode-lacak" className="block text-xl font-semibold text-foreground">
-              Kode lacak
-            </label>
-            <p id="kode-hint" className="mt-1 text-base leading-relaxed text-muted-foreground">
-              Kode yang kamu dapat sesudah melapor: nama bunga dan empat angka, misalnya MELATI-1234. Huruf kecil dan spasi
-              tidak apa-apa.
-            </p>
-            <Input
-              ref={inputRef}
-              id="kode-lacak"
-              value={input}
-              onChange={(event) => {
-                setInput(event.target.value.toUpperCase());
-                if (error && !locked) setError(undefined);
-              }}
-              maxLength={24}
-              placeholder="Tulis kodemu"
-              autoComplete="off"
-              autoCapitalize="characters"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="go"
-              aria-describedby={describedBy}
-              aria-invalid={error ? true : undefined}
-              className="mt-3"
-            />
-            {error ? (
-              <p id="kode-error" role="alert" className="mt-2 text-base font-medium text-destructive">
-                {error}
-              </p>
-            ) : null}
-          </div>
+    <PublicBody>
+      <h1 className="judul text-[2.625rem] leading-[0.98] sm:text-6xl">Cek Laporan</h1>
+      <p className="mt-4 text-lg leading-relaxed text-pretty text-depan-tinta-lembut">
+        Masukkan kode lacakmu untuk melihat kabar laporan dan membaca pesan dari petugas.
+      </p>
 
-          {locked ? (
-            <Alert
-              role="alert"
-              tone="warning"
-              icon={WarningIcon}
-              className="mt-4"
-              title="Kode tidak ditemukan, dan sudah terlalu banyak percobaan."
-              description={`Tunggu ${lockLeft} detik, lalu coba lagi.`}
-            />
-          ) : null}
-
-          <BigButton type="submit" className="mt-6">
-            <SearchIcon size={20} />
-            Cek laporan
-          </BigButton>
-        </form>
-
-        <aside aria-labelledby="contoh-kode" className="mt-8 rounded-2xl border border-dashed border-border bg-muted/40 p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="muted" id="contoh-kode">
-              Mode prototipe
-            </Badge>
-            <p className="text-sm text-muted-foreground">Contoh kode untuk demo. Tekan untuk memeriksanya.</p>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {KODE_LACAK_CONTOH.map((kode) => (
-              <Button
-                key={kode}
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setInput(kode);
-                  check(kode);
-                }}
-              >
-                {kode}
-              </Button>
-            ))}
-          </div>
-        </aside>
-
-        {tablet ? null : (
-          <p className="mt-6 text-center text-base text-muted-foreground">
-            Belum melapor? <TextLink href="/lapor">Laporkan</TextLink>
+      <form
+        autoComplete="off"
+        noValidate
+        className="mt-10"
+        onSubmit={(event) => {
+          event.preventDefault();
+          check(input);
+        }}
+      >
+        <div className={styles.codeField}>
+          <label htmlFor="kode-lacak" className="judul block text-2xl">
+            Kode lacak
+          </label>
+          <p id="kode-hint" className="mt-1.5 text-base leading-relaxed text-pretty text-depan-tinta-lembut">
+            Kode yang kamu dapat sesudah melapor: nama bunga dan empat angka, misalnya{" "}
+            <span className="whitespace-nowrap">MELATI-1234</span>. Huruf kecil dan spasi tidak apa-apa.
           </p>
-        )}
-      </div>
-    </Card>
+          <Input
+            ref={inputRef}
+            id="kode-lacak"
+            value={input}
+            onChange={(event) => {
+              setInput(event.target.value.toUpperCase());
+              if (error && !locked) setError(undefined);
+            }}
+            maxLength={24}
+            placeholder="Tulis kodemu"
+            autoComplete="off"
+            autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="go"
+            aria-describedby={describedBy}
+            aria-invalid={error ? true : undefined}
+            className="mt-4"
+          />
+          <FieldError id="kode" error={error} className="mt-3" />
+        </div>
+
+        {locked ? (
+          <Alert
+            role="alert"
+            tone="warning"
+            icon={WarningIcon}
+            className="mt-4 text-base"
+            title="Kode tidak ditemukan, dan sudah terlalu banyak percobaan."
+            description={`Tunggu ${lockLeft} detik, lalu coba lagi.`}
+          />
+        ) : null}
+
+        <BigButton type="submit" className="mt-6">
+          Cek laporan
+          <SearchIcon size={22} />
+        </BigButton>
+      </form>
+
+      <aside aria-labelledby="contoh-kode" className="mt-12 border-t-2 border-foreground/12 pt-6">
+        <p id="contoh-kode" className="text-base text-pretty text-depan-tinta-lembut">
+          <strong className="font-semibold text-foreground">Mode prototipe.</strong> Tekan salah satu contoh kode untuk memeriksanya.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {KODE_LACAK_CONTOH.map((kode) => (
+            <Button
+              key={kode}
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setInput(kode);
+                check(kode);
+              }}
+            >
+              {kode}
+            </Button>
+          ))}
+        </div>
+      </aside>
+
+      {tablet ? null : (
+        <p className="mt-8 text-base text-depan-tinta-lembut">
+          Belum melapor? <PublicLink href="/lapor">{LAPORAN_DITERIMA_PETUGAS ? "Laporkan" : "Lihat formulir percobaan"}</PublicLink>
+        </p>
+      )}
+    </PublicBody>
   );
 }

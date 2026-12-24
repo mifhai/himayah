@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { TextAreaField } from "@/components/form";
-import { EyeIcon, EyeOffIcon, HeartIcon, LockIcon } from "@/components/icons";
+import { EyeIcon, EyeOffIcon, LockIcon } from "@/components/icons";
 import { CeritaPelapor, IsiLaporan, TandaBahayaBadges } from "@/components/features/laporan/isi-laporan";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -66,14 +66,14 @@ export function PanelRingkasan({
           actions={
             akses.korban ? (
               <Button type="button" variant="outline" size="sm" onClick={namaTampil ? () => onNama(false) : tampilkan}>
-                {namaTampil ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
+                {namaTampil ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
                 {namaTampil ? "Sembunyikan nama" : "Tampilkan nama"}
               </Button>
             ) : null
           }
         />
-        <CardContent className="space-y-4">
-          <p className="text-sm">{kasus.ringkasan}</p>
+        <CardContent className="space-y-5">
+          <p className="max-w-2xl text-lg leading-snug font-medium text-pretty">{kasus.ringkasan}</p>
           <div className="flex flex-wrap gap-1.5">
             <TandaBahayaBadges kasus={kasus} />
           </div>
@@ -107,7 +107,6 @@ export function PanelRingkasan({
           </Card>
           <Card>
             <CardHeading
-              icon={HeartIcon}
               title="Kehendak Korban"
               description="Dipertimbangkan di setiap keputusan yang menyangkut dirinya."
               actions={
@@ -128,7 +127,7 @@ export function PanelRingkasan({
               }
             />
             <CardContent>
-              <p className="text-sm">{kasus.kehendakKorban ?? <span className="text-muted-foreground">Belum dicatat.</span>}</p>
+              <p className="text-base text-pretty">{kasus.kehendakKorban ?? <span className="text-muted-foreground">Belum dicatat.</span>}</p>
             </CardContent>
           </Card>
         </>

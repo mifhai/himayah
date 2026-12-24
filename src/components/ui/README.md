@@ -9,7 +9,7 @@ Folder ini berisi komponen dasar HIMAYAH. Semua komponen, varian, dan statusnya 
 | `components/icons` | Ikon SVG | Utilitas `lib` |
 | `components/ui` | Komponen generik tanpa logika domain | Sesama `ui`, `icons`, dan utilitas `lib` |
 | `components/form` | Field berlabel, kontrol khusus, dan unggah file | `ui` |
-| `components/charts` | Grafik ECharts | `ui` |
+| `components/charts` | Grafik batang (HTML), donat dan peta (ECharts) | `ui` |
 | `components/layout` | Kerangka aplikasi: sidebar, header, judul halaman | `ui`, `form` |
 | `components/features/institution` | Kode bersama pesantren dan satpen: hero, tab orang, tab sarpras, profil | Semua lapisan di atas dan `features/form` |
 | `components/features` | Halaman dan komponen per fitur | Semua lapisan di atas |
@@ -84,8 +84,8 @@ Semua teks di layar berbahasa Indonesia, dan satu hal punya satu nama.
 
 | Kebutuhan | Komponen |
 |---|---|
-| Aksi | `Button`. Isi `loading` selama aksi berjalan: tombol nonaktif dan ikonnya berganti spinner |
-| Label status singkat | `Badge`. Teksnya 12px di kedua ukuran, tidak lebih kecil; nama status ditulis dengan huruf besar di awal saja (lihat Bahasa di layar) |
+| Aksi | `Button`. Isi `loading` selama aksi berjalan: tombol nonaktif dan ikonnya berganti spinner. Satu aksi utama per bagian layar; di atas bidang gelap pakai `variant="kubah"` |
+| Label status singkat | `Badge`. Teksnya 13px di kedua ukuran, tidak lebih kecil; nama status ditulis dengan huruf besar di awal saja (lihat Bahasa di layar) |
 | Singkatan dengan kepanjangannya | `Abbr` dan `AbbrLabel`. Kepanjangannya terbaca saat disorot, difokus lalu Enter, atau disentuh, karena `<abbr title>` saja tidak terbuka di layar sentuh. Daftar kepanjangan ada di `@/lib/abbreviation` (lihat Bahasa di layar) |
 | Aksi sekunder yang tidak muat di ponsel | `ActionMenu`: satu tombol berlabel (bawaan "Lainnya") yang membuka daftar aksi bernama. Dipakai dengan `className="sm:hidden"`, sementara tombol aslinya `hidden sm:inline-flex`. Jangan meringkas tombol menjadi ikon tanpa nama |
 | Pesan status di dalam halaman | `Alert` |
@@ -97,11 +97,14 @@ Semua teks di layar berbahasa Indonesia, dan satu hal punya satu nama.
 | Kemajuan per butir yang bisa disorot | `SegmentedProgress`. Satu bagian per butir; bagian yang selesai memakai `tone`, yang belum memakai `pendingTone` (tanpa itu abu-abu), label dan keterangannya tampil di tooltip yang sewarna. Dengan `onSelect` tiap bagian jadi tombol, kecuali yang `selectable: false` |
 | Pengaturan hidup atau mati | `Switch` |
 | Kartu | `Card`, dengan `CardHeading` untuk header ikon, keterangan, dan aksi |
-| Kepala halaman di luar dashboard | `GridPanel`, panel hijau berpola grid seperti di halaman login. Pola gridnya saja ada di `GridPattern` |
+| Kepala halaman di luar dashboard | Bidang gelap `bg-kubah` dengan tepi payung di bawahnya: `TepiKubah` dari `@/components/layout/tepi-kubah`, atau `Stepper variant="kubah"` bila halamannya berlangkah |
 | Judul, breadcrumb, dan tombol halaman | `PageHeader` dari `@/components/layout/page-header`. Tombol halaman masuk lewat `actions` |
 | Judul bagian di luar kartu | `SectionHeader` |
+| Huruf judul di luar komponen di atas | Kelas `judul`. Ketebalannya sudah termasuk, jadi jangan ditambah `font-semibold` |
+| Sisa waktu atau tenggat | `PayungWaktu`: yang menyala adalah waktu yang tersisa. Di fitur kasus pakai `PayungTahap` dari `features/himayah`, yang menghitung nadanya sendiri. Hanya gambar, jadi sisa waktunya selalu ditulis juga di sampingnya |
+| Kelengkapan beberapa butir | `PayungPanel`: satu panel satu butir, yang belum terpenuhi berlubang. Nilainya selalu ditulis juga di sampingnya |
 | Satu angka ringkasan | `StatCard`, disusun dengan `StatGrid` supaya tampil dua kolom di ponsel. Isi `loading` selagi data dimuat. Isi `onClick` dan `active` bila kartunya menyaring daftar di bawahnya: kartu menjadi tombol bertulisan "Tampilkan". Saringannya harus menghasilkan jumlah baris yang sama dengan angka kartu, dan kartu bernilai nol tidak diberi `onClick`. Label boleh dua baris dan keterangan tidak dipotong, karena di ponsel kartunya selebar setengah layar dan teks yang terpotong tidak bisa dibuka di layar sentuh |
-| Grafik batang dan donat | `BarChart` dan `DonutChart` dari `@/components/charts`. Keduanya membawa tabel padanan tersembunyi (`ChartDataTable`) supaya angkanya terbaca pembaca layar; grafik lain yang dibuat sendiri memakainya juga. Persen ditulis dengan `formatPercent` ("33,3%") |
+| Grafik batang dan donat | `BarChart` dan `DonutChart` dari `@/components/charts`. `BarChart` satu warna, nilainya ditulis di ujung batang, dan periode yang belum selesai (`partial`) bergaris. Keduanya membawa tabel padanan tersembunyi (`ChartDataTable`) supaya angkanya terbaca pembaca layar; grafik lain yang dibuat sendiri memakainya juga. Persen ditulis dengan `formatPercent` ("33,3%") |
 | Pasangan label dan nilai | `InfoRow`. Isi `copyValue` supaya nilainya bisa disalin |
 | Menyalin nomor atau kode | `CopyButton` |
 | Ekspor data | `ExportButton`, dipasang hanya bila memang ada yang diekspor: tidak ada tombol Ekspor yang hanya menampilkan toast. Ekspor yang dilarang bagi pengguna ini (mis. penugasan belum ditinjau) mengisi `disabledReason`; tombolnya tetap bisa difokus dan diklik lalu menjelaskan alasannya, karena tombol `disabled` tidak menampilkan `title` di layar sentuh. Toast sesudah ekspor menyebut jumlah baris yang ikut. Ekspor admin dari daftar yang memuat data orang (santri, ustadz, operator, admin) menulis `EXPORT_RECORDED` dari `@/lib/mask` lewat `exportCsv.catatan`, karena ekspor itu dicatat server; daftar tanpa data orang tidak menulisnya, karena di rilis ini diekspor dari browser tanpa dicatat. Akun yang tidak boleh mengekspor sama sekali (Super Admin, `canExport`) tidak melihat tombol Ekspor: `DataTable`, `ExportButton`, dan `ExportCsvButton` membaca `useExportPermission()` dari `ExportPermissionProvider` di kerangka aplikasi, jadi tombol ekspor buatan sendiri juga memeriksanya |
@@ -113,9 +116,9 @@ Semua teks di layar berbahasa Indonesia, dan satu hal punya satu nama.
 | Tabel | `DataTable`, sudah termasuk paginasi dan tampilan kartu di ponsel. Isi `label` dengan nama tabel, mis. "Daftar operator": tidak tampil di layar, tetapi membedakan tabel bagi pembaca layar, terutama di halaman yang punya beberapa tabel; kepala kolomnya sudah ber-`scope="col"` (X-23). Kolom pertama menjadi judul kartu, kolom berid `actions` tetap di kanannya, dan `meta.hideOnMobile` menyembunyikan kolom di kartu. Dengan `onRowClick`, baris dan kartunya bisa difokus dan dibuka dengan Enter atau Spasi, dan pembaca layar membacakan keterangan "Tekan Enter untuk membuka rinciannya." lewat `aria-describedby`. Filter tambahan masuk lewat prop `filters`, dan pesan yang terlalu panjang untuk kolom masuk lewat `renderRowNote`, yang tampil selebar tabel di bawah barisnya. Tabel yang disaring dari luar (kartu angka, `FilterSelect`, pil) mengisi `onResetFilters` selagi saringannya aktif, supaya hasil kosong menulis "Tidak ada yang cocok dengan saringan" dengan tombol Atur ulang saringan, bukan "Belum ada data"; `emptyText` menyebut isinya saat tidak tersaring, mis. "Belum ada undangan." Isi `paginated={false}` untuk hasil pencarian yang sudah dibatasi jumlahnya atau daftar yang dimuat bertahap. Tabel berbingkai sendiri, jadi jangan membungkusnya dengan `Card`. Angka rata kanan, teks dan badge rata kiri. Tombol Ekspor hanya tampil bila `exportCsv` diisi, dan mengekspor baris yang lolos pencarian; `exportDisabledReason` untuk ekspor yang dilarang bagi pengguna ini. Kolom bisa diurutkan bila punya `accessorFn` atau `accessorKey`; `defaultSorting` menentukan urutan saat pertama dibuka, mis. nama untuk daftar orang. `sortable={false}` mematikan urut kolom untuk daftar berkursor dari server, yang urutannya ditentukan server dan barisnya belum semua dimuat; pakai bersama `paginated={false}` dan `LoadMore`. `stateKey` mengingat urutan dan halamannya di sessionStorage; kata cari tabel diingat hanya di memori halaman (`memoryOnlyKey`), karena bisa berisi nama atau NIK. Untuk daftar panjang di ponsel: `renderCardSummary` mengganti kisi kolom berlabel di kartu dengan ringkasan buatan pemakainya (judul dan tombol aksi tetap), dan `mobileSort` menampilkan pilihan Urutkan di atas kartu, karena kartu tidak punya kepala kolom untuk ditekan. Lebar minimum kolom memakai awalan `xl:` (1280 px ke atas), karena di 1024 px menu samping memakan tempat dan kolom yang dipaksa lebar menyembunyikan kolom terakhir; teks tanpa spasi seperti email dan nomor izin diberi `wrap-anywhere` |
 | Paginasi daftar di luar `DataTable` | `Pagination` dan hook `usePagination` |
 | Bagian di dalam satu halaman | `Tabs`, dengan `TabsCount` untuk jumlahnya. Tambahkan `variant="pill"` di `TabsList` untuk memisahkan kamar di dalam sebuah tab, letakkan di bawah kartu statistik, dan bungkus dengan `TabsBar` supaya sebaris dengan tombol Tambah di desktop. Tautan yang berbentuk sama memakai `tabsListVariants` dan `tabsTriggerVariants` dengan `data-state` |
-| Tahapan proses berurutan | `Stepper`. Status tiap langkah dihitung dari `active`, atau isi sendiri lewat `state` bila langkah bisa selesai dan terbuka dalam urutan bebas. Isi `onSelect` supaya langkah bisa diklik |
+| Tahapan proses berurutan | `Stepper`, digambar sebagai tepi payung: `variant="lepas"` di atas lembar terang, `variant="kubah"` sebagai tepi bawah bidang gelap di atasnya. Status tiap langkah dihitung dari `active`, atau isi sendiri lewat `state` bila langkah bisa selesai dan terbuka dalam urutan bebas. Isi `onSelect` supaya langkah bisa diklik |
 | Urutan kejadian berdasarkan waktu | `Timeline`. Pengelompokan per tanggal diatur pemakainya |
-| Field berlabel | `TextField`, `SelectField`, `DateField`, dan lainnya dari `@/components/form`. `required` menampilkan bintang (tersembunyi dari pembaca layar) sekaligus memasang `aria-required` pada kontrolnya; `RadioField` dan `CheckboxGroupField` dinamai labelnya lewat `aria-labelledby`, jadi jangan menulis kelompok pilihan sendiri tanpa nama (X-21). `RadioField` untuk isian yang tidak wajib mengisi `onClear`, supaya pilihan yang salah bisa dikembalikan ke belum diisi lewat "Kosongkan pilihan". Angka yang panjangnya tidak tetap, seperti RT dan kode pos, memakai `TextField` dengan `inputMode="numeric"`; nomor berpanjang tetap memakai `DigitField` |
+| Field berlabel | `TextField`, `SelectField`, `DateField`, dan lainnya dari `@/components/form`. `required` menampilkan bintang (tersembunyi dari pembaca layar) sekaligus memasang `aria-required` pada kontrolnya; `RadioField` dan `CheckboxGroupField` dinamai labelnya lewat `aria-labelledby`, jadi jangan menulis kelompok pilihan sendiri tanpa nama (X-21). Pilihan yang pendek memakai `layout="chips"` supaya sebaris. `RadioField` untuk isian yang tidak wajib mengisi `onClear`, supaya pilihan yang salah bisa dikembalikan ke belum diisi lewat "Kosongkan pilihan". Angka yang panjangnya tidak tetap, seperti RT dan kode pos, memakai `TextField` dengan `inputMode="numeric"`; nomor berpanjang tetap memakai `DigitField` |
 | Tanggal | `DateField`. Diketik sebagai hari/bulan/tahun; garis miringnya muncul sendiri, jadi cukup delapan angka, dan kalender tetap ada lewat tombol di ujung isian. Nilainya tetap ISO `YYYY-MM-DD`. Teks yang belum terbaca sebagai tanggal (31/02, di luar `minDate`/`maxDate`) belum menjadi nilai: isiannya menjelaskan sebabnya sesudah ditinggalkan, dan `FormDialog` menahan simpan sampai dibetulkan. `DatePicker` hanya untuk isian di luar `Field` |
 | Isian teks bebas | `TextField` atau `TextAreaField` dengan `maxLength={TEXT_LIMITS["tabel.kolom"]}` dari `@/lib/text-limits`, tidak pernah lebih panjang dari batas database. Galat panjangnya tampil sendiri, dan penghitung karakter selalu tampil di `TextAreaField` atau saat isian satu baris mendekati batas. Fungsi validasi formnya tetap menolak nilai yang terlalu panjang. `Input` atau `Textarea` mentah memakai `CharacterCount` |
 | Daftar pilihan yang panjang | `Combobox`, atau `ComboboxField` dari `@/components/form`. Tambahkan `multiple` untuk memilih lebih dari satu, isi `onClear` supaya pilihan tunggal bisa dikosongkan lewat tombol silang, dan isi `keywords` pada pilihan bila ada ejaan lain yang perlu ikut dicari |
@@ -145,10 +148,12 @@ Editor dan peta dimuat lewat `next/dynamic` supaya tidak membebani halaman lain,
 Token ada di `@theme inline` pada `src/app/globals.css`.
 
 - Tiap warna status punya `-soft` untuk latar, `-border` untuk garis, warna dasar untuk ikon dan teks, dan `-strong` untuk teks di atas latar lembut.
-- `warning-solid` dipakai untuk isi berwarna kuning, seperti progress dan lingkaran langkah. Teks di atasnya memakai `warning-solid-foreground` (gelap): putih di atas kuning itu hanya berkontras 2,2:1. `src/app/globals-contrast.test.ts` menghitung kontras pasangan token ini di kedua tema.
+- `warning-solid` dipakai untuk isi berwarna kuning, seperti progress dan lingkaran langkah. Teks di atasnya memakai `warning-solid-foreground` (gelap): putih di atas kuning itu hanya berkontras 1,6:1.
+- `payung-koral` untuk isi yang berarti lewat batas. Teks di atasnya memakai `payung-koral-teks`, karena tinta biasa hanya 4,2:1.
+- `kubah` untuk bidang gelap (menu samping, kepala kasus, bilah halaman publik), dengan `kubah-teks`, `kubah-lembut`, dan `kubah-naik` untuk isinya.
 - `muted` memakai token abu-abu `muted`, `muted-foreground`, dan `border`, jadi tidak punya `-soft`.
 - `success` memakai skala `primary`, jadi warnanya ikut brand dan tema. Warna status lain tidak memakai `primary`.
-- `text-2xs` berukuran 11px, hanya untuk label kecil berhuruf besar seperti kepala `InfoRow`. Lencana, angka di tab, dan angka di menu minimal 12px (`text-xs`).
+- `text-2xs` berukuran 12px, hanya untuk angka di menu dan label bilah menu ponsel. Teks lain minimal 13px (`text-xs`); isi halaman 15px (`text-sm`) ke atas.
 
 ### Arti warna status
 
@@ -161,17 +166,16 @@ Pilih warna dari arti statusnya, supaya status yang sama tampil sama di semua ha
 | `warning` | Kuning | Perlu perhatian | Rusak ringan, Perlu konfirmasi ulang |
 | `severe` | Jingga | Serius dan perlu segera ditangani | Rusak sedang |
 | `danger` | Merah | Gagal, ditolak, atau parah | Rusak berat, Rusak total |
-| `done` | Cokelat | Sudah berakhir dan tidak berjalan lagi | Alumni, Selesai, Ditutup |
+| `done` | Hijau abu-abu | Sudah berakhir dan tidak berjalan lagi | Alumni, Selesai, Ditutup |
 | `muted` | Abu-abu | Belum mulai, draf, atau tidak aktif | Belum diisi, Draf |
 
 ## Tema
 
-Mode gelap memakai palet GitHub Dark Dimmed lewat kelas `.dark` di `src/app/globals.css`. Pengguna mengubahnya dari menu akun di header.
+Mode gelap memakai hijau tua yang sekeluarga dengan mode terang, lewat kelas `.dark` di `src/app/globals.css`. Pengguna mengubahnya dari menu akun.
 
-- **Pakai token, bukan warna tetap:** `bg-card` untuk permukaan, `bg-sidebar` untuk sidebar dan header, `text-foreground`, `text-muted-foreground`, dan `border-border`. Hindari `bg-white` dan warna hex.
+- **Pakai token, bukan warna tetap:** `bg-card` untuk permukaan, `bg-kubah` untuk bidang gelap, `text-foreground`, `text-muted-foreground`, dan `border-border`. Hindari `bg-white` dan warna hex.
 - **Skala `primary` terbalik di mode gelap:** angka kecil seperti `primary-50` untuk latar, angka besar seperti `primary-700` untuk teks.
-- **`brand-panel`** dipakai untuk panel yang warnanya harus tetap di kedua tema, seperti sampul lembaga.
-- **Grafik** diganti warnanya secara otomatis di `BaseChart`.
+- **Grafik ECharts** diganti warnanya secara otomatis di `BaseChart`; `BarChart` memakai token.
 
 ## Ikon
 
@@ -241,15 +245,15 @@ Skala radius diatur satu nilai lewat `--radius` di `src/app/globals.css`. Makin 
 
 | Kelas | Ukuran | Dipakai untuk |
 |---|---|---|
-| `rounded-sm` | 6px | Item dropdown dan elemen kecil |
-| `rounded-md` | 8px | Kontrol: tombol, input, select, tooltip |
-| `rounded-lg` | 10px | Kotak di dalam kartu: `Alert`, popover, panel dropdown, item sidebar |
-| `rounded-xl` | 12px | Wadah tabel |
-| `rounded-2xl` | 14px | Kartu dan panel halaman |
-| `rounded-3xl` | 16px | Dialog dan panel samping |
+| `rounded-sm` | 8px | Item dropdown dan elemen kecil |
+| `rounded-md` | 12px | Kontrol: input dan select |
+| `rounded-lg` | 14px | Tooltip dan butir daftar yang bisa ditekan |
+| `rounded-xl` | 16px | Kotak di dalam kartu, `Alert`, dan panel dropdown |
+| `rounded-2xl` | 20px | Kartu, wadah tabel, dan popover |
+| `rounded-3xl` | 28px | Dialog, panel samping, dan bidang gelap besar |
 
-`rounded-full` hanya untuk badge, chip, avatar, titik, dan progress bar.
+`rounded-full` untuk tombol, badge, chip, avatar, titik, dan progress bar.
 
 ## Bayangan
 
-Kontrol (`Button`, `Input`, `Select`, `Checkbox`) datar tanpa bayangan dan dibatasi garis tepinya. Bayangan hanya untuk permukaan yang terangkat dari halaman: kartu, popover, dropdown, dialog, dan panel samping.
+Kartu dan kontrol (`Button`, `Input`, `Select`, `Checkbox`) datar tanpa bayangan; kartu dibedakan dari latarnya lewat warna. Bayangan hanya untuk yang mengambang di atas halaman: popover, dropdown, dialog, panel samping, toast, dan bilah di bawah layar.

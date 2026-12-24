@@ -47,7 +47,7 @@ const SheetOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <Drawer.Overlay
     ref={ref}
-    className={cn("fixed inset-0 z-50 bg-black/40", className)}
+    className={cn("fixed inset-0 z-50 bg-[#04150f]/60", className)}
     {...props}
   />
 ));
@@ -97,7 +97,7 @@ const SheetTitle = ({
   ...props
 }: React.HTMLAttributes<HTMLHeadingElement>) => (
   <Drawer.Title
-    className={cn("text-lg font-semibold text-foreground", className)}
+    className={cn("judul text-2xl text-foreground", className)}
     {...props}
   />
 );

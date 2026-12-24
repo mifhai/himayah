@@ -1,28 +1,35 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CheckCircleIcon, CircleIcon, ClockIcon, StampIcon } from "@/components/icons";
+import { CheckIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeading } from "@/components/ui/card";
 import { InfoRow } from "@/components/ui/info-row";
 import { formatDateId } from "@/lib/formatters";
 import { formatDueIn } from "@/lib/himayah/clock";
 import { JALUR_LABEL, langkahTangani, tahapKasus, type Akses, type Kasus } from "@/lib/himayah/kasus";
+import { cn } from "@/lib/utils";
 import type { AlurDialog } from "./dialog-alur";
-import { Muted } from "./kasus-shared";
 
-function Langkah({ judul, keterangan, selesai, berjalan, children }: { judul: string; keterangan: string; selesai: boolean; berjalan: boolean; children?: ReactNode }) {
-  const Icon = selesai ? CheckCircleIcon : berjalan ? ClockIcon : CircleIcon;
+function Langkah({ nomor, judul, keterangan, selesai, berjalan, children }: { nomor: number; judul: string; keterangan: string; selesai: boolean; berjalan: boolean; children?: ReactNode }) {
   return (
-    <li className="flex gap-3 py-4">
-      <Icon size={20} className={selesai ? "mt-0.5 shrink-0 text-success" : berjalan ? "mt-0.5 shrink-0 text-info" : "mt-0.5 shrink-0 text-muted-foreground"} />
-      <div className="min-w-0 flex-1 space-y-2">
+    <li className="flex gap-4 py-5">
+      <span
+        aria-hidden
+        className={cn(
+          "judul flex size-8 shrink-0 items-center justify-center rounded-full text-base",
+          selesai ? "bg-payung-hijau text-white" : berjalan ? "bg-payung-emas text-warning-solid-foreground" : "bg-muted text-muted-foreground"
+        )}
+      >
+        {selesai ? <CheckIcon size={18} strokeWidth={3} /> : nomor}
+      </span>
+      <div className="min-w-0 flex-1 space-y-3">
         <div>
-          <p className="text-sm font-medium">
+          <p className="text-base leading-snug font-semibold">
             {judul}
             <span className="sr-only">{selesai ? ", selesai" : berjalan ? ", sedang berjalan" : ", belum dimulai"}</span>
           </p>
-          <Muted>{keterangan}</Muted>
+          <p className="mt-1 text-sm text-pretty text-muted-foreground">{keterangan}</p>
         </div>
         {children}
       </div>
@@ -43,31 +50,33 @@ export function PanelKeputusan({ kasus, akses, onDialog }: { kasus: Kasus; akses
 
   const perpanjang =
     kelola && !diperpanjang && !lewat ? (
-      <Button type="button" size="xs" variant="outline" onClick={() => onDialog("perpanjang")}>
+      <Button type="button" size="sm" variant="outline" onClick={() => onDialog("perpanjang")}>
         Perpanjang sekali
       </Button>
     ) : null;
 
   return (
     <Card>
-      <CardHeading icon={StampIcon} title="Keputusan dan Penutupan" description="Tindakan terhadap orang diputuskan pimpinan atau yayasan; terhadap lembaga oleh Kementerian Agama." />
-      <CardContent>
-        <ol className="divide-y divide-border/60">
+      <CardHeading title="Keputusan dan Penutupan" description="Tindakan terhadap orang diputuskan pimpinan atau yayasan; terhadap lembaga oleh Kementerian Agama." />
+      <CardContent className="[&_li:last-child]:pb-0">
+        <ol className="divide-y divide-border border-t border-border">
           <Langkah
+            nomor={1}
             judul="Penilaian"
-            keterangan={kasus.nilai ? `${kasus.jalur ? JALUR_LABEL[kasus.jalur] : "Jalur"} dipastikan ${formatDateId(kasus.nilai.at, true)}` : "Paling lambat 3 × 24 jam sejak laporan diterima"}
+            keterangan={kasus.nilai ? `${kasus.jalur ? JALUR_LABEL[kasus.jalur] : "Jalur"} dipastikan ${formatDateId(kasus.nilai.at, true)}` : "Paling lambat 3\u00a0×\u00a024\u00a0jam sejak laporan diterima"}
             selesai={!!kasus.nilai}
             berjalan={!kasus.nilai}
           >
             {kasus.nilai?.catatan ? <p className="text-sm">{kasus.nilai.catatan}</p> : null}
             {!kasus.nilai && kelola ? (
-              <Button type="button" size="xs" onClick={() => onDialog("nilai")}>
+              <Button type="button" size="sm" onClick={() => onDialog("nilai")}>
                 Pastikan jalur
               </Button>
             ) : null}
           </Langkah>
 
           <Langkah
+            nomor={2}
             judul="Pemeriksaan"
             keterangan={kasus.pemeriksaan?.selesaiAt ? `Selesai ${formatDateId(kasus.pemeriksaan.selesaiAt, true)}` : memeriksa ? batas : "Dimulai sesudah jalur dipastikan"}
             selesai={!!kasus.pemeriksaan?.selesaiAt}
@@ -76,7 +85,7 @@ export function PanelKeputusan({ kasus, akses, onDialog }: { kasus: Kasus; akses
             {kasus.pemeriksaan?.catatan ? <p className="text-sm">{kasus.pemeriksaan.catatan}</p> : null}
             {memeriksa && kelola ? (
               <div className="flex flex-wrap gap-2">
-                <Button type="button" size="xs" onClick={() => onDialog("pemeriksaan")}>
+                <Button type="button" size="sm" onClick={() => onDialog("pemeriksaan")}>
                   Catat selesai
                 </Button>
                 {langkah === "Pemeriksaan" ? perpanjang : null}
@@ -85,6 +94,7 @@ export function PanelKeputusan({ kasus, akses, onDialog }: { kasus: Kasus; akses
           </Langkah>
 
           <Langkah
+            nomor={3}
             judul="Keputusan"
             keterangan={kasus.putusan ? `Dicatat ${formatDateId(kasus.putusan.at, true)}` : memutuskan ? batas : "Dimulai sesudah pemeriksaan selesai"}
             selesai={!!kasus.putusan}
@@ -101,7 +111,7 @@ export function PanelKeputusan({ kasus, akses, onDialog }: { kasus: Kasus; akses
             ) : null}
             {memutuskan && kelola ? (
               <div className="flex flex-wrap gap-2">
-                <Button type="button" size="xs" onClick={() => onDialog("putusan")}>
+                <Button type="button" size="sm" onClick={() => onDialog("putusan")}>
                   Catat keputusan
                 </Button>
                 {langkah === "Keputusan" ? perpanjang : null}
@@ -110,6 +120,7 @@ export function PanelKeputusan({ kasus, akses, onDialog }: { kasus: Kasus; akses
           </Langkah>
 
           <Langkah
+            nomor={4}
             judul="Pemulihan dan penutupan"
             keterangan={kasus.penutupan ? `Ditutup ${formatDateId(kasus.penutupan.at, true)}` : kasus.putusan ? "Tutup sesudah korban pulih atau didampingi layanan, dan pesantren berbenah" : "Dimulai sesudah keputusan dicatat"}
             selesai={!!kasus.penutupan}
@@ -122,7 +133,7 @@ export function PanelKeputusan({ kasus, akses, onDialog }: { kasus: Kasus; akses
               </div>
             ) : null}
             {kasus.putusan && kelola ? (
-              <Button type="button" size="xs" onClick={() => onDialog("tutup")}>
+              <Button type="button" size="sm" onClick={() => onDialog("tutup")}>
                 Tutup kasus
               </Button>
             ) : null}

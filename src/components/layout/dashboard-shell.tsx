@@ -1,24 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { AppHeader } from "@/components/layout/app-header";
 import { AppSidebar } from "@/components/layout/app-sidebar";
-import { PageHeaderActions } from "@/components/layout/page-header";
+import { MobileNav } from "@/components/layout/mobile-nav";
+import { useStoredFlag } from "@/components/ui/use-stored-flag";
 
 /**
- * Kerangka aplikasi: menu samping (lebar dan ciut), kepala halaman, dan area isi. Tombol aksi di
- * kepala halaman bisa dipasang lewat `PageHeaderActions`.
+ * Kerangka aplikasi. Di layar lebar menunya di samping (lebar atau ciut, diingat browser) dengan akun di kakinya. Di
+ * ponsel dan tablet logo dan akun ada di atas, menunya di bilah bawah.
  */
 export function DashboardShell({
   children,
   headerActions,
+  sidebarActions,
 }: {
-  children: React.ReactNode;
-  /** Tombol di kepala halaman sebelum menu akun, diisi rute karena kerangka tidak mengenal domain */
-  headerActions?: React.ReactNode;
+  children: ReactNode;
+  /** Tombol di kepala halaman ponsel, sebelum menu akun; diisi rute karena kerangka tidak mengenal domain */
+  headerActions?: ReactNode;
+  /** Tombol di menu samping, di atas akun */
+  sidebarActions?: ReactNode;
 }) {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useStoredFlag("himayah/menu-ciut", false);
   const pathname = usePathname();
 
   // Reset scroll ke atas saat pindah halaman — layout ini persist antar rute.
@@ -31,25 +35,25 @@ export function DashboardShell({
       {/* Pengguna papan ketik melompati menu samping dan kepala halaman. */}
       <a
         href="#isi-halaman"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-lg focus:ring-2 focus:ring-ring"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-secondary focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-secondary-foreground"
       >
         Lewati ke isi
       </a>
-      <div className="flex min-h-screen bg-background">
-        <div className="sticky top-0 hidden h-screen max-h-screen shrink-0 self-start overflow-hidden lg:block">
-          <AppSidebar
-            collapsed={sidebarCollapsed}
-            onToggle={() => setSidebarCollapsed((c) => !c)}
-          />
+      <div className="flex min-h-svh bg-background">
+        <div className="sticky top-0 hidden h-svh shrink-0 self-start lg:block">
+          <AppSidebar collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} actions={sidebarActions} />
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <AppHeader actions={headerActions} />
-          <PageHeaderActions actions={null}>
-            <main id="isi-halaman" tabIndex={-1} className="flex-1 space-y-6 p-4 outline-none lg:p-6">
-              {children}
-            </main>
-          </PageHeaderActions>
+          <AppHeader actions={headerActions} className="lg:hidden" />
+          <main
+            id="isi-halaman"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-[92rem] flex-1 space-y-8 px-4 pt-4 pb-32 outline-none sm:px-6 lg:px-10 lg:pt-10 lg:pb-16"
+          >
+            {children}
+          </main>
+          <MobileNav className="lg:hidden" />
         </div>
       </div>
     </>

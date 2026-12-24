@@ -94,7 +94,7 @@ export function Pagination({
           onValueChange={(value) => onPageSizeChange(Number(value))}
         >
           <SelectTrigger
-            className="h-8 w-[4.5rem] px-2"
+            className="h-9 w-20 px-3"
             aria-label="Jumlah baris per halaman"
           >
             <SelectValue />
@@ -143,7 +143,7 @@ export function Pagination({
                   variant={item === page ? "default" : "outline"}
                   size="sm"
                   className={cn(
-                    "h-8 min-w-8 px-2 tabular-nums",
+                    "h-9 min-w-9 px-2.5 tabular-nums",
                     item === page && "pointer-events-none"
                   )}
                   onClick={() => onPageChange(item)}

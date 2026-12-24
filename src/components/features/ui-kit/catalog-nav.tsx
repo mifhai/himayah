@@ -17,7 +17,7 @@ export function CatalogBrand() {
   return (
     <div className="flex items-center gap-3">
       <HoverPrefetchLink href="/" aria-label="Beranda HIMAYAH" className="shrink-0">
-        <AppLogo variant="sidebar" priority />
+        <AppLogo eager decorative className="h-8" />
       </HoverPrefetchLink>
       <span aria-hidden className="h-7 w-px bg-border" />
       <span className="text-sm font-semibold text-muted-foreground">UI Kit</span>
@@ -54,7 +54,7 @@ export function CatalogNav({ hash, activeId }: { hash: string; activeId: string 
 
             return (
               <div key={group} className="space-y-1">
-                <p className="px-2.5 text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="px-2.5 text-xs text-muted-foreground">
                   {group}
                 </p>
                 <ul className="space-y-0.5">
@@ -71,7 +71,7 @@ export function CatalogNav({ hash, activeId }: { hash: string; activeId: string 
                           aria-current={isActive ? "true" : undefined}
                           className={cn(
                             "flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-foreground transition-colors hover:bg-primary-50",
-                            isActive && "sidebar-nav-active font-medium"
+                            isActive && "bg-primary-50 font-semibold"
                           )}
                         >
                           <Icon

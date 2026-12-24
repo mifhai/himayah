@@ -1,21 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { CheckboxGroupField, ComboboxField, RadioField, SelectField, TextAreaField, TextField } from "@/components/form";
-import { CheckCircleIcon, InfoIcon, SaveIcon } from "@/components/icons";
+import { WarningIcon } from "@/components/icons";
 import { FeatureTag } from "@/components/features/himayah/feature-tag";
 import { RoleGate } from "@/components/features/himayah/role-gate";
 import { LIMITS, WAKTU_SALAH, toWibIso, useHydrated, wibDate, wibTime } from "@/components/features/kasus/kasus-logic";
-import { DateTimeFields, KasusSkeleton } from "@/components/features/kasus/kasus-shared";
+import { DateTimeFields, JalurBadge, KasusSkeleton } from "@/components/features/kasus/kasus-shared";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeading } from "@/components/ui/card";
-import { InfoRow } from "@/components/ui/info-row";
+import { CopyButton } from "@/components/ui/copy-button";
+import { PayungWaktu } from "@/components/ui/payung-waktu";
 import { useFieldErrorFocus } from "@/components/ui/use-field-error-focus";
 import { useCurrentUser } from "@/lib/auth/current-user";
+import { formatDateId } from "@/lib/formatters";
+import { demoNow, formatDueIn, MS } from "@/lib/himayah/clock";
 import { PESANTREN } from "@/lib/himayah/demo/pesantren";
 import { kirimLaporan } from "@/lib/himayah/demo-store";
 import { BENTUK_KEKERASAN, type BentukKekerasanId } from "@/lib/himayah/juknis";
@@ -25,6 +27,8 @@ import {
   SUMBER_LABEL,
   TERLAPOR_LABEL,
   YA_TIDAK_LABEL,
+  terlaporBerkuasa,
+  usulJalur,
   type Kasus,
   type PelaporKedudukan,
   type SumberId,
@@ -119,39 +123,39 @@ function CatatLaporan() {
   if (tercatat) {
     return (
       <>
-        <PageHeader title="Laporan Tercatat" breadcrumbs={breadcrumbs} />
-        <Card>
-          <CardContent className="space-y-5 p-5 sm:p-6">
-            <Alert
-              tone="success"
-              icon={CheckCircleIcon}
-              title={`Laporan ${tercatat.id} sudah masuk ke Satgas Safesantri Kemenag`}
-              description={kemenag ? "Tunjuk penanggung jawabnya sekarang di Laporan Masuk." : "Anda bisa melihat sampai tahap mana penanganannya di menu Kasus."}
-            />
-            <InfoRow
-              boxed
-              label="Kode Lacak untuk Pelapor"
-              value={<span className="font-mono text-lg tracking-wide">{tercatat.kodeLacak}</span>}
-              copyValue={tercatat.kodeLacak}
-              helper="Sampaikan kepada pelapor. Dengan kode ini ia bisa mengecek status dan berkirim pesan tanpa menyebut nama."
-            />
-            <div className="flex flex-wrap gap-2">
-              <Button asChild>
-                <Link href={kembali.href}>Buka {kembali.label}</Link>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setIsian(AWAL);
-                  setTercatat(null);
-                }}
-              >
-                Catat laporan lain
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <PageHeader
+          title="Laporan Tercatat"
+          breadcrumbs={breadcrumbs}
+          description={`${tercatat.id} sudah masuk ke Satgas Safesantri Kemenag. ${kemenag ? "Tunjuk penanggung jawabnya sekarang di Laporan Masuk." : "Anda bisa melihat sampai tahap mana penanganannya di menu Kasus."}`}
+        />
+        <section aria-labelledby="kode-lacak" className="max-w-2xl rounded-3xl bg-card p-6 sm:p-9">
+          <h2 id="kode-lacak" className="text-base font-semibold">
+            Kode lacak untuk pelapor
+          </h2>
+          <p className="mt-2 flex flex-wrap items-center gap-3">
+            <span className="judul text-5xl sm:text-6xl">{tercatat.kodeLacak}</span>
+            <CopyButton value={tercatat.kodeLacak} label="kode lacak" />
+          </p>
+          <p className="mt-4 max-w-lg text-base text-pretty text-muted-foreground">
+            Sampaikan kepada pelapor. Dengan kode ini ia bisa mengecek status dan berkirim pesan tanpa menyebut nama.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-2">
+            <Button asChild size="lg">
+              <Link href={kembali.href}>Buka {kembali.label}</Link>
+            </Button>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              onClick={() => {
+                setIsian(AWAL);
+                setTercatat(null);
+              }}
+            >
+              Catat laporan lain
+            </Button>
+          </div>
+        </section>
       </>
     );
   }
@@ -186,6 +190,17 @@ function CatatLaporan() {
     window.scrollTo({ top: 0 });
   };
 
+  const usul = usulJalur({
+    bentuk: isian.bentuk,
+    tanda: { luka: isian.keadaan.includes("luka"), ancaman: isian.keadaan.includes("ancaman"), berlangsung: isian.berlangsung, korbanLain: isian.korbanLain },
+    terlapor: { inisial: "", kedudukan: isian.terlapor || "tidak_diketahui" },
+  });
+  const simpanTombol = (
+    <Button type="button" size="lg" onClick={simpan} className="w-full">
+      Simpan laporan
+    </Button>
+  );
+
   return (
     <>
       <PageHeader
@@ -194,14 +209,13 @@ function CatatLaporan() {
         breadcrumbs={breadcrumbs}
         titleBadge={<FeatureTag ids={[3]} />}
       />
-      <div ref={fieldsRef} className="space-y-6">
-        <Card>
-          <CardHeading title="Asal Laporan" />
-          <CardContent className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div ref={fieldsRef} className="divide-y divide-border rounded-3xl bg-card px-5 sm:px-8">
+          <Bagian judul="Asal laporan">
             <SelectField id="sumber" label="Datang lewat" value={isian.sumber} onChange={isi("sumber")} options={SUMBER_PILIHAN} required error={galat.sumber} />
             <TextField id="nomor-asal" label="Nomor di sana" value={isian.nomorAsal} onChange={isi("nomorAsal")} hint="Mis. nomor tiket Telepontren atau AMAN." maxLength={LIMITS.singkat} />
             <div className="sm:col-span-2">
-              <DateTimeFields idPrefix="diterima" dateLabel="Tanggal diterima" date={tanggal} time={jam} onDate={setTanggal} onTime={setJam} error={galat.waktu} required hint="Tenggat dihitung dari saat ini." />
+              <DateTimeFields idPrefix="diterima" dateLabel="Tanggal diterima" date={tanggal} time={jam} onDate={setTanggal} onTime={setJam} error={galat.waktu} required hint="Tenggat dihitung dari tanggal dan jam ini." />
             </div>
             <ComboboxField
               id="pesantrenId"
@@ -218,57 +232,90 @@ function CatatLaporan() {
             {isian.pesantrenId === LAIN ? (
               <TextField id="pesantrenLain" label="Nama pesantren dan kab/kota" value={isian.pesantrenLain} onChange={isi("pesantrenLain")} required error={galat.pesantrenLain} maxLength={LIMITS.singkat} />
             ) : null}
-          </CardContent>
-        </Card>
+          </Bagian>
 
-        <Card>
-          <CardHeading title="Pelapor" description="Nama boleh kosong. Laporan tanpa nama tetap diterima dan ditangani." />
-          <CardContent className="grid gap-4 sm:grid-cols-3">
-            <SelectField id="kedudukan" label="Kedudukan pelapor" value={isian.kedudukan} onChange={isi("kedudukan")} options={pilihan(PELAPOR_LABEL)} required error={galat.kedudukan} />
+          <Bagian judul="Pelapor" keterangan="Nama boleh kosong. Laporan tanpa nama tetap diterima dan ditangani.">
+            <RadioField id="kedudukan" label="Kedudukan pelapor" value={isian.kedudukan} onChange={isi("kedudukan")} options={pilihan(PELAPOR_LABEL)} layout="chips" required error={galat.kedudukan} className="sm:col-span-2" />
             <TextField id="nama" label="Nama" value={isian.nama} onChange={isi("nama")} maxLength={LIMITS.singkat} />
             <TextField id="kontak" label="Kontak" value={isian.kontak} onChange={isi("kontak")} maxLength={LIMITS.singkat} />
-          </CardContent>
-        </Card>
+          </Bagian>
 
-        <Card>
-          <CardHeading title="Peristiwa" />
-          <CardContent className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-3">
-              <TextField id="korban" label="Nama atau inisial korban" value={isian.korban} onChange={isi("korban")} maxLength={LIMITS.singkat} />
-              <SelectField id="jenisKelamin" label="Jenis kelamin korban" value={isian.jenisKelamin} onChange={isi("jenisKelamin")} options={[{ value: "L", label: "Laki-laki" }, { value: "P", label: "Perempuan" }]} required error={galat.jenisKelamin} />
-              <TextField id="usia" label="Usia korban" value={isian.usia} onChange={isi("usia")} inputMode="numeric" error={galat.usia} />
-              <SelectField id="terlapor" label="Kedudukan terlapor" value={isian.terlapor} onChange={isi("terlapor")} options={pilihan(TERLAPOR_LABEL)} required error={galat.terlapor} className="sm:col-span-2" />
-              <TextField id="inisial" label="Inisial terlapor" value={isian.inisial} onChange={isi("inisial")} maxLength={40} />
-            </div>
-            <CheckboxGroupField id="bentuk" label="Bentuk kekerasan" value={isian.bentuk} onChange={isi("bentuk")} options={BENTUK_KEKERASAN.map((item) => ({ value: item.id, label: item.title }))} required error={galat.bentuk} />
+          <Bagian judul="Korban dan terlapor">
+            <TextField id="korban" label="Nama atau inisial korban" value={isian.korban} onChange={isi("korban")} maxLength={LIMITS.singkat} />
+            <TextField id="usia" label="Usia korban" value={isian.usia} onChange={isi("usia")} inputMode="numeric" error={galat.usia} />
+            <RadioField id="jenisKelamin" label="Jenis kelamin korban" value={isian.jenisKelamin} onChange={isi("jenisKelamin")} options={[{ value: "P", label: "Perempuan" }, { value: "L", label: "Laki-laki" }]} layout="chips" required error={galat.jenisKelamin} className="sm:col-span-2" />
+            <SelectField id="terlapor" label="Kedudukan terlapor" value={isian.terlapor} onChange={isi("terlapor")} options={pilihan(TERLAPOR_LABEL)} required error={galat.terlapor} />
+            <TextField id="inisial" label="Inisial terlapor" value={isian.inisial} onChange={isi("inisial")} maxLength={40} />
+          </Bagian>
+
+          <Bagian judul="Peristiwa">
+            <CheckboxGroupField id="bentuk" label="Bentuk kekerasan" value={isian.bentuk} onChange={isi("bentuk")} options={BENTUK_KEKERASAN.map((item) => ({ value: item.id, label: item.title }))} layout="chips" required error={galat.bentuk} className="sm:col-span-2" />
             <CheckboxGroupField
               id="keadaan"
               label="Keadaan korban"
               value={isian.keadaan}
               onChange={isi("keadaan")}
               options={[{ value: "luka", label: "Korban luka" }, { value: "ancaman", label: "Ada ancaman" }]}
+              layout="chips"
               hint="Salah satunya membuat kasus disarankan jalur berat."
+              className="sm:col-span-2"
             />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <RadioField id="berlangsung" label="Masih berlangsung?" value={isian.berlangsung} onChange={isi("berlangsung")} options={YA_TIDAK_PILIHAN} />
-              <RadioField id="korbanLain" label="Ada korban lain?" value={isian.korbanLain} onChange={isi("korbanLain")} options={YA_TIDAK_PILIHAN} />
-            </div>
-            <TextAreaField id="uraian" label="Cerita pelapor" value={isian.uraian} onChange={isi("uraian")} required error={galat.uraian} rows={5} maxLength={LIMITS.uraian} hint="Tulis kata-kata pelapor sendiri, jangan ditafsirkan. Korban tidak akan diminta mengulangnya." />
-            <TextAreaField id="ringkasan" label="Ringkasan tanpa nama" value={isian.ringkasan} onChange={isi("ringkasan")} required error={galat.ringkasan} rows={2} maxLength={LIMITS.alasan} hint="Satu kalimat tanpa nama, kelas, atau kamar. Ini yang dibaca satgas lain bila diundang." />
-          </CardContent>
-        </Card>
-
-        {isian.terlapor === "pimpinan" || isian.terlapor === "keluarga_pimpinan" || isian.terlapor === "satgas_pesantren" ? (
-          <Alert tone="severe" icon={InfoIcon} title="Jangan hubungi pesantrennya" description="Terlapornya memegang kendali di pesantren. Penanggung jawab yang menentukan kapan dan lewat siapa pesantren dihubungi." />
-        ) : null}
-
-        <div className="flex justify-end">
-          <Button type="button" onClick={simpan}>
-            <SaveIcon size={16} />
-            Simpan laporan
-          </Button>
+            <RadioField id="berlangsung" label="Masih berlangsung?" value={isian.berlangsung} onChange={isi("berlangsung")} options={YA_TIDAK_PILIHAN} layout="chips" />
+            <RadioField id="korbanLain" label="Ada korban lain?" value={isian.korbanLain} onChange={isi("korbanLain")} options={YA_TIDAK_PILIHAN} layout="chips" />
+            <TextAreaField id="uraian" label="Cerita pelapor" value={isian.uraian} onChange={isi("uraian")} required error={galat.uraian} rows={6} maxLength={LIMITS.uraian} hint="Tulis kata-kata pelapor sendiri, jangan ditafsirkan. Korban tidak akan diminta mengulangnya." className="sm:col-span-2" />
+            <TextAreaField id="ringkasan" label="Ringkasan tanpa nama" value={isian.ringkasan} onChange={isi("ringkasan")} required error={galat.ringkasan} rows={2} maxLength={LIMITS.alasan} hint="Satu kalimat tanpa nama, kelas, atau kamar. Ini yang dibaca satgas lain bila diundang." className="sm:col-span-2" />
+          </Bagian>
         </div>
+
+        <aside aria-label="Sesudah disimpan" className="space-y-3 xl:sticky xl:top-10">
+          <Akibat diterimaAt={toWibIso(tanggal, jam)} usul={isian.bentuk.length || usul.alasan.length ? usul : null} />
+          {terlaporBerkuasa(isian.terlapor || "tidak_diketahui") ? (
+            <Alert tone="severe" icon={WarningIcon} title="Jangan hubungi pesantrennya" description="Terlapornya memegang kendali di pesantren. Penanggung jawab yang menentukan kapan dan lewat siapa pesantren dihubungi." />
+          ) : null}
+          {simpanTombol}
+        </aside>
       </div>
     </>
+  );
+}
+
+function Bagian({ judul, keterangan, children }: { judul: string; keterangan?: string; children: ReactNode }) {
+  return (
+    <section aria-label={judul} className="py-7 sm:py-9">
+      <h2 className="judul text-2xl sm:text-3xl">{judul}</h2>
+      {keterangan ? <p className="mt-2 text-sm text-pretty text-muted-foreground">{keterangan}</p> : null}
+      <div className="mt-6 grid gap-x-5 gap-y-6 sm:grid-cols-2">{children}</div>
+    </section>
+  );
+}
+
+/** Yang ditimbulkan isian ini begitu disimpan: kapan korban harus aman, dan jalur mana yang disarankan. */
+function Akibat({ diterimaAt, usul }: { diterimaAt: string | null; usul: ReturnType<typeof usulJalur> | null }) {
+  const batas = diterimaAt ? new Date(Date.parse(diterimaAt) + MS.DAY).toISOString() : null;
+  const sisa = batas ? (Date.parse(batas) - demoNow().getTime()) / MS.DAY : 1;
+  return (
+    <div className="rounded-3xl bg-kubah p-6 text-kubah-teks">
+      <h2 className="judul text-xl">Sesudah disimpan</h2>
+      <div className="mt-5 flex items-center gap-5">
+        <PayungWaktu nada={batas === null ? "kosong" : sisa <= 0 ? "lewat" : sisa <= 0.25 ? "segera" : "tenang"} sisa={sisa} ukuran="lg" />
+        <p className="min-w-0 text-sm text-kubah-lembut">
+          Korban harus aman
+          <span className="judul mt-1 block text-2xl text-kubah-teks">{batas ? formatDueIn(batas) : "belum diketahui"}</span>
+          {batas ? <span className="mt-1 block">sebelum {formatDateId(batas, true)}</span> : null}
+        </p>
+      </div>
+      <div className="mt-6 border-t border-kubah-teks/15 pt-5" aria-live="polite">
+        {usul ? (
+          <>
+            <JalurBadge jalur={usul.jalur} />
+            <p className="mt-2 text-sm text-pretty text-kubah-lembut">
+              {usul.alasan.length ? `Disarankan karena ${usul.alasan.join(", ")}.` : "Disarankan karena tidak ada luka, ancaman, atau unsur seksual."}
+            </p>
+          </>
+        ) : (
+          <p className="text-sm text-pretty text-kubah-lembut">Jalurnya disarankan begitu bentuk kekerasannya dipilih.</p>
+        )}
+      </div>
+    </div>
   );
 }

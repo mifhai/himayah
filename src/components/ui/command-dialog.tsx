@@ -49,7 +49,7 @@ export function CommandDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         aria-describedby={undefined}
-        className="top-[12vh] max-w-xl translate-y-0 gap-0 overflow-hidden p-0"
+        className="top-[12vh] max-w-xl translate-y-0 gap-0 overflow-hidden p-0 sm:p-0"
         onOpenAutoFocus={() => {
           openerRef.current = document.activeElement as HTMLElement | null;
         }}

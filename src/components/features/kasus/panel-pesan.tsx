@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { TextAreaField } from "@/components/form";
-import { CommentIcon, SendIcon } from "@/components/icons";
+import { SendIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeading } from "@/components/ui/card";
 import type { CurrentUser } from "@/lib/auth/current-user";
@@ -28,12 +28,12 @@ function Utas({ laporan, user, terbuka, judul }: { laporan: Kasus; user: Current
   };
   return (
     <Card>
-      <CardHeading icon={CommentIcon} title={judul} description="Pelapor membaca dan membalas di halaman lacak dengan kodenya, tanpa menyebut nama." />
+      <CardHeading title={judul} description="Pelapor membaca dan membalas di halaman lacak dengan kodenya, tanpa menyebut nama." />
       <CardContent className="space-y-4">
         {laporan.pesan.length ? (
           <ol className="space-y-3">
             {laporan.pesan.map((pesan, index) => (
-              <li key={`${pesan.at}-${index}`} className={cn("max-w-xl rounded-xl p-3 text-sm", pesan.dari === "petugas" ? "ml-auto bg-primary-50" : "bg-muted")}>
+              <li key={`${pesan.at}-${index}`} className={cn("w-fit max-w-[85%] rounded-3xl px-5 py-3.5 text-sm sm:max-w-xl", pesan.dari === "petugas" ? "ml-auto rounded-br-md bg-primary-50" : "rounded-bl-md bg-muted")}>
                 <Muted>
                   {pesan.dari === "petugas" ? "Petugas" : "Pelapor"} · {formatDateId(pesan.at, true)}
                 </Muted>
@@ -45,7 +45,7 @@ function Utas({ laporan, user, terbuka, judul }: { laporan: Kasus; user: Current
           <Muted>Belum ada pesan.</Muted>
         )}
         {terbuka ? (
-          <div className="space-y-2">
+          <div className="space-y-3 border-t border-border pt-5">
             <TextAreaField
               id={`pesan-${laporan.id}`}
               label="Balas pelapor"
@@ -59,8 +59,8 @@ function Utas({ laporan, user, terbuka, judul }: { laporan: Kasus; user: Current
               maxLength={LIMITS.pesan}
               hint="Jangan tulis nama korban: HP pelapor bisa dibaca orang lain."
             />
-            <Button type="button" size="sm" onClick={kirim}>
-              <SendIcon size={16} />
+            <Button type="button" onClick={kirim}>
+              <SendIcon size={18} />
               Kirim
             </Button>
           </div>

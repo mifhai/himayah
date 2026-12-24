@@ -11,7 +11,7 @@ export const IMAGES = {
   logoVector: withBasePath("/images/logo.svg"),
   logoOnlyVector: withBasePath("/images/logo-only.svg"),
   /**
-   * Logo dengan nama baru produk, HIMAYAH, dipakai landing page dan dasbor. Lambangnya sama dengan
+   * Logo dengan nama baru produk, HIMAYAH, dipakai halaman depan dan dasbor. Lambangnya sama dengan
    * `logo-only.svg`; tulisannya HIMAYAH saja, tanpa nama lengkap, dengan Inter SemiBold (600) berspasi 0,05em.
    *
    * Nama berkasnya bernomor versi karena browser menyimpan `/images/*` selama 7 hari (lihat

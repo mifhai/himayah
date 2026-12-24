@@ -1,0 +1,204 @@
+/* Bilah nomor pertolongan di halaman publik. Warnanya tetap di kedua tema, supaya selalu dikenali. */
+
+.bar {
+  position: fixed;
+  right: 0.625rem;
+  bottom: calc(0.625rem + env(safe-area-inset-bottom));
+  left: 0.625rem;
+  z-index: 40;
+  border-radius: 1.5rem;
+  background: #0b3b2b;
+  color: #fffcf3;
+  box-shadow:
+    0 0 0 1.5px rgb(255 252 243 / 0.22),
+    0 18px 40px -18px rgb(0 0 0 / 0.5);
+  transition:
+    translate 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.3s,
+    visibility 0.6s;
+}
+
+.bar:focus {
+  outline: none;
+}
+
+/* Menyingkir selagi nomor yang sama tampil besar di halaman. */
+.bar[data-away] {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 120%;
+}
+
+.title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.45fr;
+  gap: 0.25rem;
+  padding: 0.375rem;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.375rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: 1.125rem;
+  line-height: 1.15;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.item:focus-visible {
+  outline: 3px solid #f9c423;
+  outline-offset: -3px;
+}
+
+a.item:hover {
+  background: #f9c423;
+  color: #0b3b2b;
+}
+
+.icon {
+  flex: none;
+}
+
+.text {
+  display: grid;
+}
+
+.name {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.number,
+.numberLong,
+.channel {
+  font-family: var(--font-himayah-judul), var(--font-inter), system-ui, sans-serif;
+  font-weight: 660;
+}
+
+.number {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.numberLong {
+  display: none;
+}
+
+.channel {
+  font-size: 1rem;
+  letter-spacing: -0.015em;
+}
+
+/*
+ * Tanpa tautan (tablet bersama) nomornya selalu ditulis lengkap, karena hanya bisa diingat. Di layar sempit nomor
+ * terpanjang turun ke barisnya sendiri.
+ */
+.list[data-plain] {
+  grid-template-columns: 1fr 1fr;
+}
+
+.list[data-plain] > li:last-child {
+  grid-column: 1 / -1;
+}
+
+.list[data-plain] .numberLong {
+  display: block;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.list[data-plain] .channel {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .numberLong {
+    display: block;
+    font-size: 1.0625rem;
+    white-space: nowrap;
+  }
+
+  .channel {
+    display: none;
+  }
+
+  .bar {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .list,
+  .list[data-plain] {
+    grid-template-columns: repeat(3, auto);
+  }
+
+  .list[data-plain] > li:last-child {
+    grid-column: auto;
+  }
+
+  .item {
+    padding-inline: 1.25rem;
+  }
+}
+
+@media (min-width: 60rem) {
+  .bar {
+    display: flex;
+    align-items: center;
+    border-radius: 999px;
+  }
+
+  .title {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    padding-left: 1.625rem;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .item {
+    border-radius: 999px;
+    min-height: 3rem;
+  }
+
+  .text {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+  }
+
+  .name {
+    font-size: 1rem;
+  }
+
+  .number,
+  .numberLong,
+  .list[data-plain] .numberLong {
+    font-size: 1.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .item {
+    transition-duration: 0.01ms;
+  }
+}

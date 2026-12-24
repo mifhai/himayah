@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 const iconBoxVariants = cva("flex shrink-0 items-center justify-center", {
   variants: {
     tone: {
-      primary: "bg-primary/10 text-primary",
+      primary: "bg-primary-50 text-primary",
       muted: "bg-muted text-muted-foreground",
       info: "bg-info-soft text-info",
       success: "bg-success-soft text-success",
@@ -15,10 +15,10 @@ const iconBoxVariants = cva("flex shrink-0 items-center justify-center", {
       done: "bg-done-soft text-done",
     },
     size: {
-      sm: "h-7 w-7 rounded-md",
-      md: "h-9 w-9 rounded-lg",
-      lg: "h-10 w-10 rounded-xl",
-      xl: "h-12 w-12 rounded-2xl",
+      sm: "size-8 rounded-full",
+      md: "size-10 rounded-full",
+      lg: "size-11 rounded-full",
+      xl: "size-14 rounded-full",
     },
   },
   defaultVariants: {
@@ -27,14 +27,14 @@ const iconBoxVariants = cva("flex shrink-0 items-center justify-center", {
   },
 });
 
-const ICON_SIZES = { sm: 16, md: 18, lg: 20, xl: 24 } as const;
+const ICON_SIZES = { sm: 18, md: 20, lg: 22, xl: 28 } as const;
 
 export interface IconBoxProps extends VariantProps<typeof iconBoxVariants> {
   icon: IconComponent;
   className?: string;
 }
 
-/** Ikon di dalam kotak berwarna, dipakai di header kartu, statistik, dan keadaan kosong. */
+/** Ikon di dalam lingkaran berwarna, dipakai di header kartu, statistik, dan keadaan kosong. */
 export function IconBox({ icon: Icon, tone, size = "md", className }: IconBoxProps) {
   return (
     <span className={cn(iconBoxVariants({ tone, size }), className)}>

@@ -65,6 +65,20 @@ const interVietnamese = localFont({
   ],
 });
 
+/**
+ * Huruf judul seluruh HIMAYAH: potongan khusus dari Inter, dibuat oleh `scripts/huruf-judul.mjs`. Hanya memuat huruf
+ * Latin dasar, angka, dan tanda baca; huruf lain jatuh ke Inter. Dipakai lewat kelas `judul`.
+ */
+const hurufJudul = localFont({
+  src: "./fonts/himayah-judul.woff2",
+  variable: "--font-himayah-judul",
+  weight: "660",
+  style: "normal",
+  display: "swap",
+  // Cadangannya Inter yang dimuat di atas, bukan Arial.
+  adjustFontFallback: false,
+});
+
 // Tiap rute memberi judulnya sendiri; pola ini menambahkan nama aplikasi di belakangnya. Pola hanya
 // berlaku untuk segmen di bawah layout ini, jadi halaman masuk, yang sesegmen dengannya, menulis
 // judul lengkapnya sendiri.
@@ -83,7 +97,7 @@ export default function RootLayout({
     <html
       lang="id"
       suppressHydrationWarning
-      className={`${inter.variable} ${interLatinExt.variable} ${interVietnamese.variable} h-full antialiased`}
+      className={`${inter.variable} ${interLatinExt.variable} ${interVietnamese.variable} ${hurufJudul.variable} h-full antialiased`}
     >
       <body className="min-h-full font-sans">
         <Providers>{children}</Providers>

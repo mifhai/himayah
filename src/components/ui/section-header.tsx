@@ -27,14 +27,14 @@ export function SectionHeader({
       )}
     >
       <div className="min-w-0">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
+        <h2 className="judul flex items-center gap-2.5 text-2xl text-foreground">
           {title}
           {typeof count === "number" ? (
             <Badge variant="muted">{count}</Badge>
           ) : null}
         </h2>
         {description ? (
-          <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
+          <p className="mt-1.5 max-w-2xl text-sm text-pretty text-muted-foreground">{description}</p>
         ) : null}
       </div>
       {actions ? (

@@ -35,7 +35,8 @@ export function FilterSelect<T extends string>({
   allLabel,
   label,
   searchable = false,
-  className = "lg:w-[180px]",
+  // Di ponsel dua saringan sebaris.
+  className = "w-[calc(50%-0.375rem)] sm:w-48",
 }: FilterSelectProps<T>) {
   if (searchable) {
     return (
@@ -46,7 +47,7 @@ export function FilterSelect<T extends string>({
         label={label}
         searchPlaceholder={`Cari ${label.toLowerCase()}…`}
         emptyText={`${label} tidak ditemukan.`}
-        className={cn("w-full lg:shrink-0", className)}
+        className={cn("w-full sm:shrink-0", className)}
       />
     );
   }
@@ -56,7 +57,7 @@ export function FilterSelect<T extends string>({
       value={value}
       onValueChange={(next) => onChange(next as FilterValue<T>)}
     >
-      <SelectTrigger className={cn("w-full lg:shrink-0", className)} aria-label={label}>
+      <SelectTrigger className={cn("w-full sm:shrink-0", className)} aria-label={label}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

@@ -9,7 +9,8 @@ export const TYPABLE =
 const FOCUSABLE = `${TYPABLE}, input[type="radio"]:not([disabled]), input[type="checkbox"]:not([disabled]), button:not([disabled]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])`;
 
 /**
- * Menggulir isian ke tengah area form lalu menaruh fokus di kontrolnya. Kontrol yang tersembunyi
+ * Menggulir isian ke tengah area form lalu menaruh fokus di kontrolnya; isian yang tinggi, mis. daftar pilihan di
+ * ponsel, digulir ke awalnya supaya pertanyaan dan galatnya terlihat. Kontrol yang tersembunyi
  * menolak fokus, jadi dicoba berurutan sampai ada yang menerimanya. Mengembalikan salah bila isian itu
  * tidak punya kontrol yang bisa difokuskan (mis. pita penolakan atau isian berkas): menggulir sudah cukup.
  */
@@ -17,7 +18,7 @@ export function focusField(field: HTMLElement, { scroll = true }: { scroll?: boo
   const controls = field.matches(FOCUSABLE)
     ? [field]
     : [...field.querySelectorAll<HTMLElement>(FOCUSABLE)];
-  if (scroll) field.scrollIntoView?.({ block: "center" });
+  if (scroll) field.scrollIntoView?.({ block: field.offsetHeight > window.innerHeight * 0.6 ? "start" : "center" });
   for (const control of controls) {
     control.focus({ preventScroll: true });
     if (document.activeElement === control) return true;

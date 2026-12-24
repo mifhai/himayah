@@ -6,11 +6,11 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const tooltipContentVariants = cva(
-  "z-[200] overflow-hidden rounded-md px-3 py-1.5 text-xs animate-in fade-in-0 zoom-in-95",
+  "z-[200] overflow-hidden rounded-lg px-3 py-2 text-xs animate-pudar motion-reduce:animate-none",
   {
     variants: {
       tone: {
-        default: "bg-primary text-primary-foreground",
+        default: "bg-foreground text-background",
         /** Untuk keterangan hal yang belum lengkap, sewarna bagiannya */
         warning: "bg-warning-solid text-warning-solid-foreground",
       },

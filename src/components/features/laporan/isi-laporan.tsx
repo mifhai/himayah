@@ -1,4 +1,3 @@
-import { CommentIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { InfoRow } from "@/components/ui/info-row";
 import { formatDateId } from "@/lib/formatters";
@@ -21,8 +20,7 @@ export function TandaBahayaBadges({ kasus }: { kasus: Kasus }) {
 /** Kata-kata pelapor sendiri, tidak diringkas dan tidak ditafsirkan. */
 export function CeritaPelapor({ kasus }: { kasus: Kasus }) {
   return (
-    <blockquote className="whitespace-pre-line rounded-lg border-l-4 border-primary/40 bg-muted/40 px-4 py-3 text-sm leading-relaxed">
-      <CommentIcon size={16} className="mb-1 text-primary-600" aria-hidden />
+    <blockquote className="whitespace-pre-line rounded-2xl bg-muted px-5 py-4 text-base leading-relaxed text-pretty">
       {kasus.uraian || "Pelapor tidak menulis cerita."}
     </blockquote>
   );
@@ -37,7 +35,7 @@ export function IsiLaporan({ kasus, nama }: { kasus: Kasus; nama: boolean }) {
     nama ? kasus.korban.kelas : null,
   ].filter(Boolean);
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
       <InfoRow label="Diterima" value={formatDateId(kasus.diterimaAt, true)} helper={[SUMBER_LABEL[kasus.sumber], kasus.nomorAsal].filter(Boolean).join(" · ")} />
       <InfoRow label="Bentuk" value={teksBentuk(kasus)} />
       <InfoRow label="Korban" value={korban.join(", ").replace(/^./, (huruf) => huruf.toUpperCase())} />

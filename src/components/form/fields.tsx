@@ -458,7 +458,7 @@ export function RadioField<T extends string>({
   value: T | "";
   onChange: (value: T) => void;
   options: ChoiceOption<T>[];
-  layout?: "inline" | "stack";
+  layout?: "inline" | "stack" | "chips";
   /**
    * Untuk isian yang tidak wajib: pilihan bisa dikembalikan ke belum diisi lewat "Kosongkan
    * pilihan", karena radio yang sudah dipilih tidak bisa dilepas (FS-5).
@@ -517,10 +517,12 @@ export function CheckboxGroupField<T extends string>({
   hint,
   className,
   disabled,
+  layout,
 }: CommonFieldProps & {
   value: T[];
   onChange: (value: T[]) => void;
   options: ChoiceOption<T>[];
+  layout?: "stack" | "chips";
 }) {
   return (
     <Field id={id} label={label} required={required} error={error} hint={hint} className={className}>
@@ -529,6 +531,7 @@ export function CheckboxGroupField<T extends string>({
         onChange={onChange}
         options={options}
         disabled={disabled}
+        layout={layout}
         {...groupAria(id, error, hint, required)}
       />
     </Field>

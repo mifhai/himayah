@@ -45,6 +45,7 @@ import {
   PageHeader,
 } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
+import { TepiKubah } from "@/components/layout/tepi-kubah";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -81,7 +82,6 @@ import {
   FormDialogTabs,
   FormTabRequiredMark,
 } from "@/components/ui/form-dialog";
-import { GridPanel } from "@/components/ui/grid-panel";
 import { IconBox } from "@/components/ui/icon-box";
 import { InfoRow } from "@/components/ui/info-row";
 import { ImageLightbox } from "@/components/ui/image-lightbox";
@@ -109,6 +109,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PayungPanel } from "@/components/ui/payung-panel";
+import { PayungWaktu, type PayungNada } from "@/components/ui/payung-waktu";
 import { ReminderList } from "@/components/ui/reminder-list";
 import { StatCard, StatGrid } from "@/components/ui/stat-card";
 import { Stepper, type StepperStep } from "@/components/ui/stepper";
@@ -156,15 +158,15 @@ function Demo({
     <div
       id={demoId(name)}
       className={cn(
-        "min-w-0 scroll-mt-20 rounded-2xl border border-border/60 bg-card shadow-sm lg:scroll-mt-8",
+        "min-w-0 scroll-mt-20 rounded-2xl bg-card lg:scroll-mt-8",
         wide && "xl:col-span-2"
       )}
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-t-2xl border-b border-border/60 bg-muted/40 px-4 py-2.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-border px-5 py-3.5">
         <h2 className="text-sm font-semibold text-foreground">{name}</h2>
         <code className="text-2xs text-muted-foreground">{source}</code>
       </div>
-      <div className={cn("flex flex-wrap items-center gap-3 p-4", className)}>
+      <div className={cn("flex flex-wrap items-center gap-3 p-5", className)}>
         {children}
       </div>
     </div>
@@ -265,21 +267,22 @@ const TONE_MEANINGS = [
 ] as const;
 
 const TEXT_SIZES = [
-  { className: "text-2xs", label: "text-2xs · 11px, label kecil" },
-  { className: "text-xs", label: "text-xs · 12px, keterangan" },
-  { className: "text-sm", label: "text-sm · 14px, isi" },
-  { className: "text-base", label: "text-base · 16px, judul kartu" },
-  { className: "text-lg", label: "text-lg · 18px, angka statistik" },
-  { className: "text-xl", label: "text-xl · 20px, judul halaman" },
+  { className: "text-2xs", label: "text-2xs · 12px, label tersempit" },
+  { className: "text-xs", label: "text-xs · 13px, keterangan" },
+  { className: "text-sm", label: "text-sm · 15px, isi" },
+  { className: "text-base", label: "text-base · 16px, isi yang dibaca pelan" },
+  { className: "judul text-xl", label: "judul text-xl · 20px, judul kartu" },
+  { className: "judul text-2xl", label: "judul text-2xl · 24px, judul bagian dan dialog" },
+  { className: "judul text-5xl", label: "judul text-5xl · 48px" },
 ];
 
 const RADII = [
-  { className: "rounded-sm", label: "sm · 6px" },
-  { className: "rounded-md", label: "md · 8px" },
-  { className: "rounded-lg", label: "lg · 10px" },
-  { className: "rounded-xl", label: "xl · 12px" },
-  { className: "rounded-2xl", label: "2xl · 14px" },
-  { className: "rounded-3xl", label: "3xl · 16px" },
+  { className: "rounded-sm", label: "sm · 8px" },
+  { className: "rounded-md", label: "md · 12px" },
+  { className: "rounded-lg", label: "lg · 14px" },
+  { className: "rounded-xl", label: "xl · 16px" },
+  { className: "rounded-2xl", label: "2xl · 20px" },
+  { className: "rounded-3xl", label: "3xl · 28px" },
 ];
 
 export function TokenSection() {
@@ -345,9 +348,9 @@ export function TokenSection() {
           </div>
         ))}
         <p className="w-full text-xs text-muted-foreground">
-          Kontrol memakai <code>md</code>, kotak di dalam kartu <code>lg</code>,
-          tabel <code>xl</code>, kartu <code>2xl</code>, dan dialog{" "}
-          <code>3xl</code>.
+          Isian memakai <code>md</code>, pesan <code>xl</code>, kartu dan tabel{" "}
+          <code>2xl</code>, dialog dan lembar besar <code>3xl</code>. Tombol, lencana, dan
+          pilihan berbentuk pil memakai <code>full</code>.
         </p>
       </Demo>
     </div>
@@ -968,18 +971,15 @@ export function SurfaceSection() {
       >
         <PageHeader title="Judul halaman" breadcrumbs={SAMPLE_BREADCRUMBS} />
       </Demo>
-      <Demo
-        name="GridPanel"
-        source="@/components/ui/grid-panel"
-        wide
-        className="block"
-      >
-        <GridPanel compact className="rounded-lg p-6">
-          <p className="relative text-lg font-semibold text-foreground">Kepala halaman</p>
-          <p className="relative mt-1 text-sm text-foreground/75">
-            Panel hijau untuk kepala halaman dan panel login.
-          </p>
-        </GridPanel>
+      <Demo name="Bidang kubah" source="@/components/layout/tepi-kubah" wide className="block">
+        <div className="rounded-t-2xl bg-kubah p-6 text-kubah-teks">
+          <p className="judul text-2xl">Kepala halaman</p>
+          <p className="mt-2 text-sm text-kubah-lembut">Bidang gelap `bg-kubah` untuk kepala halaman pelapor dan kasus.</p>
+          <Button variant="kubah" className="mt-4">
+            Tombol kubah
+          </Button>
+        </div>
+        <TepiKubah />
       </Demo>
     </div>
   );
@@ -1385,11 +1385,7 @@ export function DataSection() {
         </div>
       </Demo>
       <Demo name="Tabs: pil sebagai tautan" source="@/components/ui/tabs-variants" className="block">
-        <GridPanel compact className="rounded-lg p-6">
-          <nav
-            aria-label="Contoh tautan antarhalaman"
-            className={cn(tabsListVariants({ variant: "pill" }), "relative")}
-          >
+          <nav aria-label="Contoh tautan antarhalaman" className={tabsListVariants({ variant: "pill" })}>
             {PILL_LINKS.map((link) => (
               <a
                 key={link.id}
@@ -1406,7 +1402,6 @@ export function DataSection() {
               </a>
             ))}
           </nav>
-        </GridPanel>
       </Demo>
       <Demo name="Stepper: bisa diklik" source="@/components/ui/stepper" className="block">
         <Stepper
@@ -1419,12 +1414,40 @@ export function DataSection() {
       <Demo name="Stepper: status langkah" source="@/components/ui/stepper" className="block">
         <Stepper label="Contoh status langkah" steps={STEPPER_STATES} active="active" />
       </Demo>
+      <Demo name="Stepper: tepi bidang gelap" source="@/components/ui/stepper" className="block">
+        <div className="h-10 rounded-t-2xl bg-kubah" />
+        <Stepper label="Contoh tepi bidang gelap" variant="kubah" steps={STEPPER_STATES} active="active" className="-mt-px" />
+      </Demo>
+      <Demo name="PayungWaktu" source="@/components/ui/payung-waktu">
+        {PAYUNG_NADA.map((item) => (
+          <div key={item.nada} className="flex w-full items-center gap-4 sm:w-[calc(50%-0.375rem)]">
+            <PayungWaktu nada={item.nada} sisa={item.sisa} />
+            <span className="text-sm">
+              <code>{item.nada}</code> <span className="text-muted-foreground">{item.arti}</span>
+            </span>
+          </div>
+        ))}
+      </Demo>
+      <Demo name="PayungPanel" source="@/components/ui/payung-panel">
+        <PayungPanel isi={[1, 1, 0, 1, 1, 0]} nada="segera" ukuran="lg" />
+        <PayungPanel isi={[0.8, 0.6, 0.8, 0.6, 0.6, 0.4]} jenjang={5} ukuran="lg" />
+        <p className="min-w-40 flex-1 text-sm text-muted-foreground">Satu panel untuk satu butir. Yang belum terpenuhi berlubang.</p>
+      </Demo>
       <Demo name="Timeline" source="@/components/ui/timeline" className="block">
         <Timeline items={TIMELINE_SAMPLE} />
       </Demo>
     </div>
   );
 }
+
+const PAYUNG_NADA: { nada: PayungNada; sisa?: number; arti: string }[] = [
+  { nada: "tenang", sisa: 0.7, arti: "masih longgar" },
+  { nada: "segera", sisa: 0.18, arti: "hampir habis" },
+  { nada: "lewat", arti: "melewati batas" },
+  { nada: "selesai", arti: "sudah dikerjakan" },
+  { nada: "kosong", arti: "belum dimulai" },
+  { nada: "berlubang", sisa: 0.88, arti: "ketepatan di bawah target" },
+];
 
 const RICH_TEXT_SAMPLE =
   '<h2>Pengumuman pendataan</h2><p>Lembaga <strong>wajib</strong> melengkapi data sebelum akhir semester. Baca <a href="https://himayah.example">panduan pengisian</a>.</p><ul><li>Profil lembaga</li><li>Data santri dan ustadz</li></ul><blockquote><p>Data harus sesuai dokumen.</p></blockquote><figure class="table"><table><thead><tr><th>Tahap</th><th>Tanggal</th></tr></thead><tbody><tr><td>Pengisian</td><td>1 Juli</td></tr><tr><td>Validasi</td><td>15 Juli</td></tr></tbody></table></figure>';

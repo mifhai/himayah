@@ -50,69 +50,45 @@ export function StatCard({
     <Wrapper
       {...(onClick ? { type: "button" as const, onClick, "aria-pressed": active } : {})}
       className={cn(
-        "flex w-full min-w-0 flex-col gap-3 rounded-2xl border border-border/50 bg-card p-3 text-left sm:p-4",
+        "flex w-full min-w-0 flex-col gap-4 rounded-2xl bg-card p-4 text-left sm:p-5",
         onClick &&
-          "cursor-pointer transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        active && "border-primary bg-primary-50/50 hover:border-primary",
+          "cursor-pointer ring-2 ring-transparent transition-shadow ring-inset hover:ring-foreground/25 focus-visible:outline-none focus-visible:ring-ring",
+        active && "ring-foreground hover:ring-foreground",
         className
       )}
     >
-      <div className="flex w-full items-start justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex w-full flex-1 flex-col">
+        <div className="flex items-start justify-between gap-3">
           {/* Boleh dua baris: di ponsel kartunya selebar setengah layar, dan label yang dipotong
               ("Tanpa Verifikasi Dua L…") tidak bisa dibaca utuh karena layar sentuh tanpa sorot. */}
-          <p className="line-clamp-2 text-xs text-muted-foreground" title={label}>
+          <p className="line-clamp-2 text-sm text-muted-foreground" title={label}>
             {label}
           </p>
-          {loading ? (
-            <Skeleton className={cn("w-20", valueSize === "lg" ? "my-1 h-5" : "my-0.5 h-4")} />
-          ) : (
-            <p
-              className={cn(
-                "font-semibold tabular-nums",
-                valueSize === "lg" ? "text-lg" : "text-sm"
-              )}
-            >
-              {typeof value === "number" ? formatNumber(value) : value}
-            </p>
-          )}
-          {helper ? (
-            <p className="text-xs text-muted-foreground">{helper}</p>
-          ) : null}
-          {onClick ? (
-            <p className="mt-0.5 text-xs font-medium text-primary-700">
-              {active ? "Tampilkan semua" : "Tampilkan"}
-            </p>
-          ) : null}
+          {icon ? <IconBox icon={icon} tone={tone} size="sm" className="hidden sm:flex" /> : null}
         </div>
-        {icon ? (
-          <IconBox icon={icon} tone={tone} size="lg" className="hidden sm:flex" />
+        {loading ? (
+          <Skeleton className={cn("w-20", valueSize === "lg" ? "my-2 h-9" : "my-1 h-5")} />
+        ) : (
+          <p className={cn("tabular-nums", valueSize === "lg" ? "judul mt-1 text-4xl" : "mt-1 text-base font-semibold")}>
+            {typeof value === "number" ? formatNumber(value) : value}
+          </p>
+        )}
+        {helper ? <p className="mt-2 text-xs text-pretty text-muted-foreground">{helper}</p> : null}
+        {onClick ? (
+          <p className="mt-2 text-xs font-semibold text-primary">{active ? "Tampilkan semua" : "Tampilkan"}</p>
         ) : null}
       </div>
       {breakdown && breakdown.length > 0 ? (
-        <div className="mt-auto space-y-3">
-          <div
-            className="mx-auto h-px w-full bg-gradient-to-l from-transparent via-border to-transparent"
-            aria-hidden
-          />
-          <div className="flex w-full gap-2 text-center text-xs">
-            {breakdown.map((item) => (
-              <div
-                key={item.label}
-                className="flex min-w-0 flex-1 flex-col items-center"
-              >
-                <span className="truncate text-muted-foreground">{item.label}</span>
-                {loading ? (
-                  <Skeleton className="my-0.5 h-3 w-8" />
-                ) : (
-                  <span className="font-medium tabular-nums text-foreground">
-                    {formatNumber(item.value)}
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
+        <dl className="flex w-full gap-6 border-t border-border pt-3 text-xs">
+          {breakdown.map((item) => (
+            <div key={item.label} className="min-w-0">
+              <dt className="truncate text-muted-foreground">{item.label}</dt>
+              <dd className="font-semibold tabular-nums text-foreground">
+                {loading ? <Skeleton className="my-0.5 h-3 w-8" /> : formatNumber(item.value)}
+              </dd>
+            </div>
+          ))}
+        </dl>
       ) : null}
     </Wrapper>
   );

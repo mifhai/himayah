@@ -9,7 +9,7 @@ export interface EmptyStateProps {
   children?: React.ReactNode;
   /** Tombol atau tautan lanjutan */
   action?: React.ReactNode;
-  /** Bingkai putus-putus untuk area kosong yang berdiri sendiri */
+  /** Lembar sendiri, untuk area kosong yang tidak berada di dalam kartu */
   framed?: boolean;
   className?: string;
 }
@@ -28,17 +28,17 @@ export function EmptyState({
       className={cn(
         "flex flex-col items-center gap-3 text-center",
         framed
-          ? "rounded-2xl border border-dashed border-border bg-card p-8"
+          ? "rounded-2xl bg-card p-8 sm:p-12"
           : "py-8",
         className
       )}
     >
       {icon ? <IconBox icon={icon} tone="muted" size="xl" /> : null}
       {title || children ? (
-        <div className="space-y-1">
-          {title ? <p className="font-medium">{title}</p> : null}
+        <div className="space-y-2">
+          {title ? <p className="judul text-xl tracking-[-0.025em]">{title}</p> : null}
           {children ? (
-            <p className="max-w-md text-sm text-muted-foreground">{children}</p>
+            <p className="mx-auto max-w-md text-sm text-pretty text-muted-foreground">{children}</p>
           ) : null}
         </div>
       ) : null}

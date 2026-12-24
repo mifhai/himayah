@@ -1,7 +1,7 @@
 /*
- * Halaman publik pelapor: `/lapor`, `/lapor/tablet`, dan `/lacak`. Pengguna utamanya santri 7–18 tahun,
- * jadi huruf isian paling kecil 17 px (Safari di iPhone memperbesar halaman bila huruf isian di bawah 16 px) dan mode
- * tablet membesarkan semua ukuran. Warna tetap dari token aplikasi; berkas ini hanya mengatur ukuran.
+ * Halaman publik pelapor: `/lapor`, `/lapor/tablet`, dan `/lacak`. Pengguna utamanya santri 7–18 tahun, jadi huruf
+ * isian paling kecil 17 px (Safari di iPhone memperbesar halaman bila huruf isian di bawah 16 px) dan mode tablet
+ * membesarkan semua ukuran. Warna tetap dari token aplikasi.
  */
 
 /* ---------- Mode tablet bersama ---------- */
@@ -26,61 +26,81 @@
   user-select: text;
 }
 
-/* ---------- Logo di bilah atas ---------- */
-
-/* Menggantikan tinggi bawaan `LandingLogo` (`h-10`). */
-.brandBar .brandLogo {
-  height: 2rem;
+/* Gambar santri di bawah payung. Tepinya dipudarkan supaya hujan dan genangannya tidak terpotong lurus. */
+.teduh {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(0deg, transparent, #000 12%);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(0deg, transparent, #000 12%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 
 /* ---------- Isian ---------- */
 
-/* `Input` dan `Textarea` dari ui berhuruf 14 px dan setinggi 36 px; di halaman anak dibesarkan. */
+/* `Input` dan `Textarea` dari ui berhuruf 15 px dan setinggi 40 px; di halaman anak dibesarkan. */
 .kidField :is(input, textarea) {
   font-size: 1.0625rem;
   line-height: 1.5;
 }
 
 .kidField input {
-  height: 3rem;
-  padding-inline: 0.875rem;
+  height: 3.5rem;
+  padding-inline: 1.125rem;
+  border-radius: 1rem;
 }
 
 .kidField textarea {
-  padding: 0.75rem 0.875rem;
+  padding: 1rem 1.125rem;
+  border-radius: 1.25rem;
 }
 
 /* Isian kode lacak: huruf besar berjarak, mudah dicocokkan dengan kode yang diingat. */
 .codeField input {
-  height: 3.5rem;
-  font-size: 1.375rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  height: 5rem;
+  padding-inline: 1.5rem;
+  border-radius: 1.5rem;
+  font-family: var(--font-himayah-judul), var(--font-inter), system-ui, sans-serif;
+  font-size: clamp(1.5rem, 7vw, 2.25rem);
+  font-weight: 660;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
 .codeField input::placeholder {
-  font-weight: 400;
-  letter-spacing: 0.04em;
+  letter-spacing: -0.02em;
   text-transform: none;
 }
 
 /* ---------- Kode lacak ---------- */
 
-.kode {
-  font-size: clamp(2rem, 10vw, 3rem);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: 0.06em;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+/* Karcis kode: lembar kertas bertepi payung di atas dan di bawah. */
+.karcis {
+  --lebar: 1.25rem;
+  --separuh: calc(var(--lebar) / 2);
+  position: relative;
+  margin-block: var(--separuh);
+  background: var(--depan-kertas);
 }
 
-/* ---------- Hitung mundur ---------- */
+.karcis::before,
+.karcis::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: var(--separuh);
+}
 
-.countdown {
-  font-size: 4.5rem;
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+.karcis::before {
+  bottom: calc(100% - 1px);
+  background: radial-gradient(circle at 50% 100%, var(--depan-kertas) calc(var(--separuh) - 0.5px), transparent var(--separuh)) 50% 100% / var(--lebar) 100%;
+}
+
+.karcis::after {
+  top: calc(100% - 1px);
+  background: radial-gradient(circle at 50% 0, var(--depan-kertas) calc(var(--separuh) - 0.5px), transparent var(--separuh)) 50% 0 / var(--lebar) 100%;
+}
+
+.kode {
+  font-size: clamp(2.25rem, 11vw, 4.25rem);
+  overflow-wrap: anywhere;
 }

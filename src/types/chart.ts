@@ -5,7 +5,9 @@ export interface ChartDataPoint {
   value: number;
   /** Warna yang menyatakan keadaan */
   tone?: ChartTone;
-  [key: string]: string | number | undefined;
+  /** Periodenya belum selesai, mis. bulan berjalan */
+  partial?: boolean;
+  [key: string]: string | number | boolean | undefined;
 }
 
 /** Satu nilai per provinsi untuk peta Indonesia. */

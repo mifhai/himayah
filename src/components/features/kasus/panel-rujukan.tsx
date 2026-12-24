@@ -86,7 +86,6 @@ export function PanelRujukan({ kasus, akses, user }: { kasus: Kasus; akses: Akse
   return (
     <Card>
       <CardHeading
-        icon={LinkIcon}
         title="Rujukan"
         description="Penerima bekerja di sistemnya sendiri. Di sini cukup status dan nomornya."
         actions={
@@ -102,7 +101,7 @@ export function PanelRujukan({ kasus, akses, user }: { kasus: Kasus; akses: Akse
                 setMenambah(true);
               }}
             >
-              <PlusIcon size={16} />
+              <PlusIcon size={18} />
               Tambah rujukan
             </Button>
           ) : null
@@ -113,20 +112,20 @@ export function PanelRujukan({ kasus, akses, user }: { kasus: Kasus; akses: Akse
           <Alert
             tone="danger"
             title={`Belum dirujuk ke ${kurang.map((id) => (id === "uptd" ? "UPTD PPA" : "polisi")).join(" dan ")}`}
-            description="Dugaan pidana dirujuk paling lambat 3 × 24 jam sejak laporan diterima. Tahap Nilai tidak bisa selesai sebelum ini dicatat."
+            description="Dugaan pidana dirujuk paling lambat 3&nbsp;×&nbsp;24&nbsp;jam sejak laporan diterima. Tahap Nilai tidak bisa selesai sebelum ini dicatat."
           />
         ) : null}
         {kasus.rujukan.length ? (
-          <ul className="divide-y divide-border/60">
+          <ul className="divide-y divide-border border-t border-border">
             {kasus.rujukan.map((rujukan) => {
               const status = RUJUKAN_STATUS_LABEL[rujukan.status];
               const lanjut = LANJUT[rujukan.status];
               return (
-                <li key={rujukan.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+                <li key={rujukan.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                   <div className="min-w-0 space-y-0.5">
-                    <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                    <p className="flex flex-wrap items-center gap-2.5 text-base font-semibold">
                       {rujukan.nama}
-                      <Badge variant={status.tone} size="sm">{status.label}</Badge>
+                      <Badge variant={status.tone}>{status.label}</Badge>
                     </p>
                     <Muted>
                       {[`Dikirim ${formatDateId(rujukan.dikirimAt, true)}`, rujukan.nomor ? `${namaNomor(rujukan.layanan)} ${rujukan.nomor}` : null, rujukan.petugas].filter(Boolean).join(" · ")}
@@ -135,7 +134,7 @@ export function PanelRujukan({ kasus, akses, user }: { kasus: Kasus; akses: Akse
                   {ubah && lanjut ? (
                     <Button
                       type="button"
-                      size="xs"
+                      size="sm"
                       variant={rujukan.status === "dikirim" ? "default" : "outline"}
                       onClick={() => {
                         if (rujukan.status !== "dikirim") {

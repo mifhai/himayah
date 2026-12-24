@@ -1,93 +1,73 @@
-"use client";
-
-import type { EChartsOption } from "echarts";
-import { chartTheme } from "@/lib/chart-theme";
-import { BaseChart } from "@/components/charts/base-chart";
 import { ChartDataTable } from "@/components/charts/chart-data-table";
-import { useChartColors } from "@/components/charts/use-chart-colors";
+import { formatNumber } from "@/lib/formatters";
 import type { ChartDataPoint } from "@/types/chart";
-
-/** Nama panjang dipotong di sumbu supaya batang tidak terdesak, dan tetap utuh di tooltip. */
-const MAX_LABEL_WIDTH = 150;
-const LABEL_CHAR_WIDTH = 7;
+import { cn } from "@/lib/utils";
 
 interface BarChartProps {
-  title: string;
   data: ChartDataPoint[];
   horizontal?: boolean;
-  ariaLabel?: string;
+  /** Nama grafik bagi pembaca layar; tabel padanannya memakai nama yang sama */
+  ariaLabel: string;
 }
 
-export function BarChart({
-  title,
-  data,
-  horizontal = false,
-  ariaLabel,
-}: BarChartProps) {
-  const colors = useChartColors();
-  const categoryAxis = {
-    type: "category" as const,
-    data: data.map((d) => d.name),
-    axisLine: { lineStyle: { color: "#E2E8F0" } },
-  };
-  // Semua grafik batang berisi hitungan, jadi sumbunya tidak perlu pecahan.
-  const valueAxis = {
-    type: "value" as const,
-    minInterval: 1,
-    splitLine: { lineStyle: { color: "#F1F5F9" } },
-  };
+/** Warna batang: satu ukuran satu warna, kecuali datanya menyatakan keadaan lewat `tone`. */
+const TONE: Partial<Record<NonNullable<ChartDataPoint["tone"]>, string>> = {
+  warning: "bg-payung-emas",
+  severe: "bg-severe",
+  danger: "bg-payung-koral",
+  critical: "bg-danger",
+  done: "bg-done",
+  neutral: "bg-input",
+};
 
-  // Lebar dihitung sendiri, karena pengukuran ECharts tidak mengenal font var(--font-inter).
-  const labelWidth = Math.min(
-    MAX_LABEL_WIDTH,
-    Math.max(0, ...data.map((d) => d.name.length)) * LABEL_CHAR_WIDTH
-  );
+/** Periode yang belum selesai digambar bergaris, supaya batang pendeknya tidak terbaca sebagai penurunan. */
+const PARTIAL = "bg-primary-100 bg-[repeating-linear-gradient(135deg,var(--primary)_0_3px,transparent_3px_7px)]";
 
-  // Tanpa judul, ruang di atasnya tidak disisakan: judulnya sudah ada di kepala kartu.
-  const grid = title ? chartTheme.grid : { ...chartTheme.grid, top: 12 };
+const fill = (item: ChartDataPoint) => (item.partial ? PARTIAL : ((item.tone && TONE[item.tone]) ?? "bg-primary"));
 
-  const option: EChartsOption = {
-    ...chartTheme,
-    title: { text: title, left: 0, top: 0 },
-    ...(horizontal
-      ? {
-          grid: { ...grid, left: labelWidth + 20, containLabel: false },
-          // Baris pertama data tampil paling atas dan semua labelnya terbaca.
-          yAxis: {
-            ...categoryAxis,
-            inverse: true,
-            axisLabel: { interval: 0, width: labelWidth, overflow: "truncate" },
-          },
-          // Angka tiga digit berimpitan di layar HP kalau garis bantunya terlalu rapat.
-          xAxis: { ...valueAxis, splitNumber: 4 },
-        }
-      : {
-          grid,
-          xAxis: {
-            ...categoryAxis,
-            axisLabel: { interval: 0, rotate: data.length > 6 ? 30 : 0 },
-          },
-          yAxis: valueAxis,
-        }),
-    series: [
-      {
-        type: "bar",
-        data: data.map((d) => ({
-          value: d.value,
-          itemStyle: { color: d.tone ? colors.tone[d.tone] : colors.series },
-        })),
-        itemStyle: {
-          borderRadius: horizontal ? [0, 6, 6, 0] : [6, 6, 0, 0],
-        },
-      },
-    ],
-    tooltip: { trigger: "axis" },
-  };
+/**
+ * Grafik batang untuk daftar pendek. Nilainya ditulis di ujung tiap batang, jadi tidak perlu sumbu angka, dan tabel
+ * padanannya terbaca pembaca layar. Digambar dengan HTML biasa supaya halamannya tidak memuat pustaka grafik.
+ */
+export function BarChart({ data, horizontal = false, ariaLabel }: BarChartProps) {
+  const max = Math.max(1, ...data.map((item) => item.value));
 
   return (
-    <>
-      <BaseChart option={option} ariaLabel={ariaLabel ?? title} />
-      <ChartDataTable caption={ariaLabel ?? title} data={data} />
-    </>
+    <figure className="flex flex-1 flex-col">
+      {horizontal ? (
+        <div aria-hidden className="grid grid-cols-[max-content_minmax(0,1fr)] items-stretch gap-x-4 text-sm">
+          {data.map((item) => (
+            <div key={item.name} className="group contents">
+              <span className="flex max-w-40 items-center text-pretty">{item.name}</span>
+              <span className="flex items-center gap-2.5 border-l border-input py-2">
+                <span
+                  className={cn("h-6 min-w-1 rounded-r-[4px] transition-opacity group-hover:opacity-80", fill(item))}
+                  style={{ width: `calc((100% - 3rem) * ${item.value / max})` }}
+                />
+                <span className="font-semibold">{formatNumber(item.value)}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div aria-hidden className="flex flex-1 text-sm">
+          {data.map((item) => (
+            <div key={item.name} className="group flex min-w-0 flex-1 flex-col">
+              {/* Sisa tinggi dan tinggi batang berbagi ruang menurut angkanya, jadi grafiknya bisa mengisi kartu setinggi apa pun. */}
+              <span className="flex min-h-52 flex-1 flex-col items-center border-b border-input">
+                <span className="basis-0" style={{ flexGrow: max - item.value }} />
+                <span className="mb-1.5 font-semibold">{formatNumber(item.value)}</span>
+                <span
+                  className={cn("w-6 basis-0 rounded-t-[4px] transition-opacity group-hover:opacity-80", fill(item))}
+                  style={{ flexGrow: item.value }}
+                />
+              </span>
+              <span className="mt-2 flex justify-center text-xs leading-snug whitespace-nowrap text-muted-foreground">{item.name}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      <ChartDataTable caption={ariaLabel} data={data} />
+    </figure>
   );
 }

@@ -72,12 +72,34 @@ export function formatPercent(value: NumericValue): string {
  */
 export const TIME_ZONE = "Asia/Jakarta";
 
-/** Jam saja, untuk daftar yang sudah dikelompokkan per tanggal, mis. "10.30 WIB". */
-export function formatTimeId(iso: string | null | undefined): string {
+/** Hari dan tanggal lengkap, mis. "Rabu, 9 Desember 2026". */
+export function formatDayId(iso: string | null | undefined): string {
   if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
-  return `${new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE }).format(date)} WIB`;
+  return new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TIME_ZONE }).format(date);
+}
+
+/** Tanggal pendek tanpa tahun untuk tempat sempit, mis. "3 Des". */
+export function formatShortDateId(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: TIME_ZONE }).format(date);
+}
+
+/** Jam dan menit tanpa zona waktu, untuk kolom jam yang keterangannya sudah ada, mis. "10.30". */
+export function formatClockId(iso: string | null | undefined): string {
+  if (!iso) return EMPTY;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return EMPTY;
+  return new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE }).format(date);
+}
+
+/** Jam saja, untuk daftar yang sudah dikelompokkan per tanggal, mis. "10.30 WIB". "WIB" tidak pernah pindah baris sendirian. */
+export function formatTimeId(iso: string | null | undefined): string {
+  const clock = formatClockId(iso);
+  return clock === EMPTY ? EMPTY : `${clock}\u00a0WIB`;
 }
 
 export function formatDateId(

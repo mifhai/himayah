@@ -6,5 +6,9 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <DashboardShell headerActions={<PrototypeSwitcher />}>{children}</DashboardShell>;
+  return (
+    <DashboardShell headerActions={<PrototypeSwitcher variant="kepala" />} sidebarActions={<PrototypeSwitcher variant="samping" />}>
+      {children}
+    </DashboardShell>
+  );
 }

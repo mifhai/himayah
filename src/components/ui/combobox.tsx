@@ -113,7 +113,7 @@ export function Combobox<T extends string>(props: ComboboxProps<T>) {
         /* Tombol memenuhi kotak di belakang chip, supaya tombol hapus tidak bersarang di dalamnya. */
         <div
           className={cn(
-            "relative flex min-h-9 w-full flex-wrap items-center gap-1 rounded-md border border-border bg-card py-1 pl-1.5 pr-8 text-sm text-foreground",
+            "relative flex min-h-10 w-full flex-wrap items-center gap-1 rounded-md border border-input bg-card py-1 pl-1.5 pr-8 text-sm text-foreground",
             disabled && "opacity-50",
             className
           )}
@@ -161,7 +161,7 @@ export function Combobox<T extends string>(props: ComboboxProps<T>) {
 
           <ChevronDownIcon
             size={16}
-            className="pointer-events-none absolute right-3 top-[9px] opacity-50"
+            className="pointer-events-none absolute right-3.5 top-[11px] text-muted-foreground"
           />
         </div>
       ) : canClear ? (
@@ -182,7 +182,7 @@ export function Combobox<T extends string>(props: ComboboxProps<T>) {
               className={cn(selectTriggerClass, "[&>span]:pr-8")}
             >
               <span>{selectedOptions[0]?.label ?? placeholder}</span>
-              <ChevronDownIcon size={16} className="opacity-50" />
+              <ChevronDownIcon size={18} className="shrink-0 text-muted-foreground" />
             </button>
           </PopoverTrigger>
           <button
@@ -210,7 +210,7 @@ export function Combobox<T extends string>(props: ComboboxProps<T>) {
             className={cn(selectTriggerClass, className)}
           >
             <span>{selectedOptions[0]?.label ?? placeholder}</span>
-            <ChevronDownIcon size={16} className="opacity-50" />
+            <ChevronDownIcon size={18} className="shrink-0 text-muted-foreground" />
           </button>
         </PopoverTrigger>
       )}
@@ -221,15 +221,15 @@ export function Combobox<T extends string>(props: ComboboxProps<T>) {
       >
         <Command defaultValue={selectedValues[0]} filter={filterByLabel}>
           <div className="flex items-center gap-2 border-b border-border px-3">
-            <SearchIcon size={16} className="shrink-0 opacity-50" />
+            <SearchIcon size={18} className="shrink-0 text-muted-foreground" />
             <Command.Input
               placeholder={searchPlaceholder}
-              className="h-9 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+              className="h-11 w-full bg-transparent text-base outline-none sm:text-sm placeholder:text-muted-foreground"
             />
           </div>
           <Command.List
             aria-multiselectable={props.multiple || undefined}
-            className="max-h-64 overflow-y-auto p-1"
+            className="max-h-72 overflow-y-auto p-1.5"
           >
             <Command.Empty className="px-2 py-6 text-center text-sm text-muted-foreground">
               {emptyText}
@@ -240,11 +240,11 @@ export function Combobox<T extends string>(props: ComboboxProps<T>) {
                 value={option.value}
                 keywords={[`${option.label} ${option.keywords ?? ""}`]}
                 onSelect={() => select(option.value)}
-                className="relative flex cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground"
+                className="relative flex cursor-default select-none items-center rounded-sm py-2 pl-3 pr-9 text-sm outline-none data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground"
               >
                 {option.label}
                 {selectedValues.includes(option.value) ? (
-                  <CheckIcon size={16} className="absolute right-2" />
+                  <CheckIcon size={16} className="absolute right-3 text-primary" />
                 ) : null}
               </Command.Item>
             ))}

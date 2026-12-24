@@ -1,173 +1,121 @@
 /*
- * Halaman masuk HIMAYAH. Akarnya `.root` dari landing.module.css (lewat LandingMotionRoot), jadi token
- * `--landing-*`, huruf judul, cincin fokus, dan aturan tanpa gerak sama dengan landing page.
- * Di bawah 1024px panel hijau menjadi pita di atas form; mulai 1024px keduanya berdampingan.
+ * Halaman masuk. Akarnya `HalamanDepanRoot`, jadi kanvas payung, tombol jeda, cincin fokus, dan aturan tanpa gerak sama
+ * dengan halaman depan. Di bawah 60rem payungnya di atas dan formulirnya di lembar kertas; mulai 60rem keduanya
+ * berdampingan di malam yang sama. Batas 60rem sama dengan `WIDE_QUERY` di payung/stage.ts.
  */
 
 .page {
+  --latar-masuk: var(--depan-malam);
+  --teks: var(--depan-krem);
+  --fokus: var(--depan-kuning);
   display: flex;
   flex-direction: column;
   min-height: 100svh;
+  background: var(--latar-masuk);
 }
 
-/* ---------- Panel ---------- */
-
-.panel {
-  --emphasis-color: var(--landing-gold);
-  --focus-ring: var(--landing-gold);
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  /* Di layar pendek pita ini mengecil supaya isian tetap terlihat tanpa menggulir. */
-  height: min(21rem, 42svh);
-  overflow: hidden;
-  background: var(--landing-deep);
-  color: var(--landing-on-deep);
+:global(body):has(.page) {
+  background: var(--depan-malam);
 }
 
-.panelSky {
+.header {
   position: absolute;
-  inset: 0;
-  z-index: -3;
-  background:
-    radial-gradient(60% 50% at 50% 42%, color-mix(in oklab, var(--landing-gold) 14%, transparent), transparent 70%),
-    radial-gradient(90% 60% at 50% 112%, color-mix(in oklab, var(--landing-green) 34%, transparent), transparent 72%),
-    linear-gradient(
-      180deg,
-      var(--landing-deep) 0%,
-      color-mix(in oklab, var(--landing-deep) 84%, var(--landing-green)) 100%
-    );
-}
-
-.panelLattice {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  color: var(--landing-gold);
-  opacity: 0.08;
-  -webkit-mask-image: radial-gradient(60% 60% at 50% 42%, #000, transparent 75%);
-  mask-image: radial-gradient(60% 60% at 50% 42%, #000, transparent 75%);
-}
-
-.panelCanvas {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-/* Tingginya sama dengan `BAR_HEIGHT` di login-symbol.tsx, supaya simbol di ponsel mulai di bawahnya. */
-.panelBar {
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  height: 4.5rem;
-  padding: 0 1.25rem;
+  padding: clamp(1rem, 2.4vw, 2rem) var(--tepi) 0;
 }
 
-/* Ukurannya sama dengan logo kepala landing page (`.brandLogo`). */
-.panelLogo {
-  height: min(2.375rem, 10.2vw);
+.brand {
+  display: inline-flex;
+  border-radius: 0.5rem;
 }
 
-.panelCopy {
+.logo {
+  height: clamp(2rem, 1.7rem + 0.9vw, 2.625rem);
+}
+
+/* Di ponsel payungnya cukup kecil supaya kedua isian terlihat di atas bilah nomor tanpa menggulir. */
+.window {
+  position: relative;
+  flex: none;
+  height: min(20rem, 37svh);
+}
+
+.window img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Di ponsel jamnya tidak ditulis: ruangnya untuk formulir. */
+.clock {
   display: none;
 }
 
-.statement {
-  max-width: 30rem;
-  margin-top: 1.25rem;
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 3.2vw, 3.25rem);
-  line-height: 1.04;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-
-/* ---------- Lembar form ---------- */
-
-/* Di ponsel lembar ini menutup 1,75rem terbawah pita panel (`SHEET_OVERLAP` di login-symbol.tsx). */
 .sheet {
+  --gelombang: 1.5rem;
+  --separuh: calc(var(--gelombang) / 2);
+  --teks: var(--depan-tinta);
+  --teks-lembut: var(--depan-tinta-lembut);
+  --fokus: var(--depan-tinta);
   position: relative;
-  z-index: 1;
-  display: flex;
+  z-index: 2;
   flex: 1;
-  flex-direction: column;
-  margin-top: -1.75rem;
-  border-radius: 1.75rem 1.75rem 0 0;
-  background: var(--landing-paper);
-}
-
-.sheetMain {
-  display: flex;
-  flex-direction: column;
   width: 100%;
-  max-width: 26rem;
-  margin: 0 auto;
-  padding: 1.75rem 1.25rem 2.5rem;
+  padding: 1.75rem var(--tepi) calc(var(--bilah) + 2rem);
+  background: var(--depan-kertas);
+  color: var(--teks);
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 0.5rem;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--landing-ink-soft);
-  transition: color 0.3s;
-}
-
-.back:hover {
-  color: var(--landing-ink);
+.sheet::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 1px);
+  left: 0;
+  height: var(--separuh);
+  background: radial-gradient(circle at 50% 100%, var(--depan-kertas) calc(var(--separuh) - 0.5px), transparent var(--separuh)) 50% 100% / var(--gelombang) 100%;
 }
 
 .title {
-  margin-top: 1.75rem;
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 9vw, 3.25rem);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.015em;
+  font-family: var(--judul);
+  font-size: clamp(3.5rem, 2.6rem + 4.4vw, 7.5rem);
+  font-weight: 660;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
 }
 
 .intro {
-  margin-top: 0.875rem;
-  font-size: 1rem;
-  line-height: 1.6;
-  color: var(--landing-ink-soft);
-  text-wrap: pretty;
+  margin-top: 0.75rem;
+  font-size: clamp(1.0625rem, 1rem + 0.36vw, 1.375rem);
+  line-height: 1.45;
+  letter-spacing: -0.011em;
+  color: var(--teks-lembut);
+  text-wrap: balance;
 }
 
-/*
- * Isian dari form kit memakai token aplikasi (`--card`, `--border`, dan seterusnya). Di halaman ini
- * tokennya diganti palet landing, sama seperti `.brand-panel` di globals.css, jadi komponennya sendiri
- * tidak diubah.
- */
 .form {
-  --card: #fffdf8;
-  --foreground: var(--landing-ink);
-  --muted-foreground: var(--landing-ink-soft);
-  --border: color-mix(in oklab, var(--landing-ink) 22%, transparent);
-  --ring: var(--landing-gold-strong);
-  margin-top: 2rem;
+  width: 100%;
+  max-width: 28rem;
+  margin-top: 1.75rem;
 }
 
-:global(.dark) .form {
-  --card: var(--landing-cream);
-}
-
-/* Isian dan tombol tampilkan kata sandi sudah bercincin fokus dari form kit (`--ring`), jadi garis fokus
-   landing (`.root :focus-visible`) tidak perlu ikut. */
-.form :is(input, button[type="button"]):focus-visible {
+/* Isian dari form kit sudah bercincin fokus sendiri. */
+.form :is(input, button[aria-pressed]):focus-visible {
   outline: none;
+}
+
+.form input {
+  height: 3.25rem;
+  font-size: 1.0625rem;
 }
 
 .submit {
@@ -176,117 +124,134 @@
   justify-content: center;
   gap: 0.625rem;
   width: 100%;
-  height: 3rem;
+  min-height: 3.5rem;
   margin-top: 1.75rem;
-  padding: 0 1.5rem;
+  padding: 0 1.75rem;
   border-radius: 999px;
-  background: var(--landing-gold);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--landing-deep);
+  background: var(--depan-kuning);
+  font-family: var(--judul);
+  font-size: 1.1875rem;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  color: #0b3b2b;
   cursor: pointer;
-  transition:
-    background-color 0.3s,
-    box-shadow 0.3s;
+  transition: gap 0.4s var(--pegas);
 }
 
 .submit:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--landing-gold) 86%, white);
-  box-shadow: 0 14px 30px -14px color-mix(in oklab, var(--landing-gold) 80%, transparent);
+  gap: 1rem;
 }
 
 .submit:disabled {
   cursor: progress;
 }
 
-.submitIcon {
-  display: inline-flex;
-  transition: transform 0.4s var(--ease-out);
-}
-
-.submit:hover .submitIcon {
-  transform: translateX(3px);
-}
-
-.help {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid color-mix(in oklab, var(--landing-ink) 12%, transparent);
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: var(--landing-ink-soft);
+.report {
+  max-width: 28rem;
+  margin-top: 1.75rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--teks-lembut);
   text-wrap: pretty;
 }
 
-.intro a,
-.help a {
-  border-radius: 0.25rem;
+.report a {
   font-weight: 600;
-  color: var(--landing-ink);
+  color: var(--teks);
   text-decoration: underline;
-  text-decoration-color: color-mix(in oklab, var(--landing-gold-strong) 55%, transparent);
-  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.22em;
 }
 
-.intro a:hover,
-.help a:hover {
+.report a:hover {
   text-decoration-color: currentColor;
 }
 
-.owner {
-  margin-top: auto;
-  padding: 0 1.25rem 1.5rem;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  text-align: center;
-  color: var(--landing-ink-soft);
-}
-
-@media (min-width: 640px) {
-  .panel {
-    height: min(24rem, 42svh);
-  }
-
-  .panelBar {
-    padding: 0 2rem;
-  }
-}
-
-@media (min-width: 1024px) {
+@media (min-width: 60rem) {
   .page {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(28rem, 1fr);
+    justify-content: center;
   }
 
-  .panel {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-  }
-
-  .panelBar {
+  .window {
+    position: absolute;
+    inset: 0;
     height: auto;
-    padding: 1.75rem clamp(2rem, 4vw, 3rem) 0;
   }
 
-  .panelCopy {
-    display: block;
-    margin-top: auto;
-    padding: 0 clamp(2rem, 4vw, 3rem) clamp(2.5rem, 7vh, 4rem);
+  .window img {
+    inset: 7% 2% auto auto;
+    width: 45%;
+    height: 68%;
   }
 
   .sheet {
-    margin-top: 0;
-    border-radius: 0;
+    --teks: var(--depan-krem);
+    --teks-lembut: #c4d6c9;
+    --fokus: var(--depan-kuning);
+    flex: none;
+    width: 50%;
+    padding-block: 7rem calc(var(--bilah) + 1.5rem);
+    background: none;
   }
 
-  .sheetMain {
-    flex: 1;
-    justify-content: center;
-    padding: 3rem 2.5rem;
+  .sheet::before {
+    display: none;
+  }
+
+  /* Isian di atas malam: bidangnya sedikit lebih terang, tulisannya krem. */
+  .form {
+    --card: #124936;
+    --foreground: var(--depan-krem);
+    --muted-foreground: #b9cfc2;
+    --input: #7fa593;
+    --ring: var(--depan-kuning);
+    --destructive: #ffb3a6;
+    max-width: 30rem;
+  }
+
+  .submit {
+    width: auto;
+    min-width: 12rem;
+  }
+
+  .report {
+    max-width: 30rem;
+  }
+
+  /* Di bawah payung, yang tingginya 68% layar (`wideHeight` di payung/views.ts). */
+  .clock {
+    position: absolute;
+    top: 77svh;
+    left: 53%;
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    width: 45%;
+    padding-inline: 2rem;
+    font-size: 1rem;
+    line-height: 1.45;
+    text-align: center;
+    color: #c4d6c9;
+  }
+
+  .clock > p:first-child:not(:last-child) {
+    font-size: 2rem;
+    color: var(--depan-krem);
+  }
+}
+
+@media (min-width: 60rem) and (max-height: 47rem) {
+  .clock {
+    display: none;
   }
 
   .title {
-    margin-top: 2.5rem;
+    font-size: clamp(3.25rem, 11svh, 6rem);
+  }
+
+  .sheet {
+    padding-top: 5.5rem;
   }
 }

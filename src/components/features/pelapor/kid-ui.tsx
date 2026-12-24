@@ -1,10 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { forwardRef, useId, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { CharacterCount } from "@/components/form";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, type IconComponent } from "@/components/icons";
+import { AlertCircleIcon, ArrowLeftIcon, ArrowRightIcon, CheckIcon, type IconComponent } from "@/components/icons";
 import { Input } from "@/components/ui/input";
-import { TextLink } from "@/components/ui/text-link";
 import { Textarea } from "@/components/ui/textarea";
 import { formatNumber } from "@/lib/formatters";
 import { textLength } from "@/lib/text-limits";
@@ -14,7 +14,7 @@ import styles from "./pelapor.module.css";
 /*
  * Kontrol berukuran anak untuk halaman publik pelapor. Pilihan memakai radio dan kotak centang asli (tersembunyi di
  * balik kartu), jadi panah, Spasi, dan pembaca layar bekerja seperti isian biasa. Ukurannya sengaja besar: target
- * sentuh paling kecil 44 px, kartu 64 px, huruf 16–17 px.
+ * sentuh paling kecil 44 px, kartu 72 px, huruf 16–17 px.
  */
 
 // ---------- Tombol besar ----------
@@ -24,12 +24,12 @@ export type BigButtonVariant = "primary" | "outline" | "quiet";
 /** Kelas tombol besar, juga untuk `Link` yang tampil sebagai tombol. */
 export function bigButtonClass(variant: BigButtonVariant = "primary", className?: string) {
   return cn(
-    "inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-xl px-6 py-3 text-center text-base font-semibold leading-snug transition-colors sm:w-auto",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "judul inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full px-7 py-3 text-center text-lg leading-snug tracking-[-0.02em] transition-colors sm:w-auto",
+    "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-transparent",
     "disabled:cursor-progress disabled:opacity-70 [&_svg]:shrink-0",
-    variant === "primary" && "bg-primary text-primary-foreground hover:bg-primary/90",
-    variant === "outline" && "border-2 border-border bg-card text-foreground hover:border-primary/50 hover:bg-muted/50",
-    variant === "quiet" && "text-foreground hover:bg-muted/60",
+    variant === "primary" && "bg-primary text-primary-foreground hover:bg-primary-700",
+    variant === "outline" && "border-2 border-foreground/70 text-foreground hover:bg-foreground/8",
+    variant === "quiet" && "text-foreground hover:bg-foreground/8",
     className
   );
 }
@@ -41,6 +41,18 @@ export const BigButton = forwardRef<
   <button ref={ref} type={type} className={bigButtonClass(variant, className)} {...props} />
 ));
 BigButton.displayName = "BigButton";
+
+/** Tautan di atas langit halaman pelapor. Warnanya tinta, karena hijau tidak cukup kontras di langit hujan. */
+export function PublicLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="rounded-sm font-semibold whitespace-nowrap text-foreground underline decoration-foreground/40 decoration-2 underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+    >
+      {children}
+    </Link>
+  );
+}
 
 /** Kembali dan Lanjut di bawah tiap layar. Di ponsel tombol utama di atas, selebar layar. */
 export function ScreenNav({
@@ -57,7 +69,7 @@ export function ScreenNav({
   busy?: boolean;
 }) {
   return (
-    <div className="mt-10 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mt-12 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
       {onBack ? (
         <BigButton variant="outline" onClick={onBack}>
           <ArrowLeftIcon size={20} />
@@ -79,7 +91,7 @@ export function ScreenNav({
 /** Penanda pertanyaan yang tidak wajib. Anak tidak mengenal tanda bintang, jadi yang ditandai justru yang boleh kosong. */
 export function OptionalTag({ kind = "pilihan" }: { kind?: "pilihan" | "isian" }) {
   return (
-    <span className="ml-1.5 text-sm font-normal text-muted-foreground">
+    <span className="ml-1.5 font-sans text-sm font-normal tracking-normal text-depan-tinta-lembut">
       {kind === "pilihan" ? "(boleh dilewati)" : "(boleh dikosongkan)"}
     </span>
   );
@@ -100,9 +112,9 @@ export function screenAria(id: string, error?: string) {
 /** Pembungkus pertanyaan yang dinamai judul layar, supaya galatnya bisa dituju fokus. */
 export function ScreenQuestion({ id, error, children }: { id: string; error?: string; children: ReactNode }) {
   return (
-    <div data-field className="scroll-mt-24">
+    <div data-field className="scroll-mt-32">
+      <FieldError id={id} error={error} className="mb-4" />
       {children}
-      <FieldError id={id} error={error} />
     </div>
   );
 }
@@ -139,26 +151,33 @@ export function QuestionGroup({
   as?: "h3" | "p";
 }) {
   return (
-    <div data-field className="scroll-mt-24">
-      <Heading id={`${id}-label`} className="text-lg font-semibold leading-snug text-foreground">
+    <div data-field className="scroll-mt-32">
+      <Heading id={`${id}-label`} className="judul text-2xl leading-tight tracking-[-0.03em] text-foreground">
         {label}
         {optional ? <OptionalTag /> : null}
       </Heading>
       {hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-base leading-relaxed text-muted-foreground">
+        <p id={`${id}-hint`} className="mt-1.5 text-base leading-relaxed text-pretty text-depan-tinta-lembut">
           {hint}
         </p>
       ) : null}
-      <div className="mt-3">{children}</div>
-      <FieldError id={id} error={error} />
+      <FieldError id={id} error={error} className="mt-4" />
+      <div className="mt-4">{children}</div>
     </div>
   );
 }
 
-export function FieldError({ id, error }: { id: string; error?: string }) {
+/** Pesan galat. Untuk pilihan letaknya di atas pilihannya, karena daftarnya bisa lebih tinggi dari layar ponsel. */
+export function FieldError({ id, error, className }: { id: string; error?: string; className?: string }) {
   if (!error) return null;
   return (
-    <p id={`${id}-error`} data-field-error role="alert" className="mt-2 text-base font-medium text-destructive">
+    <p
+      id={`${id}-error`}
+      data-field-error
+      role="alert"
+      className={cn("flex items-start gap-2.5 rounded-2xl bg-danger-soft px-4 py-3 text-base font-semibold text-pretty text-danger", className)}
+    >
+      <AlertCircleIcon size={22} className="mt-px shrink-0" />
       {error}
     </p>
   );
@@ -184,12 +203,12 @@ function Indicator({ checked, shape }: { checked: boolean; shape: "radio" | "che
     <span
       aria-hidden
       className={cn(
-        "flex size-6 shrink-0 items-center justify-center border-2 transition-colors",
+        "flex size-7 shrink-0 items-center justify-center border-2 transition-colors",
         shape === "radio" ? "rounded-full" : "rounded-md",
-        checked ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40 bg-card"
+        checked ? "border-transparent bg-primary-foreground text-primary" : "border-input bg-card"
       )}
     >
-      {checked ? <CheckIcon size={14} strokeWidth={3} /> : null}
+      {checked ? <CheckIcon size={18} strokeWidth={3} /> : null}
     </span>
   );
 }
@@ -218,12 +237,12 @@ function OptionCard<T extends string>({
   return (
     <label
       className={cn(
-        "relative flex cursor-pointer rounded-2xl border-2 transition-colors",
+        "relative flex cursor-pointer rounded-3xl transition-colors",
         tile
-          ? "min-h-28 flex-col items-center justify-center gap-2 px-3 pb-3 pt-4 text-center"
-          : "min-h-16 items-center gap-3.5 p-3.5 text-left",
-        "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
-        checked ? "border-primary bg-primary-50" : "border-border bg-card hover:border-primary/50"
+          ? "min-h-32 flex-col items-center justify-center gap-2.5 px-3 pt-5 pb-4 text-center"
+          : "min-h-18 items-center gap-4 p-4 text-left",
+        "has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-transparent",
+        checked ? "bg-primary text-primary-foreground" : "bg-card text-foreground hover:bg-primary-50"
       )}
     >
       <input
@@ -241,25 +260,25 @@ function OptionCard<T extends string>({
         <span
           aria-hidden
           className={cn(
-            "flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors",
-            checked ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
+            "flex size-12 shrink-0 items-center justify-center rounded-full transition-colors",
+            checked ? "bg-primary-foreground/18" : "bg-primary-50 text-primary"
           )}
         >
-          <Icon size={24} />
+          <Icon size={26} />
         </span>
       ) : null}
       <span className={cn("min-w-0", !tile && "flex-1")}>
-        <span id={`${id}-label`} className="block text-base font-medium leading-snug text-foreground">
+        <span id={`${id}-label`} className="block text-base leading-snug font-semibold">
           {item.label}
         </span>
         {item.description ? (
-          <span id={`${id}-description`} className="mt-0.5 block text-sm leading-snug text-muted-foreground">
+          <span id={`${id}-description`} className={cn("mt-1 block text-sm leading-snug", checked ? "text-primary-foreground/90" : "text-muted-foreground")}>
             {item.description}
           </span>
         ) : null}
       </span>
       {tile ? (
-        <span className="absolute right-2 top-2">
+        <span className="absolute right-2.5 top-2.5">
           <Indicator checked={checked} shape={type} />
         </span>
       ) : (
@@ -396,9 +415,9 @@ export function RadioChips<T extends string>({
             <label
               key={item.value}
               className={cn(
-                "inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border-2 px-4 py-2 text-base font-medium transition-colors",
-                "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
-                checked ? "border-primary bg-primary-50 text-foreground" : "border-border bg-card text-foreground hover:border-primary/50"
+                "inline-flex min-h-13 cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-base font-semibold transition-colors",
+                "has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-transparent",
+                checked ? "bg-primary text-primary-foreground" : "bg-card text-foreground hover:bg-primary-50"
               )}
             >
               <input
@@ -409,7 +428,7 @@ export function RadioChips<T extends string>({
                 onChange={() => onChange(item.value)}
                 className="sr-only"
               />
-              {checked ? <CheckIcon size={16} strokeWidth={3} className="text-primary" /> : null}
+              {checked ? <CheckIcon size={18} strokeWidth={3} /> : null}
               {item.label}
             </label>
           );
@@ -422,9 +441,13 @@ export function RadioChips<T extends string>({
 
 function ClearChoice({ onClear }: { onClear: () => void }) {
   return (
-    <p className="mt-2 text-base">
-      <TextLink onClick={onClear}>Hapus pilihan</TextLink>
-    </p>
+    <button
+      type="button"
+      onClick={onClear}
+      className="mt-3 min-h-11 rounded-full px-1 text-base font-semibold text-foreground underline decoration-foreground/40 decoration-2 underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+    >
+      Hapus pilihan
+    </button>
   );
 }
 
@@ -458,7 +481,7 @@ function TextLabel({ id, label, optional, compact }: { id: string; label: ReactN
     <label
       htmlFor={id}
       id={`${id}-label`}
-      className={cn("block font-semibold leading-snug text-foreground", compact ? "text-base" : "text-lg")}
+      className={cn("block text-foreground", compact ? "text-base leading-snug font-semibold" : "judul text-2xl leading-tight tracking-[-0.03em]")}
     >
       {label}
       {optional ? <OptionalTag kind="isian" /> : null}
@@ -474,10 +497,10 @@ export function KidTextArea({
   const shown = error ?? lengthError(value, maxLength);
   const describedBy = [shown ? `${id}-error` : null, hint ? `${id}-hint` : null, `${id}-count`].filter(Boolean).join(" ");
   return (
-    <div data-field className={cn(styles.kidField, "scroll-mt-24")}>
+    <div data-field className={cn(styles.kidField, "scroll-mt-32")}>
       <TextLabel id={id} label={label} optional={optional} compact={compact} />
       {hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-base leading-relaxed text-muted-foreground">
+        <p id={`${id}-hint`} className="mt-1.5 text-base leading-relaxed text-pretty text-depan-tinta-lembut">
           {hint}
         </p>
       ) : null}
@@ -495,14 +518,8 @@ export function KidTextArea({
         autoCorrect={shared ? "off" : undefined}
         className="mt-3"
       />
-      <div className="mt-1.5 flex items-start justify-between gap-3">
-        {shown ? (
-          <p id={`${id}-error`} data-field-error role="alert" className="text-base font-medium text-destructive">
-            {shown}
-          </p>
-        ) : (
-          <span />
-        )}
+      <FieldError id={id} error={shown} className="mt-3" />
+      <div className="mt-1.5 flex justify-end">
         <CharacterCount id={`${id}-count`} length={textLength(value)} limit={maxLength} />
       </div>
     </div>
@@ -517,10 +534,10 @@ export function KidInput({
   const shown = error ?? lengthError(value, maxLength);
   const describedBy = [shown ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(" ");
   return (
-    <div data-field className={cn(styles.kidField, "scroll-mt-24")}>
+    <div data-field className={cn(styles.kidField, "scroll-mt-32")}>
       <TextLabel id={id} label={label} optional={optional} compact={compact} />
       {hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-base leading-relaxed text-muted-foreground">
+        <p id={`${id}-hint`} className="mt-1.5 text-base leading-relaxed text-pretty text-depan-tinta-lembut">
           {hint}
         </p>
       ) : null}
@@ -538,7 +555,7 @@ export function KidInput({
         autoCorrect={shared ? "off" : undefined}
         className="mt-3"
       />
-      <FieldError id={id} error={shown} />
+      <FieldError id={id} error={shown} className="mt-3" />
     </div>
   );
 }

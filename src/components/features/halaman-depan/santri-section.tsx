@@ -1,6 +1,7 @@
+import { SAPA } from "@/lib/himayah/kontak";
 import { cn } from "@/lib/utils";
 import styles from "./halaman-depan.module.css";
-import { SANTRI, SAPA, TIGA_ORANG } from "./isi";
+import { SANTRI, TIGA_ORANG } from "./isi";
 import { TigaOrang } from "./tiga-orang";
 import { Window } from "./window";
 

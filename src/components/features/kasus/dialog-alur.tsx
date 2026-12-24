@@ -92,7 +92,7 @@ function NilaiDialog({ kasus, user, onClose }: DialogProps) {
   };
 
   return (
-    <FormDialog open onOpenChange={(open) => !open && onClose()} title="Pastikan jalur" description="Paling lambat 3 × 24 jam sejak laporan diterima." submitLabel="Pastikan" onSubmit={submit} disabled={!jalur || kurang.length > 0}>
+    <FormDialog open onOpenChange={(open) => !open && onClose()} title="Pastikan jalur" description="Paling lambat 3&nbsp;×&nbsp;24&nbsp;jam sejak laporan diterima." submitLabel="Pastikan" onSubmit={submit} disabled={!jalur || kurang.length > 0}>
       {kurang.length ? (
         <Alert
           tone="danger"

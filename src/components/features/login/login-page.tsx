@@ -1,73 +1,56 @@
 import Link from "next/link";
-import { ArrowLeftIcon } from "@/components/icons";
-import { SAPA_129, TELEPONTREN } from "@/components/features/landing/content";
-import landing from "@/components/features/landing/landing.module.css";
-import { instrumentSerif } from "@/components/features/landing/landing-fonts";
-import { LandingLogo } from "@/components/features/landing/landing-logo";
-import { LandingMotionRoot } from "@/components/features/landing/landing-motion";
-import { MotionToggle } from "@/components/features/landing/motion-toggle";
-import { StarLattice } from "@/components/features/landing/star-lattice";
+import { HalamanDepanRoot } from "@/components/features/halaman-depan/halaman-depan-root";
+import { MotionButton } from "@/components/features/halaman-depan/motion-button";
+import { PayungCanvas } from "@/components/features/halaman-depan/payung-canvas";
+import { PayungStill } from "@/components/features/halaman-depan/payung-still";
+import { AppLogo } from "@/components/layout/app-logo";
+import { HelpBar } from "@/components/layout/help-bar";
+import { KONTAK } from "@/lib/himayah/kontak";
+import { LAPORAN_DITERIMA_PETUGAS } from "@/lib/himayah/pelapor";
 import { cn } from "@/lib/utils";
+import { LoginClock } from "./login-clock";
 import { LoginForm } from "./login-form";
-import { LoginSymbol } from "./login-symbol";
 import styles from "./login.module.css";
 
 /**
- * Halaman masuk HIMAYAH di `/login`, sebahasa dengan landing page: panel hijau tua dengan simbol Naungan
- * dari partikel, dan form di atas kertas krem. Di bawah 1024px panelnya menjadi pita di atas form.
- * Warna, huruf judul, logo, dan tombol jeda gerak memakai milik landing page.
+ * Halaman masuk di `/login`, sambungan dari bagian Satgas di halaman depan: malam yang sama, payung jam yang sama,
+ * dengan formulir di tempat teksnya. Di ponsel payungnya di atas dan formulirnya di lembar kertas bertepi payung.
+ * Adegan 3D, huruf, dan tombol jeda geraknya milik halaman depan.
  */
 export function LoginPage() {
   return (
-    <LandingMotionRoot className={cn(instrumentSerif.variable, styles.page, "font-sans antialiased")}>
-      <div className={styles.panel}>
-        <div aria-hidden="true" className={styles.panelSky} />
-        <StarLattice id="login-lattice" className={styles.panelLattice} />
-        <LoginSymbol className={styles.panelCanvas} />
+    <HalamanDepanRoot className={cn(styles.page, "font-sans antialiased")}>
+      <PayungCanvas />
+      <header className={styles.header}>
+        <Link href="/" className={styles.brand} aria-label="HIMAYAH, ke halaman depan">
+          <AppLogo tone="reversed" className={styles.logo} eager decorative />
+        </Link>
+        <MotionButton />
+      </header>
 
-        <header className={styles.panelBar}>
-          <Link href="/" className={landing.brand} aria-label="HIMAYAH, kembali ke beranda">
-            <LandingLogo tone="reversed" className={styles.panelLogo} eager decorative />
-          </Link>
-          <MotionToggle />
-        </header>
-
-        <div className={styles.panelCopy}>
-          <p className={cn(landing.eyebrow, landing.eyebrowOnDeep)}>Himayatu Tholabah</p>
-          <p className={styles.statement}>
-            Pesantren yang aman tumbuh dari <em className={landing.emphasis}>kepedulian bersama.</em>
-          </p>
-        </div>
+      <div data-view="masuk" aria-hidden="true" className={styles.window}>
+        <PayungStill view="masuk" />
       </div>
+      <LoginClock className={styles.clock} note="Satu putaran payung ini 24 jam, batas waktu memastikan korban aman." />
 
-      <div className={styles.sheet}>
-        <main className={styles.sheetMain}>
-          <Link href="/" className={styles.back}>
-            <ArrowLeftIcon size={16} />
-            Kembali ke beranda
-          </Link>
-
-          <h1 className={styles.title}>
-            Masuk ke <em className={landing.emphasis}>HIMAYAH</em>
-          </h1>
-          <p className={styles.intro}>
-            Untuk petugas satgas yang punya akun. Mau melapor? Tidak perlu masuk, langsung buka{" "}
-            <Link href="/lapor">halaman Laporkan</Link>.
-          </p>
-
-          <LoginForm />
-
-          <p className={styles.help}>
-            Butuh bantuan sekarang? Kirim pesan WhatsApp ke{" "}
-            <a href={TELEPONTREN.href} target="_blank" rel="noopener noreferrer">
-              {TELEPONTREN.name} {TELEPONTREN.number}
-            </a>{" "}
-            atau telepon <a href={SAPA_129.href}>{SAPA_129.name}</a>.
-          </p>
-        </main>
-
-        <footer className={styles.owner}>Direktorat Jenderal Pesantren, Kementerian Agama Republik Indonesia</footer>
-      </div>
-    </LandingMotionRoot>
+      <main className={styles.sheet}>
+        <h1 className={styles.title}>Masuk</h1>
+        <p className={styles.intro}>Untuk petugas satgas yang punya akun.</p>
+        <LoginForm />
+        <p className={styles.report}>
+          {LAPORAN_DITERIMA_PETUGAS ? (
+            <>
+              Mau melapor? Tidak perlu masuk, langsung buka <Link href="/lapor">halaman lapor</Link>.
+            </>
+          ) : (
+            <>
+              Mau melapor? Tidak perlu akun. Hubungi salah satu nomor di bawah, karena{" "}
+              <Link href="/lapor">formulir lapor di sini</Link> masih percobaan.
+            </>
+          )}
+        </p>
+      </main>
+      <HelpBar contacts={KONTAK} />
+    </HalamanDepanRoot>
   );
 }

@@ -463,6 +463,14 @@ export interface ChoiceOption<T extends string = string> {
   description?: string;
 }
 
+/** Pilihan berbentuk pil. Yang terpilih penuh berwarna, jadi terbaca tanpa mencari tanda kecilnya. */
+function chipClass(checked: boolean): string {
+  return cn(
+    "min-h-10 items-center rounded-full border px-4 py-1.5 font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-card",
+    checked ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card text-foreground hover:border-foreground/60"
+  );
+}
+
 export function RadioGroup<T extends string>({
   name,
   value,
@@ -478,7 +486,8 @@ export function RadioGroup<T extends string>({
   onChange: (value: T) => void;
   options: ChoiceOption<T>[];
   disabled?: boolean;
-  layout?: "inline" | "stack";
+  /** `chips`: pilihan berbentuk pil, untuk jawaban pendek */
+  layout?: "inline" | "stack" | "chips";
   className?: string;
   /** Nama kelompok dari label `Field`, plus wajib dan galatnya (X-21) */
   "aria-labelledby"?: string;
@@ -492,7 +501,9 @@ export function RadioGroup<T extends string>({
       {...aria}
       role="radiogroup"
       className={cn(
-        layout === "inline" ? "flex flex-wrap gap-x-5 gap-y-2" : "flex flex-col gap-2",
+        layout === "inline" && "flex flex-wrap gap-x-6 gap-y-2.5",
+        layout === "stack" && "flex flex-col gap-2.5",
+        layout === "chips" && "flex flex-wrap gap-2",
         className
       )}
     >
@@ -502,7 +513,8 @@ export function RadioGroup<T extends string>({
           <label
             key={option.value}
             className={cn(
-              "inline-flex cursor-pointer items-start gap-2 text-sm",
+              "inline-flex cursor-pointer items-start gap-2.5 text-sm",
+              layout === "chips" && chipClass(checked),
               disabled && "cursor-not-allowed opacity-60"
             )}
           >
@@ -521,8 +533,9 @@ export function RadioGroup<T extends string>({
             <span
               aria-hidden
               className={cn(
-                "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
-                checked ? "border-primary" : "border-muted-foreground/40"
+                "flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
+                layout === "chips" && "hidden",
+                checked ? "border-primary" : "border-input"
               )}
             >
               <span
@@ -552,13 +565,18 @@ export function CheckboxGroup<T extends string>({
   onChange,
   options,
   disabled,
+  layout = "stack",
   className,
+  "aria-required": required,
+  "aria-describedby": describedBy,
   ...aria
 }: {
   value: T[];
   onChange: (value: T[]) => void;
   options: ChoiceOption<T>[];
   disabled?: boolean;
+  /** `chips`: pilihan berbentuk pil, supaya daftar pendek terlihat sekaligus */
+  layout?: "stack" | "chips";
   className?: string;
   /** Nama kelompok dari label `Field`, plus wajib dan galatnya (X-21) */
   "aria-labelledby"?: string;
@@ -567,15 +585,28 @@ export function CheckboxGroup<T extends string>({
   "aria-required"?: boolean;
 }) {
   const textId = React.useId();
+  // `aria-required` tidak berlaku untuk role group, jadi wajibnya dibacakan lewat keterangan.
+  const requiredId = `${textId}-wajib`;
   return (
-    <div {...aria} role={aria["aria-labelledby"] ? "group" : undefined} className={cn("flex flex-col gap-2", className)}>
+    <div
+      {...aria}
+      aria-describedby={[required ? requiredId : null, describedBy].filter(Boolean).join(" ") || undefined}
+      role={aria["aria-labelledby"] ? "group" : undefined}
+      className={cn(layout === "chips" ? "flex flex-wrap gap-2" : "flex flex-col gap-2.5", className)}
+    >
+      {required ? (
+        <span id={requiredId} className="sr-only">
+          Wajib dipilih
+        </span>
+      ) : null}
       {options.map((option, index) => {
         const checked = value.includes(option.value);
         return (
           <label
             key={option.value}
             className={cn(
-              "inline-flex cursor-pointer items-start gap-2 text-sm",
+              "inline-flex cursor-pointer items-start gap-2.5 text-sm",
+              layout === "chips" && chipClass(checked),
               disabled && "cursor-not-allowed opacity-60"
             )}
           >
@@ -595,11 +626,12 @@ export function CheckboxGroup<T extends string>({
             <span
               aria-hidden
               className={cn(
-                "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
-                checked ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"
+                "flex size-5 shrink-0 items-center justify-center rounded-[6px] border-[1.5px] transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
+                layout === "chips" && (checked ? "size-4 border-0 peer-focus-visible:ring-0" : "hidden"),
+                layout === "chips" ? "bg-transparent" : checked ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card"
               )}
             >
-              {checked ? <CheckIcon size={12} strokeWidth={4} /> : null}
+              {checked ? <CheckIcon size={14} strokeWidth={3.5} /> : null}
             </span>
             <span className="leading-snug" id={`${textId}-${index}`}>
               {option.label}

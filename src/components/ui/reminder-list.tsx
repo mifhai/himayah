@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { ChevronDownIcon, type IconComponent } from "@/components/icons";
+import { IconBox } from "@/components/ui/icon-box";
 import { useStoredFlag } from "@/components/ui/use-stored-flag";
 import { cn } from "@/lib/utils";
 
@@ -62,7 +63,7 @@ export function ReminderList({
       aria-controls={listId}
       onClick={() => setExpanded(!expanded)}
       className={cn(
-        "items-center gap-1 rounded-md font-medium text-warning-strong underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "items-center gap-1 rounded-md font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         toggleClassName
       )}
     >
@@ -78,39 +79,37 @@ export function ReminderList({
     <section
       aria-label={`${reminders.length} ${noun}`}
       className={cn(
-        "rounded-lg border border-warning-border bg-warning-soft text-xs text-warning-strong",
+        "rounded-2xl bg-card text-sm",
         className
       )}
     >
-      <List id={listId} className="divide-y divide-warning-border/60">
+      <List id={listId} className="divide-y divide-border">
         {visible.map((reminder, index) => (
-          <li key={reminder.id} className="flex items-center gap-2.5 px-3.5 py-1.5">
+          <li key={reminder.id} className="flex items-center gap-3.5 px-4 py-2.5 sm:px-5">
             {numbered ? (
               <span
                 aria-hidden
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-warning-border/70 text-xs font-semibold tabular-nums"
+                className="judul flex size-7 shrink-0 items-center justify-center rounded-full bg-warning-solid text-sm text-warning-solid-foreground tabular-nums"
               >
                 {index + 1}
               </span>
             ) : null}
-            <reminder.icon size={16} className="shrink-0 text-warning" />
+            <IconBox icon={reminder.icon} tone="warning" size="sm" />
             <div className="min-w-0 flex-1 py-1">
               {/* Di ponsel kalimatnya boleh patah baris dan tidak dipotong, karena di layar sentuh
                   tidak ada cara membaca sisanya (O-8). Di layar lebar satu baris, sisanya di title. */}
               <p
-                className="font-medium sm:line-clamp-1"
+                className="font-semibold sm:line-clamp-1"
                 title={reminder.detail ? `${reminder.title} · ${reminder.detail}` : reminder.title}
               >
                 {reminder.title}
-                {/* X-25: rincian dibedakan dengan ketebalan, bukan dipudarkan: kuning tua pada 80%
-                    hanya 4,2:1 di atas latar kuning muda. */}
                 {reminder.detail ? (
-                  <span className="hidden font-normal sm:inline"> · {reminder.detail}</span>
+                  <span className="hidden font-normal text-muted-foreground sm:inline"> · {reminder.detail}</span>
                 ) : null}
               </p>
               {/* Di ponsel rincian pindah ke baris kedua, bukan disembunyikan. */}
               {reminder.detail ? (
-                <p className="sm:hidden">{reminder.detail}</p>
+                <p className="text-muted-foreground sm:hidden">{reminder.detail}</p>
               ) : null}
             </div>
             {reminder.action ? <div className="shrink-0">{reminder.action}</div> : null}
@@ -120,7 +119,7 @@ export function ReminderList({
         ))}
       </List>
       {collapsible ? (
-        <div className="border-t border-warning-border/60 px-3.5 py-2 sm:hidden">
+        <div className="border-t border-border px-4 py-3 sm:hidden">
           {toggle("inline-flex")}
         </div>
       ) : null}

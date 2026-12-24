@@ -39,7 +39,7 @@ export function Field({
   children,
 }: FieldProps) {
   const message = error ? (
-    <p id={`${id}-error`} data-field-error className="text-xs text-destructive" role="alert">
+    <p id={`${id}-error`} data-field-error className="text-xs font-medium text-destructive" role="alert">
       {error}
     </p>
   ) : hint ? (
@@ -50,9 +50,9 @@ export function Field({
 
   return (
     // `data-field` dan `data-field-error` dipakai FormDialog untuk melompat ke isian pertama yang salah.
-    <div data-field className={cn("space-y-1.5", className)}>
+    <div data-field className={cn("space-y-2", className)}>
       {/* Id label dipakai kelompok pilihan (radio, centang) lewat aria-labelledby (X-21). */}
-      <Label id={`${id}-label`} htmlFor={id} className="text-xs">
+      <Label id={`${id}-label`} htmlFor={id} className="font-semibold">
         {label}
         {required ? (
           <span className="ml-0.5 text-destructive" aria-hidden>

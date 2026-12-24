@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { SelectField, TextAreaField, TextField } from "@/components/form";
-import { CheckCircleIcon, CircleIcon, InfoIcon, LockIcon, PlusIcon, UsersIcon } from "@/components/icons";
+import { CheckCircleIcon, CircleIcon, InfoIcon, LockIcon, PlusIcon } from "@/components/icons";
+import { AccountAvatar } from "@/components/layout/account-avatar";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -43,10 +44,11 @@ function Orang({ peran, akunId, aksi }: { peran: string; akunId: string | undefi
   const { akunById, lembagaById } = useDirektori();
   const akun = akunById(akunId);
   return (
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
+    <div className="flex items-center gap-3">
+      <AccountAvatar avatar="" initials={akun?.initials ?? "?"} size={40} />
+      <div className="min-w-0 flex-1">
         <p className="text-xs text-muted-foreground">{peran}</p>
-        <p className="text-sm font-medium">{akun?.nama ?? "Belum ditunjuk"}</p>
+        <p className="text-sm leading-snug font-semibold">{akun?.nama ?? "Belum ditunjuk"}</p>
         {akun ? <Muted>{lembagaById(akun.lembagaId)?.singkat}</Muted> : null}
       </div>
       {aksi}
@@ -70,7 +72,7 @@ export function TimCard({ kasus, akses, user }: Props) {
 
   return (
     <Card>
-      <CardHeading icon={UsersIcon} title="Tim Kasus" description="Orang yang bekerja di kasus ini." />
+      <CardHeading title="Tim Kasus" />
       <CardContent className="space-y-4">
         <Orang
           peran="Penanggung jawab"
@@ -102,10 +104,10 @@ export function TimCard({ kasus, akses, user }: Props) {
           const milikSaya = anggota.akunId === user.id;
           const koordinatornya = user.role === "koordinator" && user.lembagaId === anggota.lembagaId;
           return (
-            <div key={anggota.id} className="space-y-2 rounded-xl border border-border p-3">
+            <div key={anggota.id} className="space-y-3 border-t border-border pt-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium">{lembaga?.singkat ?? "Lembaga"}</p>
+                  <p className="text-sm leading-snug font-semibold">{lembaga?.singkat ?? "Lembaga"}</p>
                   <Muted>{anggota.akunId ? nama(anggota.akunId) : `Diundang ${formatDateId(anggota.diundangAt)}, belum menunjuk petugas`}</Muted>
                 </div>
                 {koordinatornya && !anggota.akunId && terbuka ? (
@@ -114,10 +116,10 @@ export function TimCard({ kasus, akses, user }: Props) {
                   </Button>
                 ) : null}
               </div>
-              <ul className="space-y-1.5">
+              <ul className="space-y-2.5">
                 {anggota.tugas.map((tugas) => (
                   <li key={tugas.id} className="flex items-start gap-2 text-sm">
-                    {tugas.selesaiAt ? <CheckCircleIcon size={16} className="mt-0.5 shrink-0 text-success" /> : <CircleIcon size={16} className="mt-0.5 shrink-0 text-muted-foreground" />}
+                    {tugas.selesaiAt ? <CheckCircleIcon size={20} className="shrink-0 text-success" /> : <CircleIcon size={20} className="shrink-0 text-muted-foreground" />}
                     <div className="min-w-0 flex-1">
                       <p>
                         {tugas.teks}
@@ -157,8 +159,8 @@ export function TimCard({ kasus, akses, user }: Props) {
           menungguAman ? (
             <Alert tone="info" size="sm" icon={InfoIcon} description="Satgas lain bisa diundang sesudah korban dicatat aman dan terpisah dari terlapor di tab Pelindungan." />
           ) : (
-            <Button type="button" variant="outline" size="sm" className="w-full" onClick={() => setDialog({ jenis: "undang" })}>
-              <PlusIcon size={16} />
+            <Button type="button" variant="outline" className="w-full" onClick={() => setDialog({ jenis: "undang" })}>
+              <PlusIcon size={18} />
               Undang satgas lain
             </Button>
           )

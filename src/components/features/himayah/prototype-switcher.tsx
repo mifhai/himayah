@@ -22,10 +22,10 @@ const HALAMAN_PELAPOR = [
 ];
 
 /**
- * Pemilih akun mode prototipe di kepala halaman, supaya satu kasus bisa dilihat dari tiap satgas. Hilangkan begitu
- * autentikasi ada.
+ * Pemilih akun mode prototipe, supaya satu kasus bisa dilihat dari tiap satgas: di menu samping, dan di kepala halaman
+ * ponsel. Hilangkan begitu autentikasi ada.
  */
-export function PrototypeSwitcher() {
+export function PrototypeSwitcher({ variant }: { variant: "samping" | "kepala" }) {
   const router = useRouter();
   const user = useCurrentUser();
   const { akunById, lembagaById } = useDirektori();
@@ -42,15 +42,20 @@ export function PrototypeSwitcher() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" aria-label={`Mode prototipe, masuk sebagai ${user.name}`}>
-          <ToggleIcon size={16} className="hidden sm:block" />
-          <span className="hidden md:inline">Prototipe · Ganti akun</span>
-          <span className="md:hidden">Prototipe</span>
+        <Button
+          variant={variant === "samping" ? "kubah" : "outline"}
+          size={variant === "samping" ? "default" : "sm"}
+          className={variant === "samping" ? "w-full" : undefined}
+          aria-label={`Mode prototipe, masuk sebagai ${user.name}. Ganti akun`}
+        >
+          <ToggleIcon size={18} />
+          {/* Di ponsel tersempit tinggal gambarnya, supaya kepala halaman tidak melebar. */}
+          {variant === "samping" ? "Prototipe: ganti akun" : <span className="max-[22.5rem]:hidden">Prototipe</span>}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} className="max-h-[80vh] w-[22rem] overflow-y-auto p-2">
-        <div className="space-y-1 px-2.5 py-2">
-          <p className="text-sm font-semibold">Mode prototipe</p>
+      <PopoverContent align={variant === "samping" ? "start" : "end"} side={variant === "samping" ? "top" : "bottom"} sideOffset={10} collisionPadding={12} className="max-h-[80vh] w-96 max-w-[calc(100vw-1.5rem)] overflow-y-auto p-2">
+        <div className="space-y-1 px-3 pb-3 pt-2">
+          <p className="judul text-xl">Mode prototipe</p>
           <p className="text-xs text-muted-foreground">
             Semua isi adalah data contoh per {formatDateId(DEMO_NOW_ISO, true)}. Pilih akun untuk melihat kasus yang sama
             dari satgas lain.
@@ -67,21 +72,21 @@ export function PrototypeSwitcher() {
               onClick={() => pilih(id)}
               aria-pressed={aktif}
               className={cn(
-                "flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 aktif && "bg-primary-50 hover:bg-primary-50"
               )}
             >
               <span
                 aria-hidden
                 className={cn(
-                  "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
-                  aktif ? "border-primary bg-primary text-primary-foreground" : "border-border"
+                  "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-[1.5px]",
+                  aktif ? "border-primary bg-primary text-primary-foreground" : "border-input"
                 )}
               >
-                {aktif ? <CheckIcon size={12} strokeWidth={3} /> : null}
+                {aktif ? <CheckIcon size={14} strokeWidth={3} /> : null}
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-medium">{akun.role === "admin" ? ROLE_LABEL.admin : lembagaById(akun.lembagaId)?.singkat}</span>
+                <span className="block text-sm font-semibold">{akun.role === "admin" ? ROLE_LABEL.admin : lembagaById(akun.lembagaId)?.singkat}</span>
                 <span className="block text-xs text-muted-foreground">
                   {akun.nama}
                   {akun.role === "admin" ? "" : ` · ${ROLE_LABEL[akun.role]}`}. {AKUN_DEMO_NOTE[id]}
@@ -91,18 +96,18 @@ export function PrototypeSwitcher() {
           );
         })}
         <div className="my-2 h-px bg-border" aria-hidden />
-        <p className="px-2.5 text-xs font-medium text-muted-foreground">Halaman pelapor, tanpa akun</p>
+        <p className="px-3 text-xs font-medium text-muted-foreground">Halaman pelapor, tanpa akun</p>
         <div className="grid gap-0.5 py-1">
           {HALAMAN_PELAPOR.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               target="_blank"
-              className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm hover:bg-muted"
+              className="flex items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-muted"
               onClick={() => setOpen(false)}
             >
               {item.label}
-              <ExternalLinkIcon size={14} className="text-muted-foreground" />
+              <ExternalLinkIcon size={16} className="text-muted-foreground" />
             </Link>
           ))}
         </div>
@@ -114,9 +119,9 @@ export function PrototypeSwitcher() {
             setOpen(false);
             toast.success("Data contoh dikembalikan ke keadaan awal.");
           }}
-          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm hover:bg-muted"
+          className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm hover:bg-muted"
         >
-          <ResetIcon size={16} className="text-muted-foreground" />
+          <ResetIcon size={18} className="text-muted-foreground" />
           Atur ulang data contoh
         </button>
       </PopoverContent>

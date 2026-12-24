@@ -155,7 +155,7 @@ export const CATALOG_SECTIONS: [CatalogSection, ...CatalogSection[]] = [
       { name: "InfoRow" },
       { name: "SectionHeader" },
       { name: "PageHeader" },
-      { name: "GridPanel", keywords: "GridPattern" },
+      { name: "Bidang kubah", keywords: "TepiKubah bg-kubah kepala halaman gelap tepi payung" },
     ],
   },
   {
@@ -181,6 +181,9 @@ export const CATALOG_SECTIONS: [CatalogSection, ...CatalogSection[]] = [
       },
       { name: "Stepper: bisa diklik" },
       { name: "Stepper: status langkah" },
+      { name: "Stepper: tepi bidang gelap", keywords: "variant kubah kepala halaman tahap" },
+      { name: "PayungWaktu", keywords: "tenggat sisa waktu payung jam batas" },
+      { name: "PayungPanel", keywords: "penilaian dimensi butir daftar periksa payung lubang" },
       { name: "Timeline", keywords: "linimasa riwayat kejadian" },
     ],
   },

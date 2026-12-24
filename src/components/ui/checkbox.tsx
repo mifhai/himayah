@@ -13,7 +13,7 @@ const Checkbox = React.forwardRef<
     ref={ref}
     checked={checked}
     className={cn(
-      "peer h-4 w-4 shrink-0 rounded-[4px] border border-border bg-card text-primary-foreground shadow-none transition-colors",
+      "peer size-5 shrink-0 rounded-[6px] border-[1.5px] border-input bg-card text-primary-foreground shadow-none transition-colors",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
       "disabled:cursor-not-allowed disabled:opacity-50",
       "data-[state=checked]:border-primary data-[state=checked]:bg-primary",
@@ -25,9 +25,9 @@ const Checkbox = React.forwardRef<
     <CheckboxPrimitive.Indicator className="flex items-center justify-center text-current">
       {/* "indeterminate": sebagian terpilih, mis. pilih semua yang baru sebagian. */}
       {checked === "indeterminate" ? (
-        <MinusIcon size={12} strokeWidth={3} />
+        <MinusIcon size={14} strokeWidth={3} />
       ) : (
-        <CheckIcon size={12} strokeWidth={3} />
+        <CheckIcon size={14} strokeWidth={3} />
       )}
     </CheckboxPrimitive.Indicator>
   </CheckboxPrimitive.Root>

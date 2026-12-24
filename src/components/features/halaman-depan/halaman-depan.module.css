@@ -9,7 +9,6 @@
  */
 
 .root {
-  /* Diisi di elemen ini, tempat `--font-himayah-judul` dari next/font dipasang. */
   --judul: var(--font-himayah-judul), var(--font-inter), system-ui, sans-serif;
   --teks: var(--depan-tinta);
   --teks-lembut: var(--depan-tinta-lembut);
@@ -264,10 +263,7 @@
 .numberName,
 .trial a,
 .footerTagline,
-.footerLinks a,
-.helpNumber,
-.helpNumberLong,
-.helpChannel {
+.footerLinks a {
   font-family: var(--judul);
   font-weight: 660;
 }
@@ -780,123 +776,9 @@
   line-height: 1.5;
 }
 
-/* ---------- Bilah pertolongan ---------- */
-
-.help {
-  position: fixed;
-  right: 0.625rem;
-  bottom: calc(0.625rem + env(safe-area-inset-bottom));
-  left: 0.625rem;
-  z-index: 40;
-  border-radius: 1.5rem;
-  background: #0b3b2b;
-  color: #fffcf3;
-  box-shadow:
-    0 0 0 1.5px rgb(255 252 243 / 0.22),
-    0 18px 40px -18px rgb(0 0 0 / 0.5);
-  transition:
-    translate 0.6s var(--keluar),
-    opacity 0.3s,
-    visibility 0.6s;
-}
-
-/* Menyingkir selagi nomor yang sama tampil besar di bagian penutup. */
-.help[data-away] {
-  visibility: hidden;
-  opacity: 0;
-  translate: 0 120%;
-}
-
-.helpTitle {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.helpList {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.45fr;
-  gap: 0.25rem;
-  padding: 0.375rem;
-}
-
-.helpLink {
-  --fokus: var(--depan-kuning);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 3.375rem;
-  padding: 0.375rem 0.5rem;
-  border-radius: 1.125rem;
-  line-height: 1.15;
-  transition:
-    background-color 0.25s,
-    color 0.25s;
-}
-
-.helpLink:focus-visible {
-  outline-offset: -3px;
-}
-
-.helpLink:hover {
-  background: #f9c423;
-  color: #0b3b2b;
-}
-
-.helpText {
-  display: grid;
-}
-
-.helpName {
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.helpNumber {
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
-}
-
-.helpNumberLong {
-  display: none;
-}
-
-.helpChannel {
-  font-size: 1rem;
-  letter-spacing: -0.015em;
-}
-
 /* ---------- Layar lebar ---------- */
 
 @media (min-width: 40rem) {
-  .helpNumberLong {
-    display: block;
-    font-size: 1.0625rem;
-    white-space: nowrap;
-  }
-
-  .helpChannel {
-    display: none;
-  }
-
-  .help {
-    right: auto;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-
-  .helpList {
-    grid-template-columns: repeat(3, auto);
-  }
-
-  .helpLink {
-    padding-inline: 1.25rem;
-  }
-
   .readersList {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -916,43 +798,6 @@
 
   .heading {
     font-size: clamp(2.5rem, min(1.35rem + 3.9vw, 9.4svh), 5.75rem);
-  }
-
-  .help {
-    display: flex;
-    align-items: center;
-    border-radius: 999px;
-  }
-
-  .helpTitle {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-    padding-left: 1.625rem;
-    font-size: 1rem;
-    font-weight: 500;
-  }
-
-  .helpLink {
-    border-radius: 999px;
-    min-height: 3rem;
-  }
-
-  .helpText {
-    display: flex;
-    align-items: baseline;
-    gap: 0.375rem;
-  }
-
-  .helpName {
-    font-size: 1rem;
-  }
-
-  .helpNumber,
-  .helpNumberLong {
-    font-size: 1.125rem;
   }
 
   /* Teks daftar ikut membesar di layar yang sangat lebar. */

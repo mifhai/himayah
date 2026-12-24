@@ -4,41 +4,23 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { InboxIcon, MosqueIcon, PlusIcon } from "@/components/icons";
-import { FeatureTag } from "@/components/features/himayah/feature-tag";
 import { RoleGate } from "@/components/features/himayah/role-gate";
 import { KartuPesantrenRingkas } from "@/components/features/pesantren/kartu-pesantren";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { InfoRow } from "@/components/ui/info-row";
-import { Stepper, type StepState } from "@/components/ui/stepper";
 import { Tabs, TabsContent, TabsCount, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSessionState } from "@/components/ui/use-session-state";
 import { useCurrentUser } from "@/lib/auth/current-user";
-import { formatDateId } from "@/lib/formatters";
 import { catatJejak, useBebasHubungan, useDirektori, useSemuaKasus } from "@/lib/himayah/demo-store";
 import { PELINDUNGAN_SEGERA } from "@/lib/himayah/juknis";
-import {
-  PERAN_KASUS_LABEL,
-  STATUS_LABEL,
-  SUMBER_LABEL,
-  aksesKasus,
-  statusKasus,
-  tahapAktif,
-  tahapKasus,
-  teksAkses,
-  teksEskalasi,
-  teksTenggat,
-  type TahapId,
-  type TahapStatus,
-} from "@/lib/himayah/kasus";
-import { pelindunganSelesai, type TabKasus } from "@/lib/himayah/tugas";
+import { aksesKasus, statusKasus, tahapKasus, teksAkses, tenggatTerdekat, type TahapId } from "@/lib/himayah/kasus";
+import { pelindunganSelesai, tugasSaya, type TabKasus } from "@/lib/himayah/tugas";
 import { DialogAlur, type AlurDialog } from "./dialog-alur";
 import { HubunganGate } from "./hubungan-gate";
 import { kunciTabKasus, tempatKasus, useHydrated } from "./kasus-logic";
-import { JalurBadge, KasusSkeleton, KasusTidakAda } from "./kasus-shared";
+import { KasusSkeleton, KasusTidakAda } from "./kasus-shared";
+import { KepalaKasus } from "./kepala-kasus";
 import { PanelKeputusan } from "./panel-keputusan";
 import { PanelKronologi } from "./panel-kronologi";
 import { PanelPelindungan } from "./panel-pelindungan";
@@ -49,12 +31,6 @@ import { TimCard } from "./tim-card";
 
 /** Tab tempat tiap tahap dikerjakan, untuk membukanya dari garis alur. */
 const TAB_TAHAP: Record<TahapId, TabKasus> = { terima: "ringkasan", lindungi: "pelindungan", nilai: "keputusan", tangani: "keputusan", pulihkan: "keputusan" };
-
-function stepState(tahap: TahapStatus): StepState {
-  if (tahap.state === "selesai") return "completed";
-  if (tahap.state === "menunggu") return "pending";
-  return tahap.overdue || tahap.dueSoon ? "attention" : "in_progress";
-}
 
 export function KasusDetailPage({ id }: { id: string }) {
   return (
@@ -113,8 +89,6 @@ function KasusDetail({ id }: { id: string }) {
 
   const status = statusKasus(kasus);
   const tahap = tahapKasus(kasus);
-  const aktif = tahapAktif(tahap);
-  const lewat = tahap.find((item) => item.overdue);
   const tempat = tempatKasus(kasus);
   const gabungan = semua.filter((item) => item.digabungKe === kasus.id);
   const tabs: TabKasus[] = akses.isi ? ["ringkasan", "pelindungan", "rujukan", "keputusan", ...(akses.pelapor ? (["pesan"] as const) : []), "kronologi"] : ["ringkasan", "kronologi"];
@@ -122,54 +96,33 @@ function KasusDetail({ id }: { id: string }) {
   const jumlahPesan = [kasus, ...gabungan].reduce((sum, item) => sum + item.pesan.length, 0);
   const pencatat = akses.peran === "pencatat";
 
+  const pj = akunById(kasus.penanggungJawab);
+  // Yang ditawarkan di kepala halaman hanya yang dikerjakan di tab halaman ini.
+  const tugas = tugasSaya([{ kasus, akses }], user, () => false).find((item) => item.aksi.tab);
+
   return (
     <>
-      <PageHeader
-        title={`Kasus ${id}`}
-        breadcrumbs={breadcrumbs}
-        titleBadge={
-          <>
-            <JalurBadge jalur={kasus.jalur} />
-            <Badge variant={STATUS_LABEL[status].tone}>{STATUS_LABEL[status].label}</Badge>
-            <FeatureTag ids={[5, 6, 7, 8, 9]} />
-          </>
-        }
-        actions={
+      <KepalaKasus
+        kasus={kasus}
+        akses={akses}
+        tahap={tahap}
+        tenggat={tenggatTerdekat(tahap)}
+        penanggungJawab={[nama(kasus.penanggungJawab), lembagaById(pj?.lembagaId)?.singkat].filter(Boolean).join(", ")}
+        tugas={tugas}
+        onTugas={() => {
+          if (tugas?.aksi.tab) setTab(tugas.aksi.tab);
+          document.getElementById("isi-kasus")?.scrollIntoView({ block: "start" });
+        }}
+        onTahap={akses.isi ? (tujuan) => setTab(TAB_TAHAP[tujuan]) : undefined}
+        aksi={
           status !== "selesai" && (akses.kerjakan || akses.peran === "tim") ? (
-            <Button type="button" variant="outline" onClick={() => setDialog("catatan")}>
-              <PlusIcon size={16} />
+            <Button type="button" variant="kubah" onClick={() => setDialog("catatan")}>
+              <PlusIcon size={18} />
               Tambah catatan
             </Button>
           ) : null
         }
       />
-
-      <Card>
-        <CardContent className="space-y-6 p-4 sm:p-5">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <InfoRow label="Pesantren" value={tempat.nama} helper={tempat.wilayah} />
-            {/* Asal laporan bisa menunjuk pelapornya, mis. Satgas PPK pesantren, jadi hanya bagi yang membaca isinya. */}
-            <InfoRow label="Diterima" value={formatDateId(kasus.diterimaAt, true)} helper={akses.isi ? SUMBER_LABEL[kasus.sumber] : undefined} />
-            <InfoRow label="Penanggung Jawab" value={nama(kasus.penanggungJawab)} helper={lembagaById(akunById(kasus.penanggungJawab)?.lembagaId)?.singkat} />
-            <InfoRow label="Peran Anda" value={PERAN_KASUS_LABEL[akses.peran]} />
-          </div>
-          <Stepper
-            label="Tahap kasus"
-            active={aktif?.id ?? "pulihkan"}
-            onSelect={akses.isi ? (tujuan) => setTab(TAB_TAHAP[tujuan]) : undefined}
-            steps={tahap.map((item) => ({
-              id: item.id,
-              label: item.judul,
-              shortLabel: item.singkat,
-              hint: item.state === "selesai" ? formatDateId(item.doneAt) : teksTenggat(item),
-              state: stepState(item),
-            }))}
-          />
-          {lewat ? (
-            <Alert tone="danger" size="sm" title={`${lewat.langkah} ${teksTenggat(lewat)}`} description={teksEskalasi(lewat) ?? undefined} />
-          ) : null}
-        </CardContent>
-      </Card>
 
       {akses.peran === "penerima" ? (
         <Alert
@@ -187,7 +140,7 @@ function KasusDetail({ id }: { id: string }) {
       {pencatat ? (
         <Alert tone="muted" icon={InboxIcon} description={teksAkses(akses)} />
       ) : (
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div id="isi-kasus" className="grid scroll-mt-4 grid-cols-1 items-start gap-x-6 gap-y-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
           <Tabs value={tabAktif} onValueChange={(value) => setTab(value as TabKasus)} className="min-w-0">
             <TabsList>
               <TabsTrigger value="ringkasan">Ringkasan</TabsTrigger>
@@ -248,7 +201,7 @@ function KasusDetail({ id }: { id: string }) {
             </TabsContent>
           </Tabs>
 
-          <div className="space-y-6">
+          <div className="space-y-4">
             <TimCard kasus={kasus} akses={akses} user={user} />
             {tempat.pesantren ? (
               <KartuPesantrenRingkas pesantren={tempat.pesantren} kasus={kasus} />

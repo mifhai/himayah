@@ -97,13 +97,8 @@ export function LoginForm() {
         />
       </div>
       <button type="submit" className={styles.submit} disabled={pending} aria-busy={pending || undefined}>
-        {pending ? <LoaderIcon size={18} className="animate-spin" /> : null}
         Masuk
-        {pending ? null : (
-          <span className={styles.submitIcon} aria-hidden="true">
-            <ArrowRightIcon size={18} />
-          </span>
-        )}
+        {pending ? <LoaderIcon size={20} className="animate-spin" /> : <ArrowRightIcon size={20} />}
       </button>
     </form>
   );

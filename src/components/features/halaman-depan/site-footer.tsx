@@ -1,4 +1,4 @@
-import { LandingLogo } from "@/components/features/landing/landing-logo";
+import { AppLogo } from "@/components/layout/app-logo";
 import { HoverPrefetchLink } from "@/components/ui/hover-prefetch-link";
 import styles from "./halaman-depan.module.css";
 import { DASAR, PEMBACA, TAGLINE } from "./isi";
@@ -13,7 +13,7 @@ export function SiteFooter() {
         <p className={styles.footerTagline}>{TAGLINE}</p>
         <div className={styles.footerGrid}>
           <div className={styles.footerAbout}>
-            <LandingLogo tone="reversed" className={styles.logo} />
+            <AppLogo tone="reversed" className={styles.logo} />
             <p>{DASAR.meaning}</p>
             <p>{DASAR.basis}</p>
           </div>

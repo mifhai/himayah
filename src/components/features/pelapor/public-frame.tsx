@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LandingLogo } from "@/components/features/landing/landing-logo";
-import { LogoutIcon, PhoneIcon, WarningIcon, WhatsappIcon, type IconComponent } from "@/components/icons";
-import { Alert } from "@/components/ui/alert";
+import { LogoutIcon, PhoneIcon, WhatsappIcon } from "@/components/icons";
+import { AppLogo } from "@/components/layout/app-logo";
+import { HelpBar } from "@/components/layout/help-bar";
+import { TepiKubah } from "@/components/layout/tepi-kubah";
 import { Button } from "@/components/ui/button";
-import { GridPanel } from "@/components/ui/grid-panel";
-import { KONTAK_NASIONAL } from "@/lib/himayah/juknis";
+import { KONTAK } from "@/lib/himayah/kontak";
 import { LAPORAN_DITERIMA_PETUGAS } from "@/lib/himayah/pelapor";
 import { cn } from "@/lib/utils";
 import styles from "./pelapor.module.css";
@@ -16,89 +16,80 @@ import styles from "./pelapor.module.css";
  */
 export type PublicMode = "daring" | "tablet";
 
+/** Langit di belakang isi, dari hujan (1) sampai cerah (5). */
+export type Langit = 1 | 2 | 3 | 4 | 5;
+
+const LANGIT: Record<Langit, string> = {
+  1: "bg-(--lapor-1)",
+  2: "bg-(--lapor-2)",
+  3: "bg-(--lapor-3)",
+  4: "bg-(--lapor-4)",
+  5: "bg-(--lapor-5)",
+};
+
 /**
  * Pesan sesaat di halaman publik muncul di bawah tengah, bukan kanan atas bawaan aplikasi, supaya tidak pernah menutupi
  * tombol Keluar cepat.
  */
 export const PUBLIC_TOAST = { position: "bottom-center" } as const;
 
-/** Logo HIMAYAH: berwarna di tema terang, tulisan krem di tema gelap. */
-function BrandLogo({ decorative }: { decorative: boolean }) {
-  return (
-    <>
-      <span className="contents dark:hidden">
-        <LandingLogo tone="color" className={styles.brandLogo} eager decorative={decorative} />
-      </span>
-      <span className="hidden dark:contents">
-        <LandingLogo tone="reversed" className={styles.brandLogo} eager decorative={decorative} />
-      </span>
-    </>
-  );
-}
-
 /**
- * Kerangka halaman publik pelapor di luar dashboard: bilah logo yang menempel di atas dengan tombol keluar, kepala
- * halaman `GridPanel`, lalu isi. Tanpa menu samping dan tanpa akun. Di mode tablet logo tidak bertaut ke beranda.
+ * Kerangka halaman publik pelapor di luar dashboard, tanpa menu dan tanpa akun. Bilah atasnya selalu menempel: tombol
+ * keluar harus terjangkau kapan saja, dan selama laporannya belum sampai ke petugas (`LAPORAN_DITERIMA_PETUGAS`)
+ * peringatannya tidak boleh tergulir hilang. Peringatan itu dipasang di sini, bukan di satu layar, supaya tidak ada
+ * halaman pelapor yang tampil tanpanya. Nomor pertolongan selalu ada di bawah layar.
  */
 export function PublicFrame({
   mode,
-  eyebrow,
-  title,
-  description,
   action,
   children,
 }: {
   mode: PublicMode;
-  eyebrow?: ReactNode;
-  title: string;
-  description?: ReactNode;
   /** Tombol di kanan bilah logo: Keluar cepat, atau Selesai dan bersihkan di tablet */
   action?: ReactNode;
   children: ReactNode;
 }) {
   const tablet = mode === "tablet";
+  const logo = <AppLogo tone="reversed" className="h-7 min-[23rem]:h-8" eager decorative={!tablet} />;
   return (
-    <div className={cn("flex min-h-svh flex-col", tablet && styles.tabletRoot)}>
-      <header
-        className={cn(
-          styles.brandBar,
-          "sticky top-0 z-30 border-b border-border/70 bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/85"
+    <div className={cn("flex min-h-svh flex-col bg-(--lapor-1)", tablet && styles.tabletRoot)}>
+      <header className="sticky top-0 z-30">
+        {LAPORAN_DITERIMA_PETUGAS ? null : (
+          <p role="note" className="bg-payung-koral px-4 py-1.5 text-center text-xs leading-snug font-semibold text-balance text-payung-koral-teks sm:text-sm">
+            Halaman percobaan. Laporan di sini belum dibaca petugas.
+          </p>
         )}
-      >
-        <div className="mx-auto flex min-h-16 w-full max-w-3xl items-center justify-between gap-3 px-4 py-2">
-          {tablet ? (
-            <span className="inline-flex">
-              <BrandLogo decorative={false} />
-            </span>
-          ) : (
-            <Link
-              href="/"
-              aria-label="HIMAYAH, ke beranda"
-              className="inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <BrandLogo decorative />
-            </Link>
-          )}
-          {action ? <div className="shrink-0">{action}</div> : null}
+        <div className="bg-kubah">
+          <div className="mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between gap-3 px-5 py-2">
+            {tablet ? (
+              <span className="inline-flex">{logo}</span>
+            ) : (
+              <Link
+                href="/"
+                aria-label="HIMAYAH, ke halaman depan"
+                className="inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-payung-emas"
+              >
+                {logo}
+              </Link>
+            )}
+            {action ? <div className="shrink-0">{action}</div> : null}
+          </div>
         </div>
       </header>
 
-      <GridPanel compact>
-        <div className="relative mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:pt-8">
-          {eyebrow ? <p className="text-sm font-semibold text-foreground/80">{eyebrow}</p> : null}
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-foreground">{title}</h1>
-          {description ? (
-            <p className="mt-2 max-w-xl text-base leading-relaxed text-pretty text-foreground/80">{description}</p>
-          ) : null}
-        </div>
-      </GridPanel>
+      <main className="flex flex-1 flex-col">{children}</main>
+      <HelpBar contacts={KONTAK} linked={!tablet} />
+    </div>
+  );
+}
 
-      <main className="relative mx-auto -mt-10 w-full max-w-3xl flex-1 px-4 pb-10">
-        {LAPORAN_DITERIMA_PETUGAS ? null : <BelumDipakai tablet={tablet} />}
-        {children}
-      </main>
-
-      <footer className="px-4 pb-8 pt-2 text-center text-sm text-muted-foreground">
+/** Isi halaman pelapor: langitnya selebar layar, tulisannya satu kolom yang mudah dibaca. */
+export function PublicBody({ langit = 1, kepala, children }: { langit?: Langit; kepala?: ReactNode; children: ReactNode }) {
+  return (
+    <div className={cn("flex flex-1 flex-col text-foreground transition-colors duration-700 motion-reduce:transition-none", LANGIT[langit])}>
+      {kepala ?? <TepiKubah />}
+      <div className="mx-auto w-full max-w-2xl flex-1 px-5 pt-8 pb-12 sm:pt-12">{children}</div>
+      <footer className="px-5 pb-32 text-center text-sm text-depan-tinta-lembut">
         Direktorat Jenderal Pesantren, Kementerian Agama Republik Indonesia
       </footer>
     </div>
@@ -115,9 +106,10 @@ export function ExitButton({ onExit, mode }: { onExit: () => void; mode: PublicM
     <Button
       type="button"
       variant="secondary"
-      size="xl"
+      size="lg"
       onClick={onExit}
       aria-label={`${label}, isian langsung dihapus`}
+      className="px-4 focus-visible:ring-kubah-teks focus-visible:ring-offset-kubah sm:px-6"
     >
       <LogoutIcon size={18} />
       {label}
@@ -128,124 +120,72 @@ export function ExitButton({ onExit, mode }: { onExit: () => void; mode: PublicM
 /** Isi sementara selagi halaman berganti sesudah Keluar cepat: cerita sudah tidak tergambar. */
 export function LeavingNotice() {
   return (
-    <div className="rounded-2xl border border-border bg-card p-8 text-center text-base text-muted-foreground" role="status">
-      Isian sudah dihapus.
-    </div>
-  );
-}
-
-// ---------- Kontak darurat ----------
-
-const WA_TELEPONTREN = `https://wa.me/62${KONTAK_NASIONAL.telepontren.kontak.replace(/\D/g, "").replace(/^0/, "")}`;
-
-const CONTACTS: { key: string; icon: IconComponent; title: string; kontak: string; detail: string; href: string }[] = [
-  {
-    key: "sapa",
-    icon: PhoneIcon,
-    title: KONTAK_NASIONAL.sapa.title,
-    kontak: KONTAK_NASIONAL.sapa.kontak,
-    detail: "Telepon gratis, buka 24 jam",
-    href: `tel:${KONTAK_NASIONAL.sapa.kontak}`,
-  },
-  {
-    key: "polisi",
-    icon: PhoneIcon,
-    title: KONTAK_NASIONAL.polisi.title,
-    kontak: KONTAK_NASIONAL.polisi.kontak,
-    detail: "Kalau ada bahaya sekarang",
-    href: `tel:${KONTAK_NASIONAL.polisi.kontak}`,
-  },
-  {
-    key: "telepontren",
-    icon: WhatsappIcon,
-    title: KONTAK_NASIONAL.telepontren.title,
-    kontak: KONTAK_NASIONAL.telepontren.kontak,
-    detail: "Kirim pesan WhatsApp ke Kemenag",
-    href: WA_TELEPONTREN,
-  },
-];
-
-function Nomor({ contact, tablet }: { contact: (typeof CONTACTS)[number]; tablet: boolean }) {
-  const isi = <span className="whitespace-nowrap font-semibold tabular-nums">{contact.kontak}</span>;
-  if (tablet) return isi;
-  return (
-    <a
-      href={contact.href}
-      {...(contact.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="rounded-sm underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      {isi}
-    </a>
+    <PublicBody>
+      <p role="status" className="judul text-3xl">
+        Isian sudah dihapus.
+      </p>
+    </PublicBody>
   );
 }
 
 /**
- * Peringatan selama laporan dari halaman ini belum sampai ke petugas (`LAPORAN_DITERIMA_PETUGAS`). Dipasang di kerangka,
- * bukan di satu layar, supaya tidak ada halaman pelapor yang tampil tanpanya.
+ * Nomor pertolongan nasional (juknis Tabel 5.1) berukuran besar. Di HP tiap nomor bisa langsung ditekan; di tablet hanya
+ * ditulis, karena tablet tidak boleh membuka situs atau aplikasi lain. Selagi terlihat, bilah nomor di bawah layar
+ * menyingkir (`data-numbers`).
  */
-function BelumDipakai({ tablet }: { tablet: boolean }) {
-  const [sapa, polisi, telepontren] = CONTACTS as [(typeof CONTACTS)[number], (typeof CONTACTS)[number], (typeof CONTACTS)[number]];
-  return (
-    <Alert
-      role="note"
-      tone="danger"
-      icon={WarningIcon}
-      className="mb-4"
-      title="Halaman percobaan. Laporan di sini belum dibaca petugas."
-      description={
-        <>
-          Kalau kamu sungguh butuh pertolongan, kirim WhatsApp ke Telepontren <Nomor contact={telepontren} tablet={tablet} />,
-          telepon SAPA <Nomor contact={sapa} tablet={tablet} /> (gratis), atau polisi <Nomor contact={polisi} tablet={tablet} />.
-        </>
-      }
-    />
-  );
-}
-
-/**
- * Nomor darurat nasional (Tabel 5.1). Di HP tiap nomor bisa langsung ditekan; di tablet hanya ditulis, karena tablet
- * tidak boleh membuka situs atau aplikasi lain.
- */
-export function EmergencyContacts({ mode, title = "Butuh pertolongan sekarang?" }: { mode: PublicMode; title?: string }) {
+export function EmergencyContacts({
+  mode,
+  title,
+  text,
+  as: Heading = "h3",
+}: {
+  mode: PublicMode;
+  title: string;
+  text: string;
+  /** `h2` bila letaknya langsung di bawah judul halaman */
+  as?: "h2" | "h3";
+}) {
   const tablet = mode === "tablet";
   return (
-    <section aria-labelledby="kontak-darurat" className="rounded-2xl border border-info-border bg-info-soft p-4 sm:p-5">
-      <h3 id="kontak-darurat" className="text-lg font-semibold text-info-strong">
+    <section aria-labelledby="kontak-darurat" className="rounded-3xl bg-kubah p-5 text-kubah-teks sm:p-7">
+      <Heading id="kontak-darurat" className="judul text-2xl sm:text-3xl">
         {title}
-      </h3>
-      <p className="mt-1 text-base text-info-strong/90">
-        {tablet ? "Ingat nomor ini. Kamu bisa menghubunginya dari telepon mana saja." : "Tekan nomornya untuk menghubungi."}
-      </p>
-      <ul className="mt-3 grid gap-2">
-        {CONTACTS.map((contact) => {
-          const Icon = contact.icon;
-          const body = (
+      </Heading>
+      <p className="mt-2 text-base leading-relaxed text-pretty text-kubah-lembut">{text}</p>
+      <ul className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2" data-numbers="">
+        {KONTAK.map((contact) => {
+          const Icon = contact.whatsapp ? WhatsappIcon : PhoneIcon;
+          const kelas = "flex h-full min-h-20 items-center gap-4 rounded-2xl bg-kubah-naik px-4 py-3";
+          const isi = (
             <>
-              <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-card text-info">
-                <Icon size={20} />
-              </span>
+              <Icon size={28} className="shrink-0 text-payung-emas" />
               <span className="min-w-0">
-                <span className="block text-base leading-snug text-foreground">
-                  <span className="font-semibold">{contact.title}</span>
-                  <span className="text-muted-foreground"> · {contact.detail}</span>
+                <span
+                  className={cn(
+                    "judul block tabular-nums whitespace-nowrap",
+                    !contact.whatsapp ? "text-3xl" : tablet ? "text-[length:min(1.5rem,5.4vw)]" : "text-xl min-[22rem]:text-2xl"
+                  )}
+                >
+                  {contact.number}
                 </span>
-                <span className="block whitespace-nowrap text-xl font-semibold tabular-nums text-foreground">
-                  {contact.kontak}
+                <span className="mt-0.5 block text-sm leading-snug">
+                  <span className="font-semibold">{contact.short}</span>
+                  <span className="text-kubah-lembut"> {contact.when}</span>
                 </span>
               </span>
             </>
           );
           return (
-            <li key={contact.key}>
+            <li key={contact.id} className={contact.whatsapp ? "sm:col-span-2" : undefined}>
               {tablet ? (
-                <div className="flex h-full items-start gap-3 rounded-xl bg-card/70 p-3">{body}</div>
+                <div className={kelas}>{isi}</div>
               ) : (
                 <a
                   href={contact.href}
-                  {...(contact.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="flex h-full items-start gap-3 rounded-xl bg-card/70 p-3 transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  {...(contact.whatsapp ? { target: "_blank", rel: "noopener noreferrer" } : null)}
+                  className={cn(kelas, "transition-colors hover:bg-payung-hijau focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-payung-emas")}
                 >
-                  {body}
+                  {isi}
                 </a>
               )}
             </li>

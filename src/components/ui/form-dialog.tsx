@@ -220,7 +220,7 @@ export function FormDialog({
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}>
       <DialogContent
         className={cn(
-          "flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0",
+          "flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:p-0",
           "max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0",
           className
         )}
@@ -243,7 +243,7 @@ export function FormDialog({
             onChangeCapture={markFromEvent}
             className="flex min-h-0 flex-1 flex-col"
           >
-            <DialogHeader className="shrink-0 border-b border-border/60 px-6 py-4 pr-14">
+            <DialogHeader className="shrink-0 px-6 pt-6 pb-4 pr-16">
               <DialogTitle>{title}</DialogTitle>
               {description ? <DialogDescription>{description}</DialogDescription> : null}
             </DialogHeader>
@@ -255,11 +255,11 @@ export function FormDialog({
             */}
             <div
               ref={scrollRef}
-              className="relative min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-6 py-5"
+              className="relative min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-6 py-5"
             >
               {children}
             </div>
-            <DialogFooter className="shrink-0 border-t border-border/60 px-6 py-4">
+            <DialogFooter className="shrink-0 border-t border-border px-6 py-4">
               {secondaryAction ? <div className="sm:mr-auto">{secondaryAction}</div> : null}
               {/* Di ponsel Batal dan "tambah lagi" berbagi satu baris, supaya kaki dialog tidak memakan tiga baris. */}
               <div className={cn(onSubmitAndNew ? "grid grid-cols-[auto_1fr] gap-2" : "grid", "sm:contents")}>

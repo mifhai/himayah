@@ -42,18 +42,19 @@ export function Timeline({ items, className }: TimelineProps) {
           >
             <div className="flex flex-col items-center">
               <IconBox icon={item.icon} tone={item.tone} size="sm" />
-              {!isLast ? <span className="my-1 w-px flex-1 bg-border" aria-hidden /> : null}
+              {!isLast ? <span className="my-1.5 w-0.5 flex-1 rounded-full bg-border" aria-hidden /> : null}
             </div>
             <div
               className={cn(
                 "flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-3 gap-y-1",
-                !isLast && "pb-4"
+                "pt-1",
+                !isLast && "pb-6"
               )}
             >
               <div className="min-w-0">
-                <div className="text-sm text-foreground">{item.title}</div>
+                <div className="text-sm text-pretty text-foreground">{item.title}</div>
                 {item.meta ? (
-                  <p className="text-xs text-muted-foreground">{item.meta}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{item.meta}</p>
                 ) : null}
                 {item.note ? (
                   <p className="mt-0.5 text-xs text-muted-foreground">{item.note}</p>

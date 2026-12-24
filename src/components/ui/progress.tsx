@@ -6,8 +6,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 const trackVariants = cva("relative w-full overflow-hidden rounded-full bg-muted", {
   variants: {
     size: {
-      sm: "h-1.5",
-      md: "h-2",
+      sm: "h-2",
+      md: "h-2.5",
     },
   },
   defaultVariants: {
@@ -24,7 +24,7 @@ const barVariants = cva(
         success: "bg-success",
         warning: "bg-warning-solid",
         severe: "bg-severe",
-        danger: "bg-danger",
+        danger: "bg-payung-koral",
         done: "bg-done",
         muted: "bg-muted-foreground",
       },

@@ -4,92 +4,89 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f8fafc;
-  --foreground: #1f2937;
+  /*
+   * Palet aplikasi, sekeluarga dengan halaman depan: hijau tinta untuk teks dan bidang gelap, latar seteduh hujan,
+   * lembar putih. Kuning hanya untuk yang butuh perhatian, koral hanya untuk yang lewat batas. Semua pasangan teks dan
+   * latarnya paling rendah 4,5:1, garis isian 3:1.
+   */
+  --background: #eef3ee;
+  --foreground: #0b3b2b;
   --card: #ffffff;
-  --card-foreground: #1f2937;
-  --popover: rgba(255, 255, 255, 0.85);
-  --popover-foreground: #1f2937;
-  --primary: #0b7914;
+  --card-foreground: #0b3b2b;
+  --popover: #ffffff;
+  --popover-foreground: #0b3b2b;
+  --primary: #0b7a49;
   --primary-foreground: #ffffff;
-  --secondary: #efbf00;
-  --secondary-foreground: #1f2937;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #1f2937;
-  --destructive: #dc2626;
+  --secondary: #f9c423;
+  --secondary-foreground: #0b3b2b;
+  --muted: #e4ece5;
+  --muted-foreground: #496558;
+  --accent: #e4ece5;
+  --accent-foreground: #0b3b2b;
+  --destructive: #b52a1f;
   --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #0b7914;
-  --radius: 0.625rem;
-  --pesantren-green: #0b7914;
-  --pesantren-gold: #efbf00;
-  --sidebar: #ffffff;
-  --map-empty: #e2e8f0;
-  --map-low: #b8f5c0;
-  --map-mid: #56d869;
-  --map-high: #0e6b16;
-  --map-line: #4a7766;
+  --border: #d3dfd7;
+  --input: #728c80;
+  --ring: #0b3b2b;
+  --radius: 0.75rem;
+  --pesantren-green: #0b7a49;
+  --pesantren-gold: #f9c423;
+  --map-empty: #d3dfd7;
+  --map-low: #b3dfc6;
+  --map-mid: #45a878;
+  --map-high: #095c38;
+  --map-line: #3f7f6e;
 
-  --primary-50: #f0fdf1;
-  --primary-100: #dcfbdf;
-  --primary-200: #b8f5c0;
-  --primary-300: #8aea98;
-  --primary-400: #56d869;
-  --primary-500: #0b7914;
-  --primary-600: #0e6b16;
-  --primary-700: #125e18;
-  --primary-800: #155119;
-  --primary-900: #17431a;
+  /* Bidang gelap: menu samping, serta kepala halaman pelapor dan kasus. */
+  --kubah: #0b3b2b;
+  --kubah-naik: #17513d;
+  --kubah-teks: #f7f0d8;
+  --kubah-lembut: #a9c4b6;
+  --kubah-pilih: #f7f0d8;
+  --kubah-pilih-teks: #0b3b2b;
 
-  --info: oklch(50% 0.134 242.749);
-  --info-soft: oklch(97.7% 0.013 236.62);
-  --info-border: oklch(90.1% 0.058 230.902);
-  --info-strong: oklch(39.1% 0.09 240.876);
+  --primary-50: #e9f5ed;
+  --primary-100: #d5eddf;
+  --primary-200: #b3dfc6;
+  --primary-300: #84c9a3;
+  --primary-400: #45a878;
+  --primary-500: #0b7a49;
+  --primary-600: #0a6b40;
+  --primary-700: #095c38;
+  --primary-800: #0a4c30;
+  --primary-900: #0b3b2b;
+
+  --info: #1b5b76;
+  --info-soft: #e2edf1;
+  --info-border: #bcd4de;
+  --info-strong: #154457;
   --success: var(--primary);
   --success-soft: var(--primary-50);
   --success-border: var(--primary-200);
   --success-strong: var(--primary-800);
-  --warning: oklch(55.4% 0.135 66.442);
-  --warning-soft: oklch(98.7% 0.022 95.277);
-  --warning-border: oklch(92.4% 0.12 95.746);
-  --warning-solid: oklch(76.9% 0.188 70.08);
-  /* Teks dan ikon di atas warning-solid. Putih hanya 2,2:1 di atas kuning ini. */
-  --warning-solid-foreground: oklch(27.9% 0.077 45.635);
-  --warning-strong: oklch(47.6% 0.114 61.907);
-  --severe: oklch(55.3% 0.195 38.402);
-  --severe-soft: oklch(98% 0.016 73.684);
-  --severe-border: oklch(90.1% 0.076 70.697);
-  --severe-strong: oklch(47% 0.157 37.304);
-  --danger: oklch(51.4% 0.222 16.935);
-  --danger-soft: oklch(96.9% 0.015 12.422);
-  --danger-border: oklch(89.2% 0.058 10.001);
-  --danger-strong: oklch(41% 0.159 10.272);
-  --done: oklch(47% 0.06 50);
-  --done-soft: oklch(97% 0.01 60);
-  --done-border: oklch(89% 0.035 60);
-  --done-strong: oklch(39% 0.05 50);
+  --warning: #7a5200;
+  --warning-soft: #fdf0c6;
+  --warning-border: #f0d47c;
+  --warning-solid: #f9c423;
+  /* Teks dan ikon di atas warning-solid. */
+  --warning-solid-foreground: #0b3b2b;
+  --warning-strong: #5a3d00;
+  --severe: #9c4212;
+  --severe-soft: #fdebdc;
+  --severe-border: #f2c9a6;
+  --severe-strong: #74300c;
+  --danger: #b0281d;
+  --danger-soft: #fde7e2;
+  --danger-border: #f5bfb5;
+  --danger-strong: #7d1a12;
+  --done: #48614f;
+  --done-soft: #e6ece4;
+  --done-border: #c8d5c9;
+  --done-strong: #334739;
 
   /*
-   * Halaman masuk dan logo: hijau-teal tua, krem hangat, dan emas lembut, diturunkan dari warna logo (hijau #0B8F53,
-   * emas #F9C423, teks #0B3B2B). `landing-deep` dipakai panel gelap dan teksnya `landing-on-deep`; lembar form memakai
-   * `landing-paper` dengan teks `landing-ink`. `landing-gold-strong` untuk teks emas di atas krem.
-   */
-  --landing-paper: #fbf7ee;
-  --landing-cream: #f4ecdc;
-  --landing-ink: #0b3b2b;
-  --landing-ink-soft: #3c5a4f;
-  --landing-deep: #082b24;
-  --landing-on-deep: #f4ecdc;
-  --landing-gold: #e3b955;
-  --landing-gold-strong: #7d5a0f;
-  --landing-green: #0b8f53;
-
-  /*
-   * Halaman depan (`features/halaman-depan`): satu payung, dari hujan sampai reda. `--depan-*` untuk latar dan teks
-   * tiap bagian; `--payung-*` untuk adegan 3D dan selalu ditulis #rrggbb, karena dibaca shader lewat `colors.ts`.
+   * Halaman publik: satu payung, dari hujan sampai reda. `--depan-*` untuk latar dan teks tiap bagian; `--payung-*`
+   * untuk adegan 3D dan gambar payung di dasbor, selalu ditulis #rrggbb karena dibaca shader lewat `colors.ts`.
    */
   --depan-tinta: #0b3b2b;
   --depan-tinta-lembut: #2f5346;
@@ -105,6 +102,13 @@
   --depan-kuning: #f9c423;
   --depan-hijau: #0b7a49;
 
+  /* Halaman pelapor: langitnya makin terang di tiap langkah, dari hujan sampai cerah. */
+  --lapor-1: #d2dfda;
+  --lapor-2: #dae5d5;
+  --lapor-3: #e2ebcf;
+  --lapor-4: #ecefd3;
+  --lapor-5: #f7f1d9;
+
   --payung-hijau: #0b8f53;
   --payung-tua: #06573a;
   --payung-daun: #0b7a49;
@@ -115,6 +119,8 @@
   --payung-kertas: #f7f0d8;
   --payung-emas: #f9c423;
   --payung-koral: #f7685a;
+  /* Teks dan ikon di atas koral: tinta biasa hanya 4,2:1. */
+  --payung-koral-teks: #2e0803;
   --payung-tanah: #d98e5f;
   --payung-bambu: #c0915a;
   --payung-kayu: #85552e;
@@ -132,76 +138,73 @@
 }
 
 .dark {
-  --background: #22272e;
-  --foreground: #cdd9e5;
-  --card: #1c2128;
-  --card-foreground: #cdd9e5;
-  --popover: rgba(45, 51, 59, 0.9);
-  --popover-foreground: #cdd9e5;
-  --primary: #57ab5a;
-  --primary-foreground: #0f2412;
-  --secondary: #c69026;
-  --secondary-foreground: #1c2128;
-  --muted: #2d333b;
-  --muted-foreground: #909dab;
-  --accent: #2d333b;
-  --accent-foreground: #cdd9e5;
-  --destructive: #e5534b;
-  --destructive-foreground: #ffffff;
-  --border: #323B47;
-  --card-border: #252C35;
-  --input: #444c56;
-  --ring: #57ab5a;
-  --sidebar: #1c2128;
-  --pesantren-green: #57ab5a;
-  --pesantren-gold: #c69026;
-  --map-empty: #373e47;
-  --map-low: #245829;
-  --map-mid: #347d39;
-  --map-high: #57ab5a;
+  --background: #0c1914;
+  --foreground: #e6efe8;
+  --card: #13231c;
+  --card-foreground: #e6efe8;
+  --popover: #1a2d25;
+  --popover-foreground: #e6efe8;
+  --primary: #5cc98f;
+  --primary-foreground: #06231a;
+  --secondary: #f0c04a;
+  --secondary-foreground: #0b2b20;
+  --muted: #1f342b;
+  --muted-foreground: #a2b8ad;
+  --accent: #1f342b;
+  --accent-foreground: #e6efe8;
+  --destructive: #f08272;
+  --destructive-foreground: #2c0a06;
+  --border: #2a4338;
+  --input: #648375;
+  --ring: #f0c04a;
+  --pesantren-green: #5cc98f;
+  --pesantren-gold: #f0c04a;
+  --map-empty: #2a4338;
+  --map-low: #1d5a3f;
+  --map-mid: #2f8a60;
+  --map-high: #5cc98f;
   --map-line: #6b9e8c;
 
-  --primary-50: #233529;
-  --primary-100: #1b4721;
-  --primary-200: #245829;
-  --primary-300: #2b6a30;
-  --primary-400: #347d39;
-  --primary-500: #57ab5a;
-  --primary-600: #6bc46d;
-  --primary-700: #8ddb8c;
-  --primary-800: #b4f1b4;
-  --primary-900: #dcfbdf;
+  --kubah: #0d2a1f;
+  --kubah-naik: #1a4232;
+  --kubah-teks: #f1ead8;
+  --kubah-lembut: #9db8a9;
+  --kubah-pilih: #235240;
+  --kubah-pilih-teks: #fbf4e2;
 
-  --info: #539bf5;
-  --info-soft: rgba(65, 132, 228, 0.15);
-  --info-border: rgba(65, 132, 228, 0.4);
-  --info-strong: #c6e6ff;
-  --warning: #c69026;
-  --warning-soft: rgba(174, 124, 20, 0.15);
-  --warning-border: rgba(174, 124, 20, 0.4);
-  --warning-solid: #c69026;
-  --warning-solid-foreground: #1c2128;
-  --warning-strong: #fbe090;
-  --severe: #e0823d;
-  --severe-soft: rgba(204, 107, 44, 0.15);
-  --severe-border: rgba(204, 107, 44, 0.4);
-  --severe-strong: #ffddb0;
-  --danger: #f47067;
-  --danger-soft: rgba(229, 83, 75, 0.15);
-  --danger-border: rgba(229, 83, 75, 0.4);
-  --danger-strong: #ffb8b0;
-  --done: #c7a585;
-  --done-soft: rgba(170, 130, 95, 0.15);
-  --done-border: rgba(170, 130, 95, 0.4);
-  --done-strong: #efdcc8;
+  --primary-50: #173226;
+  --primary-100: #1b4030;
+  --primary-200: #22533d;
+  --primary-300: #2b6b4e;
+  --primary-400: #3a9067;
+  --primary-500: #5cc98f;
+  --primary-600: #78d6a3;
+  --primary-700: #92dfb4;
+  --primary-800: #b5ebcc;
+  --primary-900: #d8f6e4;
 
-  --landing-paper: #0c1c18;
-  --landing-cream: #132823;
-  --landing-ink: #efe6d3;
-  --landing-ink-soft: #b5c4bc;
-  --landing-deep: #061411;
-  --landing-gold-strong: #e8c46a;
-  --landing-green: #2cc27c;
+  --info: #8fc3d8;
+  --info-soft: #17303a;
+  --info-border: #2c4f5d;
+  --info-strong: #c5e2ee;
+  --warning: #edc257;
+  --warning-soft: #33290f;
+  --warning-border: #5c4a1b;
+  --warning-solid: #f0c04a;
+  --warning-solid-foreground: #0b2b20;
+  --warning-strong: #fae3a4;
+  --severe: #f0a070;
+  --severe-soft: #38230f;
+  --severe-border: #643f1f;
+  --severe-strong: #fbd3b5;
+  --danger: #f5938a;
+  --danger-soft: #3b1a16;
+  --danger-border: #6b302a;
+  --danger-strong: #fcccc6;
+  --done: #b1c6b6;
+  --done-soft: #21332a;
+  --done-border: #385145;
+  --done-strong: #d5e2d8;
 
   --depan-tinta: #f1ead8;
   --depan-tinta-lembut: #b8c8bd;
@@ -216,6 +219,12 @@
   --depan-reda: #142a21;
   --depan-kuning: #f0c04a;
   --depan-hijau: #57c48b;
+
+  --lapor-1: #15241f;
+  --lapor-2: #18261c;
+  --lapor-3: #1b2718;
+  --lapor-4: #212817;
+  --lapor-5: #282716;
 
   --payung-hijau: #0a7d49;
   --payung-kertas: #e6dec4;
@@ -239,7 +248,6 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-  --color-card-border: var(--card-border);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -252,7 +260,12 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  --color-sidebar: var(--sidebar);
+  --color-kubah: var(--kubah);
+  --color-kubah-naik: var(--kubah-naik);
+  --color-kubah-teks: var(--kubah-teks);
+  --color-kubah-lembut: var(--kubah-lembut);
+  --color-kubah-pilih: var(--kubah-pilih);
+  --color-kubah-pilih-teks: var(--kubah-pilih-teks);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -270,18 +283,6 @@
   --color-primary-700: var(--primary-700);
   --color-primary-800: var(--primary-800);
   --color-primary-900: var(--primary-900);
-
-  /* Secondary - Gold */
-  --color-secondary-50: #fffaeb;
-  --color-secondary-100: #fff3cc;
-  --color-secondary-200: #ffe799;
-  --color-secondary-300: #ffd75c;
-  --color-secondary-400: #f7cb29;
-  --color-secondary-500: #efbf00;
-  --color-secondary-600: #cca300;
-  --color-secondary-700: #a98700;
-  --color-secondary-800: #866900;
-  --color-secondary-900: #634d02;
 
   /* Warna status: dipakai Alert, Badge, dan StatCard */
   --color-info: var(--info);
@@ -316,42 +317,84 @@
   --color-done-border: var(--done-border);
   --color-done-strong: var(--done-strong);
 
-  /* Halaman masuk dan logo */
-  --color-landing-paper: var(--landing-paper);
-  --color-landing-cream: var(--landing-cream);
-  --color-landing-ink: var(--landing-ink);
-  --color-landing-ink-soft: var(--landing-ink-soft);
-  --color-landing-deep: var(--landing-deep);
-  --color-landing-on-deep: var(--landing-on-deep);
-  --color-landing-gold: var(--landing-gold);
-  --color-landing-gold-strong: var(--landing-gold-strong);
-  --color-landing-green: var(--landing-green);
-
   /* Halaman depan */
   --color-depan-tinta: var(--depan-tinta);
   --color-depan-tinta-lembut: var(--depan-tinta-lembut);
   --color-depan-kertas: var(--depan-kertas);
+  --color-depan-krem: var(--depan-krem);
+  --color-depan-hujan: var(--depan-hujan);
+  --color-depan-teduh: var(--depan-teduh);
   --color-depan-kuning: var(--depan-kuning);
+
+  /* Payung: dipakai `PayungWaktu`, `Stepper`, dan payung 24 jam di Beranda */
+  --color-payung-hijau: var(--payung-hijau);
+  --color-payung-tua: var(--payung-tua);
+  --color-payung-rimba: var(--payung-rimba);
+  --color-payung-emas: var(--payung-emas);
+  --color-payung-koral: var(--payung-koral);
+  --color-payung-koral-teks: var(--payung-koral-teks);
+  --color-payung-bambu: var(--payung-bambu);
+  --color-payung-kayu: var(--payung-kayu);
+  --color-payung-kertas: var(--payung-kertas);
 
   --font-sans: var(--font-inter);
   --font-mono: var(--font-inter);
-  --text-2xs: 0.6875rem;
-  /* Skala radius: item 6px, kontrol 8px, kotak 10px, tabel 12px, kartu 14px, dialog 16px. */
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 2px);
-  --radius-2xl: calc(var(--radius) + 4px);
-  --radius-3xl: calc(var(--radius) + 6px);
+  --font-judul: var(--font-himayah-judul), var(--font-inter);
+  /* Setingkat lebih besar dari bawaan Tailwind: petugas membaca layar ini berjam-jam. */
+  --text-2xs: 0.75rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  /* Skala radius: item 8px, kontrol 12px, kotak 14px, tabel dan kartu kecil 16px, kartu 20px, dialog 28px. */
+  --radius-sm: 0.5rem;
+  --radius-md: var(--radius);
+  --radius-lg: 0.875rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
 
-  --animate-page-header: page-header-in 0.3s ease-out;
+  --ease-keluar: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-pegas: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-muncul: muncul 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-muncul-dialog: muncul-dialog 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-pudar: pudar 0.2s ease-out;
+  --animate-mengembang: mengembang 1s cubic-bezier(0.16, 1, 0.3, 1);
 
-  @keyframes page-header-in {
+  @keyframes muncul {
     from {
       opacity: 0;
-      transform: translateY(-8px);
+      transform: translateY(6px);
     }
   }
+
+  @keyframes muncul-dialog {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+
+  /* Payung yang dibuka: dari kuncup sampai penuh, sambil sedikit berputar. */
+  @keyframes mengembang {
+    from {
+      opacity: 0;
+      transform: scale(0.35) rotate(-40deg);
+    }
+  }
+
+  @keyframes pudar {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* Huruf judul HIMAYAH. Satu ketebalan (660), jadi ketebalannya ditulis di sini, bukan lewat `font-semibold`. */
+@utility judul {
+  font-family: var(--font-himayah-judul), var(--font-inter), system-ui, sans-serif;
+  font-weight: 660;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  text-wrap: balance;
 }
 
 @layer base {
@@ -364,29 +407,12 @@
 
 body {
   background-color: var(--background);
-  background-image:
-    radial-gradient(
-      ellipse 80% 55% at 10% -5%,
-      rgba(255, 255, 255, 0.95),
-      transparent 55%
-    ),
-    radial-gradient(
-      ellipse 65% 45% at 100% 0%,
-      rgba(241, 245, 249, 0.9),
-      transparent 50%
-    );
-  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-inter), system-ui, sans-serif;
   min-height: 100vh;
 }
 
-.dark body {
-  background-image: none;
-}
-
 /* Tautan ke bagian halaman digulir halus, kecuali pengguna meminta gerak dikurangi. */
-html:has([data-landing]),
 html:has([data-halaman-depan]) {
   scroll-behavior: smooth;
 }
@@ -396,34 +422,9 @@ html:has([data-halaman-depan][data-motion="off"]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:has([data-landing]),
   html:has([data-halaman-depan]) {
     scroll-behavior: auto;
   }
-}
-
-/* Panel warna merek: hijaunya tetap, tidak ikut tema */
-.brand-panel {
-  --primary-100: #dcfbdf;
-  --primary-200: #b8f5c0;
-  --primary-500: #0b7914;
-  --primary-600: #0e6b16;
-  --primary-700: #125e18;
-  --primary-800: #155119;
-  --primary-900: #17431a;
-  --primary-foreground: #ffffff;
-}
-
-/** Sidebar active item — pill mint bg (avoids Tailwind primary/opacity ambiguity) */
-.sidebar-nav-active {
-  background-color: var(--color-primary-50);
-  color: var(--color-primary-600);
-}
-
-.sidebar-nav-active > span,
-.sidebar-nav-active .sidebar-nav-label {
-  color: var(--color-primary-600);
-  font-weight: 500;
 }
 
 /* Cetak Berita Acara Pendataan: hanya area dokumen yang dicetak */
@@ -445,13 +446,13 @@ html:has([data-halaman-depan][data-motion="off"]) {
     margin: 0;
     padding: 0;
     /* Kertas selalu terang, meski aplikasi sedang mode gelap */
-    --foreground: #1f2937;
+    --foreground: #0b3b2b;
     --card: #ffffff;
-    --card-foreground: #1f2937;
-    --muted: #f1f5f9;
-    --muted-foreground: #64748b;
-    --border: #e2e8f0;
-    --primary: #0b7914;
+    --card-foreground: #0b3b2b;
+    --muted: #e4ece5;
+    --muted-foreground: #496558;
+    --border: #d3dfd7;
+    --primary: #0b7a49;
     color: var(--foreground);
     color-scheme: light;
   }

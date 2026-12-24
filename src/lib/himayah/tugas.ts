@@ -2,10 +2,10 @@
  * Yang harus dikerjakan satu orang sekarang, dari semua kasus yang terbuka baginya. Beranda menampilkannya sebagai
  * daftar tugas, dan menu Kasus menghitungnya sebagai lencana, jadi keduanya selalu sama.
  */
-import { formatDueIn } from "@/lib/himayah/clock";
+import { formatDueIn, MS } from "@/lib/himayah/clock";
 import type { KasusTerlihat } from "@/lib/himayah/demo-store";
 import { PELINDUNGAN_SEGERA } from "@/lib/himayah/juknis";
-import { statusKasus, tahapAktif, tahapKasus, teksEskalasi, tenggatTerdekat, type Kasus } from "@/lib/himayah/kasus";
+import { statusKasus, tahapAktif, tahapKasus, teksEskalasi, tenggatTerdekat, type Kasus, type TahapStatus } from "@/lib/himayah/kasus";
 import type { Viewer } from "@/lib/himayah/roles";
 
 export type TugasTingkat = "lewat" | "segera" | "biasa";
@@ -21,6 +21,8 @@ export interface TugasSaya {
   detail?: string;
   /** Batas waktu, untuk mengurutkan; tanpa batas ditaruh di bawah */
   dueAt?: string;
+  /** Tahap yang waktunya sedang berjalan, untuk digambar di samping tugasnya */
+  tenggat?: TahapStatus;
   aksi: { label: string; href: string; tab?: TabKasus };
 }
 
@@ -40,8 +42,8 @@ function tugasPemegang(kasus: Kasus): TugasSaya[] {
       const isi: Record<string, { judul: string; label: string; tab: TabKasus }> = {
         lindungi: { judul: `Pelindungan segera ${kasus.id}: ${pelindunganSelesai(kasus)} dari ${PELINDUNGAN_SEGERA.length} selesai`, label: "Lengkapi", tab: "pelindungan" },
         nilai: { judul: `Pastikan jalur ${kasus.id}`, label: "Nilai", tab: "keputusan" },
-        tangani: { judul: `${item.langkah} ${kasus.id} belum dicatat`, label: "Buka", tab: "keputusan" },
-        pulihkan: { judul: `${kasus.id} siap diperiksa untuk ditutup`, label: "Buka", tab: "keputusan" },
+        tangani: { judul: `${item.langkah} ${kasus.id} belum dicatat`, label: "Catat", tab: "keputusan" },
+        pulihkan: { judul: `${kasus.id} siap diperiksa untuk ditutup`, label: "Periksa", tab: "keputusan" },
       };
       const teks = isi[item.id]!;
       return {
@@ -51,6 +53,7 @@ function tugasPemegang(kasus: Kasus): TugasSaya[] {
         judul: teks.judul,
         detail: [item.dueAt ? formatDueIn(item.dueAt) : null, eskalasi].filter(Boolean).join(" · ") || undefined,
         dueAt: item.dueAt,
+        tenggat: item,
         aksi: { label: teks.label, href, tab: teks.tab },
       };
     });
@@ -73,6 +76,7 @@ export function tugasSaya(daftar: KasusTerlihat[], viewer: Viewer, belumMenyatak
         judul: `Kasus ${kasus.id} ditugaskan kepada Anda`,
         detail: "Nyatakan dulu bahwa Anda tidak punya hubungan dengan terlapor atau pesantrennya",
         dueAt: dekat?.dueAt,
+        tenggat: dekat,
         aksi: { label: "Buka", href },
       });
       continue;
@@ -87,8 +91,12 @@ export function tugasSaya(daftar: KasusTerlihat[], viewer: Viewer, belumMenyatak
         kasusId: kasus.id,
         tingkat: terima?.overdue ? "lewat" : "segera",
         judul: `Laporan ${kasus.id} belum punya penanggung jawab`,
-        detail: lindungi?.dueAt ? `Korban harus aman: ${formatDueIn(lindungi.dueAt)}` : undefined,
+        detail: [terima?.overdue ? `Penunjukan ${formatDueIn(terima.dueAt!)}` : null, lindungi?.dueAt ? `korban harus aman: ${formatDueIn(lindungi.dueAt)}` : null]
+          .filter(Boolean)
+          .join(", ")
+          .replace(/^./, (huruf) => huruf.toUpperCase()),
         dueAt: lindungi?.dueAt,
+        tenggat: terima?.overdue ? terima : lindungi,
         aksi: { label: "Tugaskan", href: "/laporan" },
       });
     } else if (akses.peran === "penanggung-jawab") {
@@ -118,6 +126,7 @@ export function tugasSaya(daftar: KasusTerlihat[], viewer: Viewer, belumMenyatak
           judul: `Pelindungan segera ${kasus.id}: ${pelindunganSelesai(kasus)} dari ${PELINDUNGAN_SEGERA.length} selesai`,
           detail: lindungi.dueAt ? formatDueIn(lindungi.dueAt) : undefined,
           dueAt: lindungi.dueAt,
+          tenggat: lindungi,
           aksi: { label: "Lengkapi", href, tab: "pelindungan" },
         });
       }
@@ -150,6 +159,7 @@ export function tugasSaya(daftar: KasusTerlihat[], viewer: Viewer, belumMenyatak
           judul: `${lewat.langkah} ${kasus.id} ${formatDueIn(lewat.dueAt!)}`,
           detail: teksEskalasi(lewat) ?? undefined,
           dueAt: lewat.dueAt,
+          tenggat: lewat,
           aksi: { label: "Buka", href },
         });
       }
@@ -162,4 +172,31 @@ export function tugasSaya(daftar: KasusTerlihat[], viewer: Viewer, belumMenyatak
 export function tahapDitulis(kasus: Kasus) {
   const tahap = tahapKasus(kasus);
   return tenggatTerdekat(tahap) ?? tahapAktif(tahap);
+}
+
+/** Batas waktu satu tahap kasus yang jatuh dalam beberapa jam ke depan. */
+export interface BatasDekat {
+  id: string;
+  kasusId: string;
+  langkah: string;
+  dueAt: string;
+  href: string;
+}
+
+/**
+ * Semua batas waktu yang jatuh dalam `jam` ke depan dari kasus yang terbuka bagi orang ini, urut waktunya. Kasus yang
+ * hanya dicatat lembaganya tidak ikut: tenggatnya bukan urusan pencatat.
+ */
+export function batasDekat(daftar: KasusTerlihat[], now: Date, jam = 24): BatasDekat[] {
+  return daftar
+    .filter(({ kasus, akses }) => akses.ringkas && (statusKasus(kasus) === "berjalan" || statusKasus(kasus) === "baru"))
+    .flatMap(({ kasus, akses }) =>
+      tahapKasus(kasus, now).flatMap((tahap): BatasDekat[] => {
+        if (tahap.state !== "berjalan" || !tahap.dueAt) return [];
+        const sisa = Date.parse(tahap.dueAt) - now.getTime();
+        if (sisa < 0 || sisa > jam * MS.HOUR) return [];
+        return [{ id: `${kasus.id}-${tahap.id}`, kasusId: kasus.id, langkah: tahap.langkah, dueAt: tahap.dueAt, href: akses.peran === "penerima" ? "/laporan" : `/kasus/${kasus.id}` }];
+      })
+    )
+    .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt));
 }

@@ -16,6 +16,8 @@ const INTRO_SECONDS = 2.9;
 /** Ruang di bawah layar yang tertutup bilah nomor pertolongan, dan tepi lembar yang bergelombang (px). */
 const HELP_BAR = 92;
 const SHEET_EDGE = 14;
+/** Tinggi bilah logo di halaman masuk (px). */
+const HEADER = 60;
 /** Waktu adegan saat gerak dimatikan: hujannya tergambar, tetapi diam. */
 const STILL_TIME = 40;
 const MAX_RATIO = 2;
@@ -71,7 +73,9 @@ export function createStage(
     const { width, height } = screen;
     const visible = window.innerHeight;
     if (anchor.id === "pembuka") return { left: 0, top: anchor.top, width, height: Math.max(visible - HELP_BAR - anchor.top, 150) };
-    return { left: 0, top: 0, width, height: Math.min(anchor.height, height) - SHEET_EDGE };
+    // Di halaman masuk payungnya diam di bawah logo.
+    const top = anchor.id === "masuk" ? HEADER : 0;
+    return { left: 0, top, width, height: Math.min(anchor.height, height) - SHEET_EDGE - top };
   }
 
   function readViews() {
