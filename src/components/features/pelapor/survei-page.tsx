@@ -15,6 +15,7 @@ export function SurveiPage({ token, pesantren }: { token: string; pesantren: Pes
       title="Survei Rasa Aman"
       description="Survei tanpa nama tentang rasa amanmu di pesantren."
       action={<ExitButton mode="daring" onExit={leave} />}
+      submission="Jawaban survei"
     >
       {leaving ? <LeavingNotice /> : <SurveiForm initialToken={token} pesantren={pesantren} />}
     </PublicFrame>

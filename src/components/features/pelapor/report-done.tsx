@@ -8,10 +8,12 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { Progress } from "@/components/ui/progress";
 import type { CaseRecord } from "@/lib/himayah/cases";
 import { TABLET, type PesantrenPublik } from "@/lib/himayah/demo/pelapor";
+import { LAPORAN_DITERIMA_PETUGAS } from "@/lib/himayah/pelapor";
+import { cn } from "@/lib/utils";
 import { BigButton, bigButtonClass } from "./kid-ui";
 import { splitKode } from "./kode-lacak";
 import styles from "./pelapor.module.css";
-import type { PublicMode } from "./public-frame";
+import { EmergencyContacts, type PublicMode } from "./public-frame";
 import type { Routing } from "./report-model";
 
 function penerimaOf(routing: Routing, pesantren: PesantrenPublik): string {
@@ -24,6 +26,9 @@ function penerimaOf(routing: Routing, pesantren: PesantrenPublik): string {
  * Layar sesudah laporan terkirim (LP-5): kode lacak besar, cara mengingatnya, dan yang terjadi berikutnya. Kode tidak
  * pernah ditaruh di alamat halaman, karena alamat tercatat di riwayat browser. Di tablet kode tampil 60 detik lalu
  * layar kembali ke awal, tanpa tombol salin supaya kode tidak tertinggal di papan klip.
+ *
+ * Selama `LAPORAN_DITERIMA_PETUGAS` masih `false`, layar ini menyatakan dirinya contoh, menampilkan nomor darurat, dan
+ * tidak menjanjikan tindak lanjut.
  */
 export function ReportDone({
   record,
@@ -70,8 +75,14 @@ export function ReportDone({
   return (
     <div>
       <div className="text-center">
-        <span aria-hidden className="mx-auto flex size-16 items-center justify-center rounded-full bg-primary-50 text-primary">
-          <CheckCircleIcon size={36} />
+        <span
+          aria-hidden
+          className={cn(
+            "mx-auto flex size-16 items-center justify-center rounded-full",
+            LAPORAN_DITERIMA_PETUGAS ? "bg-primary-50 text-primary" : "bg-warning-soft text-warning"
+          )}
+        >
+          {LAPORAN_DITERIMA_PETUGAS ? <CheckCircleIcon size={36} /> : <WarningIcon size={36} />}
         </span>
         <h2
           id="layar-judul"
@@ -79,15 +90,27 @@ export function ReportDone({
           tabIndex={-1}
           className="mt-4 text-2xl font-semibold leading-tight tracking-tight text-balance text-foreground outline-none"
         >
-          Laporanmu sudah terkirim
+          {LAPORAN_DITERIMA_PETUGAS
+            ? "Laporanmu sudah terkirim"
+            : "Ini hanya contoh. Laporanmu belum dibaca petugas."}
         </h2>
         <p className="mt-2 text-lg leading-relaxed text-foreground/80">
-          Terima kasih sudah berani bercerita. Kamu sudah melakukan hal yang benar.
+          {LAPORAN_DITERIMA_PETUGAS
+            ? "Terima kasih sudah berani bercerita. Kamu sudah melakukan hal yang benar."
+            : "Halaman ini masih percobaan, jadi ceritamu tidak dikirim ke siapa pun. Kamu sudah berani bercerita. Kalau kamu butuh pertolongan, ceritakan lagi lewat salah satu nomor di bawah ini."}
         </p>
       </div>
 
+      {LAPORAN_DITERIMA_PETUGAS ? null : (
+        <div className="mt-8">
+          <EmergencyContacts mode={mode} />
+        </div>
+      )}
+
       <div className="mt-8 rounded-2xl border-2 border-dashed border-primary/50 bg-primary-50 p-5 text-center sm:p-6">
-        <p className="text-base font-medium text-foreground">Kode lacakmu</p>
+        <p className="text-base font-medium text-foreground">
+          {LAPORAN_DITERIMA_PETUGAS ? "Kode lacakmu" : "Contoh kode lacak"}
+        </p>
         <div className="mt-2 flex items-center justify-center gap-2">
           <p className={`${styles.kode} text-foreground`}>
             <span aria-hidden>{record.kodeLacak}</span>
@@ -115,22 +138,24 @@ export function ReportDone({
         </ul>
       </section>
 
-      <section aria-labelledby="sesudah-ini" className="mt-8">
-        <h3 id="sesudah-ini" className="text-lg font-semibold text-foreground">
-          Apa yang terjadi sesudah ini?
-        </h3>
-        <ol className="mt-3 list-decimal space-y-2 pl-6 text-base leading-relaxed text-foreground marker:font-semibold marker:text-primary">
-          <li>Laporanmu sudah masuk ke {penerimaOf(routing, pesantren)}.</li>
-          <li>
-            Petugas menindaklanjutinya paling lama 1 hari (1 × 24 jam), dimulai dengan memastikan yang mengalami aman.
-          </li>
-          <li>
-            Petugas bisa mengirim pesan untukmu. Buka halaman <strong className="font-semibold">Cek Laporan</strong>,
-            lalu masukkan kodemu untuk membaca kabar dan membalas.
-            {tablet ? " Kamu bisa membukanya di tablet ini atau di HP mana saja." : null}
-          </li>
-        </ol>
-      </section>
+      {LAPORAN_DITERIMA_PETUGAS ? (
+        <section aria-labelledby="sesudah-ini" className="mt-8">
+          <h3 id="sesudah-ini" className="text-lg font-semibold text-foreground">
+            Apa yang terjadi sesudah ini?
+          </h3>
+          <ol className="mt-3 list-decimal space-y-2 pl-6 text-base leading-relaxed text-foreground marker:font-semibold marker:text-primary">
+            <li>Laporanmu sudah masuk ke {penerimaOf(routing, pesantren)}.</li>
+            <li>
+              Petugas menindaklanjutinya paling lama 1 hari (1 × 24 jam), dimulai dengan memastikan yang mengalami aman.
+            </li>
+            <li>
+              Petugas bisa mengirim pesan untukmu. Buka halaman <strong className="font-semibold">Cek Laporan</strong>,
+              lalu masukkan kodemu untuk membaca kabar dan membalas.
+              {tablet ? " Kamu bisa membukanya di tablet ini atau di HP mana saja." : null}
+            </li>
+          </ol>
+        </section>
+      ) : null}
 
       {bahaya ? (
         <Alert

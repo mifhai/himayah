@@ -1,10 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LandingLogo } from "@/components/features/landing/landing-logo";
-import { LogoutIcon, PhoneIcon, WhatsappIcon, type IconComponent } from "@/components/icons";
+import { LogoutIcon, PhoneIcon, WarningIcon, WhatsappIcon, type IconComponent } from "@/components/icons";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { GridPanel } from "@/components/ui/grid-panel";
 import { KONTAK_NASIONAL } from "@/lib/himayah/juknis";
+import { LAPORAN_DITERIMA_PETUGAS } from "@/lib/himayah/pelapor";
 import { cn } from "@/lib/utils";
 import styles from "./pelapor.module.css";
 
@@ -37,6 +39,7 @@ function BrandLogo({ decorative }: { decorative: boolean }) {
 /**
  * Kerangka halaman publik pelapor di luar dashboard: bilah logo yang menempel di atas dengan tombol keluar, kepala
  * halaman `GridPanel`, lalu isi. Tanpa menu samping dan tanpa akun. Di mode tablet logo tidak bertaut ke beranda.
+ * Selama `LAPORAN_DITERIMA_PETUGAS` masih `false`, peringatan halaman percobaan tampil di atas isi.
  */
 export function PublicFrame({
   mode,
@@ -44,6 +47,7 @@ export function PublicFrame({
   title,
   description,
   action,
+  submission = "Laporan",
   children,
 }: {
   mode: PublicMode;
@@ -52,6 +56,8 @@ export function PublicFrame({
   description?: ReactNode;
   /** Tombol di kanan bilah logo: Keluar cepat, atau Selesai dan bersihkan di tablet */
   action?: ReactNode;
+  /** Sebutan untuk yang dikirim di halaman ini, dipakai di judul peringatan */
+  submission?: string;
   children: ReactNode;
 }) {
   const tablet = mode === "tablet";
@@ -91,7 +97,10 @@ export function PublicFrame({
         </div>
       </GridPanel>
 
-      <main className="relative mx-auto -mt-10 w-full max-w-3xl flex-1 px-4 pb-10">{children}</main>
+      <main className="relative mx-auto -mt-10 w-full max-w-3xl flex-1 px-4 pb-10">
+        {LAPORAN_DITERIMA_PETUGAS ? null : <TrialNotice mode={mode} submission={submission} />}
+        {children}
+      </main>
 
       <footer className="px-4 pb-8 pt-2 text-center text-sm text-muted-foreground">
         Direktorat Jenderal Pesantren, Kementerian Agama Republik Indonesia
@@ -159,6 +168,45 @@ const CONTACTS: { key: string; icon: IconComponent; title: string; kontak: strin
     href: WA_TELEPONTREN,
   },
 ];
+
+/** Nama dan nomor dari `CONTACTS` di dalam kalimat: tautan di HP, tulisan saja di tablet, dan tidak terpotong baris. */
+function InlineContact({ id, name, mode }: { id: keyof typeof KONTAK_NASIONAL; name: string; mode: PublicMode }) {
+  const href = CONTACTS.find((contact) => contact.key === id)?.href;
+  const text = `${name} ${KONTAK_NASIONAL[id].kontak}`;
+  if (mode === "tablet" || !href) return <strong className="whitespace-nowrap font-semibold">{text}</strong>;
+  return (
+    <a
+      href={href}
+      {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="whitespace-nowrap rounded-sm py-1 font-semibold underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {text}
+    </a>
+  );
+}
+
+/** Peringatan di atas isi semua halaman pelapor, supaya tidak ada anak yang mengira pertolongan sedang datang. */
+function TrialNotice({ mode, submission }: { mode: PublicMode; submission: string }) {
+  return (
+    // Latar `danger` tembus pandang di tema gelap, padahal peringatan ini menindih panel hijau. `bg-card` jadi alasnya.
+    <div className="mb-4 rounded-lg bg-card">
+      <Alert
+        tone="danger"
+        role="note"
+        icon={WarningIcon}
+        title={`Halaman percobaan. ${submission} di sini belum dibaca petugas.`}
+        description={
+          <>
+            Kalau kamu sungguh butuh pertolongan, kirim WhatsApp ke{" "}
+            <InlineContact id="telepontren" name="Telepontren" mode={mode} />, telepon{" "}
+            <InlineContact id="sapa" name="SAPA" mode={mode} /> (gratis), atau{" "}
+            <InlineContact id="polisi" name="polisi" mode={mode} />.
+          </>
+        }
+      />
+    </div>
+  );
+}
 
 /**
  * Nomor darurat nasional (Tabel 5.1). Di HP tiap nomor bisa langsung ditekan; di tablet hanya ditulis, karena tablet

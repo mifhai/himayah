@@ -57,6 +57,7 @@ import {
   type TempatId,
 } from "@/lib/himayah/demo/pelapor";
 import { BENTUK_KEKERASAN } from "@/lib/himayah/juknis";
+import { LAPORAN_DITERIMA_PETUGAS } from "@/lib/himayah/pelapor";
 import {
   CheckCards,
   KidInput,
@@ -200,7 +201,9 @@ const JAMINAN: { icon: IconComponent; title: string; text: string }[] = [
     title: "Kamu dilindungi.",
     text: "Siapa pun yang melapor tidak boleh dimarahi, dihukum, dipindahkan, atau dikeluarkan karena melapor.",
   },
-  { icon: LockIcon, title: "Ceritamu dijaga.", text: "Ceritamu hanya dibaca petugas yang bertugas menolongmu." },
+  ...(LAPORAN_DITERIMA_PETUGAS
+    ? [{ icon: LockIcon, title: "Ceritamu dijaga.", text: "Ceritamu hanya dibaca petugas yang bertugas menolongmu." }]
+    : []),
 ];
 
 /** Bab V A1–A3 dan E, dengan kalimat lima langkah aman Bab III F. */

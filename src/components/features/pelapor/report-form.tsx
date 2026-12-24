@@ -10,6 +10,7 @@ import { useFieldErrorFocus } from "@/components/ui/use-field-error-focus";
 import type { CaseRecord } from "@/lib/himayah/cases";
 import { declareConflict, submitReport, updateCase } from "@/lib/himayah/demo-store";
 import type { PesantrenPublik } from "@/lib/himayah/demo/pelapor";
+import { LAPORAN_DITERIMA_PETUGAS } from "@/lib/himayah/pelapor";
 import { SCREEN_TITLE_ID, ScreenNav } from "./kid-ui";
 import { PUBLIC_TOAST, type PublicMode } from "./public-frame";
 import { ReportDone } from "./report-done";
@@ -201,7 +202,7 @@ export function ReportForm({
     setSent({ record, routing: built.routing, bahaya: draft.masihTerjadi === "ya" });
     setDraft(EMPTY_DRAFT);
     onSubmitted?.();
-    toast.success("Laporanmu sudah terkirim.", PUBLIC_TOAST);
+    if (LAPORAN_DITERIMA_PETUGAS) toast.success("Laporanmu sudah terkirim.", PUBLIC_TOAST);
   }
 
   const props: ScreenProps = { draft, update, errors, mode, pesantren };

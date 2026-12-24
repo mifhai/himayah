@@ -39,6 +39,7 @@ import {
   type TempatMelaporId,
   type UsiaId,
 } from "@/lib/himayah/demo/pelapor";
+import { LAPORAN_DITERIMA_PETUGAS } from "@/lib/himayah/pelapor";
 import { formatDateId } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import {
@@ -282,7 +283,7 @@ export function SurveiForm({ initialToken, pesantren }: { initialToken: string; 
       return;
     }
     go("selesai");
-    toast.success("Jawabanmu sudah terkirim.", PUBLIC_TOAST);
+    if (LAPORAN_DITERIMA_PETUGAS) toast.success("Jawabanmu sudah terkirim.", PUBLIC_TOAST);
   }
 
   function back() {
@@ -371,22 +372,28 @@ export function SurveiForm({ initialToken, pesantren }: { initialToken: string; 
             >
               Terima kasih!
             </h2>
-            <p className="mt-2 text-lg leading-relaxed text-foreground/80">Jawabanmu sudah terkirim.</p>
+            <p className="mt-2 text-lg leading-relaxed text-foreground/80">
+              {LAPORAN_DITERIMA_PETUGAS
+                ? "Jawabanmu sudah terkirim."
+                : "Ini halaman percobaan, jadi jawabanmu tidak dikirim ke siapa pun."}
+            </p>
           </div>
-          <ul className="mt-8 grid gap-3">
-            <li className="flex items-center gap-3.5 rounded-2xl bg-muted/60 p-4">
-              <IconBox icon={EyeOffIcon} size="lg" />
-              <p className="text-base leading-relaxed text-foreground">
-                Jawabanmu dibaca bersama jawaban santri lain, tanpa nama. Tidak ada yang tahu ini jawabanmu.
-              </p>
-            </li>
-            <li className="flex items-center gap-3.5 rounded-2xl bg-muted/60 p-4">
-              <IconBox icon={ShieldCheckIcon} size="lg" />
-              <p className="text-base leading-relaxed text-foreground">
-                Hasilnya dipakai pesantren untuk membuat tempat yang kurang aman menjadi lebih aman.
-              </p>
-            </li>
-          </ul>
+          {LAPORAN_DITERIMA_PETUGAS ? (
+            <ul className="mt-8 grid gap-3">
+              <li className="flex items-center gap-3.5 rounded-2xl bg-muted/60 p-4">
+                <IconBox icon={EyeOffIcon} size="lg" />
+                <p className="text-base leading-relaxed text-foreground">
+                  Jawabanmu dibaca bersama jawaban santri lain, tanpa nama. Tidak ada yang tahu ini jawabanmu.
+                </p>
+              </li>
+              <li className="flex items-center gap-3.5 rounded-2xl bg-muted/60 p-4">
+                <IconBox icon={ShieldCheckIcon} size="lg" />
+                <p className="text-base leading-relaxed text-foreground">
+                  Hasilnya dipakai pesantren untuk membuat tempat yang kurang aman menjadi lebih aman.
+                </p>
+              </li>
+            </ul>
+          ) : null}
 
           {pernah ? (
             <section aria-labelledby="mau-bercerita" className="mt-8 rounded-2xl border-2 border-primary/40 bg-primary-50 p-5">

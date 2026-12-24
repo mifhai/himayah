@@ -12,6 +12,7 @@ import { TextLink } from "@/components/ui/text-link";
 import { PUBLIC_STEPS, publicStepOf, type CaseRecord } from "@/lib/himayah/cases";
 import { addCaseMessage, useAllCases, useCaseByKodeLacak } from "@/lib/himayah/demo-store";
 import { KODE_LACAK_CONTOH, LACAK_BATAS, PELAPOR_LIMITS, PUBLIC_STEP_PENJELASAN } from "@/lib/himayah/demo/pelapor";
+import { LAPORAN_DITERIMA_PETUGAS } from "@/lib/himayah/pelapor";
 import { formatDateId, formatNumber } from "@/lib/formatters";
 import { textLength } from "@/lib/text-limits";
 import { cn } from "@/lib/utils";
@@ -111,7 +112,8 @@ function Messages({ record, mode }: { record: CaseRecord; mode: PublicMode }) {
     addCaseMessage(record, "pelapor", value);
     setText("");
     setError(undefined);
-    toast.success("Pesanmu sudah terkirim ke petugas.", PUBLIC_TOAST);
+    if (LAPORAN_DITERIMA_PETUGAS) toast.success("Pesanmu sudah terkirim ke petugas.", PUBLIC_TOAST);
+    else toast.warning("Ini halaman percobaan. Pesanmu belum dibaca petugas.", PUBLIC_TOAST);
   }
 
   return (
