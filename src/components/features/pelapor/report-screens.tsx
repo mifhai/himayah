@@ -47,7 +47,6 @@ import {
   ORANG_LAIN_PILIHAN,
   PELAPOR_LIMITS,
   PETUGAS_PILIHAN,
-  SATGAS_PILIHAN,
   SIAPA_PILIHAN,
   TEMPAT_PILIHAN,
   type KamuId,
@@ -74,7 +73,6 @@ import {
   ceritaWajib,
   korbanInisialOf,
   routingOf,
-  satgasPilihanOf,
   tempatOf,
   toInisial,
   waktuOf,
@@ -150,11 +148,6 @@ const BENTUK_ITEMS = [
   { value: BENTUK_LAINNYA.id as BentukPilihan, label: BENTUK_LAINNYA.labelAnak, icon: BENTUK_ICON.lainnya },
 ];
 
-/** Nama tanpa gelar akademik, mis. "Ustadzah Nur Aini, S.Pd.I." menjadi "Ustadzah Nur Aini". */
-function namaPendek(nama: string): string {
-  return nama.split(",")[0] ?? nama;
-}
-
 // ---------- Judul layar ----------
 
 export function screenCopy(screen: ScreenId, draft: ReportDraft): { title: string; lead?: string } {
@@ -207,7 +200,7 @@ const JAMINAN: { icon: IconComponent; title: string; text: string }[] = [
 ];
 
 /** Bab V A1–A3 dan E, dengan kalimat lima langkah aman Bab III F. */
-export function AmanScreen({ mode, pesantren }: Pick<ScreenProps, "mode" | "pesantren">) {
+export function AmanScreen({ mode }: Pick<ScreenProps, "mode">) {
   const tablet = mode === "tablet";
   return (
     <>
@@ -223,10 +216,6 @@ export function AmanScreen({ mode, pesantren }: Pick<ScreenProps, "mode" | "pesa
       </ul>
 
       <EmergencyContacts mode={mode} />
-
-      <p className="text-base leading-relaxed text-foreground">
-        Lebih suka bercerita langsung? Temui {pesantren.petugas.map(namaPendek).join(" atau ")}.
-      </p>
 
       <p className="flex items-start gap-3 rounded-2xl border border-border p-4 text-base leading-relaxed text-foreground">
         <LogoutIcon size={22} className="mt-0.5 shrink-0 text-muted-foreground" />
@@ -372,8 +361,7 @@ export function MasihScreen({ draft, update, errors, mode }: ScreenProps) {
 // ---------- Langkah 3 ----------
 
 export function SiapaScreen({ draft, update, errors, mode, pesantren }: ScreenProps) {
-  const member = satgasPilihanOf(draft);
-  const showInisial = draft.siapa !== "" && draft.siapa !== "tidak-tahu" && !member;
+  const showInisial = draft.siapa !== "" && draft.siapa !== "tidak-tahu";
   return (
     <>
       <ScreenQuestion id="siapa" error={errors.siapa}>
@@ -397,29 +385,11 @@ export function SiapaScreen({ draft, update, errors, mode, pesantren }: ScreenPr
       ) : null}
 
       {draft.siapa === "satgas" ? (
-        <>
-          <Alert
-            tone="info"
-            icon={ShieldCheckIcon}
-            title={`Laporanmu otomatis juga dikirim ke ${pesantren.kantorKemenag}.`}
-            description="Kalau kamu memilih namanya di bawah, orang itu otomatis tidak bisa membuka laporanmu."
-          />
-          <QuestionGroup id="anggotaSatgas" label="Kalau kamu tahu, pilih namanya" optional>
-            <RadioCards
-              name="anggotaSatgas"
-              layout="grid"
-              items={SATGAS_PILIHAN.map((item) => ({
-                value: item.id,
-                label: namaPendek(item.nama),
-                description: item.ketua ? "Ketua Satgas PPK" : undefined,
-              }))}
-              value={draft.anggotaSatgas}
-              onChange={(value) => update("anggotaSatgas", value)}
-              onClear={() => update("anggotaSatgas", "")}
-              {...groupAria("anggotaSatgas", {})}
-            />
-          </QuestionGroup>
-        </>
+        <Alert
+          tone="info"
+          icon={ShieldCheckIcon}
+          title={`Laporanmu otomatis juga dikirim ke ${pesantren.kantorKemenag}.`}
+        />
       ) : null}
 
       {draft.siapa === "orang-lain" ? (
@@ -457,11 +427,7 @@ export function SiapaScreen({ draft, update, errors, mode, pesantren }: ScreenPr
 function satgasNote(draft: ReportDraft, pesantren: PesantrenPublik): string {
   const { otomatis } = routingOf(draft);
   if (otomatis === "pimpinan") return `${pesantren.kantorKemenag} ikut menerima. Pimpinan pesantren tidak bisa membukanya.`;
-  if (otomatis === "satgas") {
-    return satgasPilihanOf(draft)
-      ? `${pesantren.kantorKemenag} ikut menerima. Orang yang kamu laporkan tidak bisa membukanya.`
-      : `${pesantren.kantorKemenag} ikut menerima laporanmu.`;
-  }
+  if (otomatis === "satgas") return `${pesantren.kantorKemenag} ikut menerima laporanmu.`;
   return "Petugas di pesantrenmu yang bertugas melindungi santri.";
 }
 
@@ -656,8 +622,6 @@ function labelOf<T extends string>(items: readonly { id: T; label: string }[], i
 
 function siapaSummary(draft: ReportDraft): string {
   const siapa = labelOf(SIAPA_PILIHAN, draft.siapa) ?? "Belum dipilih";
-  const member = satgasPilihanOf(draft);
-  if (member) return `${siapa}: ${namaPendek(member.nama)}`;
   const detail = draft.siapa === "orang-lain" ? labelOf(ORANG_LAIN_PILIHAN, draft.orangLain) : undefined;
   const inisial = draft.siapa === "tidak-tahu" ? "" : toInisial(draft.inisialTerlapor);
   return [detail ? `${siapa}: ${detail.toLowerCase()}` : siapa, inisial ? `(${inisial})` : ""].filter(Boolean).join(" ");

@@ -8,7 +8,7 @@ import { Stepper, type StepperStep } from "@/components/ui/stepper";
 import { TextLink } from "@/components/ui/text-link";
 import { useFieldErrorFocus } from "@/components/ui/use-field-error-focus";
 import type { CaseRecord } from "@/lib/himayah/cases";
-import { declareConflict, submitReport, updateCase } from "@/lib/himayah/demo-store";
+import { submitReport, updateCase } from "@/lib/himayah/demo-store";
 import type { PesantrenPublik } from "@/lib/himayah/demo/pelapor";
 import { LAPORAN_DITERIMA_PETUGAS } from "@/lib/himayah/pelapor";
 import { SCREEN_TITLE_ID, ScreenNav } from "./kid-ui";
@@ -60,7 +60,7 @@ function stepDone(step: StepId, reached: number): boolean {
 function ScreenBody({ screen, props, onEdit }: { screen: ScreenId; props: ScreenProps; onEdit: (screen: ScreenId) => void }) {
   switch (screen) {
     case "aman":
-      return <AmanScreen mode={props.mode} pesantren={props.pesantren} />;
+      return <AmanScreen mode={props.mode} />;
     case "bentuk":
       return <BentukScreen {...props} />;
     case "cerita":
@@ -193,10 +193,6 @@ export function ReportForm({
     // Terlapor anggota Satgas: Kankemenag ikut menerima tanpa mengubah kanal laporan (PRD bagian 8).
     if (built.routing.otomatis === "satgas" && !built.routing.langsung) {
       updateCase(record.id, { diteruskanKankemenag: true });
-    }
-    // `submitReport` mengeluarkan anggota lewat id personel; mitra tanpa id personel dikeluarkan di sini (LP-12).
-    if (built.member && !built.member.personelId) {
-      declareConflict(record.id, built.member.id, "Terlapor, dikeluarkan otomatis");
     }
     moved.current = true;
     setSent({ record, routing: built.routing, bahaya: draft.masihTerjadi === "ya" });

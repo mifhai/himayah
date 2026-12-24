@@ -199,14 +199,13 @@ function FaceScale({
 }
 
 function CaraMelapor({ pesantren }: { pesantren: PesantrenPublik }) {
-  const petugas = pesantren.petugas.map((nama) => nama.split(",")[0]).join(" atau ");
   return (
     <section aria-labelledby="cara-melapor" className="rounded-2xl border border-info-border bg-info-soft p-4 sm:p-5">
       <h3 id="cara-melapor" className="text-lg font-semibold text-info-strong">
         Cara melapor di pesantrenmu
       </h3>
       <ul className="mt-3 list-disc space-y-1.5 pl-6 text-base leading-relaxed text-foreground marker:text-info">
-        <li>Bercerita ke petugas Satgas PPK: {petugas}.</li>
+        <li>Bercerita ke petugas Satgas PPK di pesantrenmu.</li>
         <li>Menaruh surat di kotak pengaduan: {pesantren.kotak.join(" dan ").toLowerCase()}.</li>
         <li>
           Mengisi formulir <strong className="font-semibold">Laporkan</strong> di HP, atau di tablet di{" "}

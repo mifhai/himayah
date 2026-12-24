@@ -5,7 +5,6 @@
  */
 import type { PelaporKedudukan, PublicStepId, TerlaporKedudukan } from "@/lib/himayah/cases";
 import { DEMO_PESANTREN, DEMO_WILAYAH } from "@/lib/himayah/demo/pesantren";
-import { SATGAS } from "@/lib/himayah/demo/people";
 import { KANAL_PESANTREN } from "@/lib/himayah/demo/safeguard";
 import { SURVEI_SEMESTER } from "@/lib/himayah/demo/safeindeks";
 import type { KanalId } from "@/lib/himayah/juknis";
@@ -21,8 +20,6 @@ export interface PesantrenPublik {
   namaPendek: string;
   /** "Kantor Kemenag Kabupaten Bogor": penerima laporan langsung (LP-8) */
   kantorKemenag: string;
-  /** Petugas penerima laporan yang dipasang di papan informasi (LP-1) */
-  petugas: string[];
   /** Letak kotak pengaduan */
   kotak: string[];
   /** Letak tablet bersama (LP-3) */
@@ -35,7 +32,6 @@ const DARUL_HIKMAH: PesantrenPublik = {
   nama: DEMO_PESANTREN.nama,
   namaPendek: "PP Darul Hikmah",
   kantorKemenag: DEMO_WILAYAH.kankemenag.replace("Kankemenag", "Kantor Kemenag"),
-  petugas: SATGAS.anggota.filter((member) => member.penerimaLaporan).map((member) => member.nama),
   kotak: KANAL_PESANTREN.kotak.map((item) => item.lokasi),
   tablet: KANAL_PESANTREN.tablet.lokasi,
 };
@@ -137,7 +133,8 @@ export type SiapaId =
 
 /**
  * Kata sederhana untuk kedudukan terlapor. Pimpinan dan anggota Satgas mengubah jalur kasus (PRD bagian 8): laporan
- * juga dikirim ke Kankemenag dan tidak terbuka bagi orang yang dilaporkan.
+ * juga dikirim ke Kankemenag, dan laporan tentang pimpinan tidak terbuka bagi pimpinan. Nama anggota Satgas tidak
+ * ditanyakan, jadi dari formulir ini anggota yang dilaporkan belum otomatis dikeluarkan dari kasus (LP-12).
  */
 export const SIAPA_PILIHAN: { id: SiapaId; label: string; kedudukan: TerlaporKedudukan }[] = [
   { id: "ustadz", label: "Ustadz atau ustadzah", kedudukan: "pendidik" },
@@ -159,20 +156,6 @@ export const ORANG_LAIN_PILIHAN: { id: OrangLainId; label: string; kedudukan: Te
   { id: "tamu", label: "Tamu atau orang dari luar pesantren", kedudukan: "pihak_ketiga" },
   { id: "keluarga", label: "Keluarga", kedudukan: "keluarga" },
 ];
-
-/**
- * Anggota Satgas yang bisa membuka kasus, untuk dipilih bila yang dilaporkan anggota Satgas. Susunan Satgas memang
- * diumumkan kepada warga pesantren (Bab V D1), dan dengan memilih nama, orang itu otomatis dikeluarkan dari kasus
- * (LP-12). Perwakilan santri tidak membuka kasus, jadi tidak didaftar.
- */
-export const SATGAS_PILIHAN = SATGAS.anggota
-  .filter((member) => member.aksesKasus)
-  .map((member) => ({
-    id: member.id,
-    nama: member.nama,
-    personelId: "personelId" in member ? member.personelId : undefined,
-    ketua: member.jabatan === "ketua",
-  }));
 
 // ---------- Langkah 4: tentang kamu ----------
 

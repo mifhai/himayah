@@ -10,7 +10,6 @@ import {
   ORANG_LAIN_PILIHAN,
   PELAPOR_LIMITS,
   PETUGAS_CATATAN,
-  SATGAS_PILIHAN,
   SIAPA_PILIHAN,
   TEMPAT_PILIHAN,
   type KamuId,
@@ -39,8 +38,6 @@ export interface ReportDraft {
   korbanLain: YaTidakTahu | "";
   siapa: SiapaId | "";
   orangLain: OrangLainId | "";
-  /** Id anggota Satgas yang dilaporkan, bila dipilih */
-  anggotaSatgas: string;
   inisialTerlapor: string;
   /** "kankemenag": pelapor memilih langsung ke Kankemenag (LP-8) */
   tujuan: "satgas" | "kankemenag";
@@ -67,7 +64,6 @@ export const EMPTY_DRAFT: ReportDraft = {
   korbanLain: "",
   siapa: "",
   orangLain: "",
-  anggotaSatgas: "",
   inisialTerlapor: "",
   tujuan: "satgas",
   kamu: "",
@@ -233,11 +229,6 @@ export function toInisial(text: string): string {
     .join("");
 }
 
-/** Inisial dari nama berikut gelarnya, mis. "Ustadzah Nur Aini, S.Pd.I." menjadi "N.A.". */
-export function inisialDariNama(nama: string): string {
-  return toInisial(nama.split(",")[0] ?? nama);
-}
-
 export const TIDAK_DISEBUT = "Tidak disebut";
 
 // ---------- Jalur laporan ----------
@@ -256,19 +247,12 @@ export function routingOf(draft: ReportDraft): Routing {
   return { langsung, otomatis, keKankemenag: langsung || otomatis !== null };
 }
 
-export function satgasPilihanOf(draft: ReportDraft) {
-  return draft.siapa === "satgas" ? SATGAS_PILIHAN.find((member) => member.id === draft.anggotaSatgas) : undefined;
-}
-
 function terlaporOf(draft: ReportDraft): ReportInput["terlapor"] {
-  const member = satgasPilihanOf(draft);
   let kedudukan: TerlaporKedudukan = SIAPA_PILIHAN.find((item) => item.id === draft.siapa)?.kedudukan ?? "tidak_diketahui";
   if (draft.siapa === "orang-lain" && draft.orangLain) {
     kedudukan = ORANG_LAIN_PILIHAN.find((item) => item.id === draft.orangLain)?.kedudukan ?? kedudukan;
   }
-  if (member?.ketua) kedudukan = "ketua_satgas";
-  const inisial = member ? inisialDariNama(member.nama) : toInisial(draft.inisialTerlapor);
-  return { inisial: inisial || TIDAK_DISEBUT, kedudukan, personelId: member?.personelId };
+  return { inisial: toInisial(draft.inisialTerlapor) || TIDAK_DISEBUT, kedudukan };
 }
 
 function labelOf<T extends string>(items: readonly { id: T; label: string }[], id: T | ""): string | undefined {
@@ -301,7 +285,6 @@ export function buildReport(draft: ReportDraft, mode: PublicMode) {
   const nama = draft.tulisNama === "ya" ? draft.nama.trim() : "";
   const kontak = draft.tulisNama === "ya" ? draft.kontak.trim() : "";
   const routing = routingOf(draft);
-  const member = satgasPilihanOf(draft);
   const input: ReportInput = {
     channel,
     receivedBy: CHANNEL_LABEL[channel],
@@ -328,5 +311,5 @@ export function buildReport(draft: ReportDraft, mode: PublicMode) {
     petugasDiinginkan: draft.petugas === "P" || draft.petugas === "L" ? draft.petugas : undefined,
     langsungKankemenag: routing.langsung,
   };
-  return { input, routing, member };
+  return { input, routing };
 }
