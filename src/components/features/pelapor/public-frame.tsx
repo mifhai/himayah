@@ -1,15 +1,17 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LandingLogo } from "@/components/features/landing/landing-logo";
-import { LogoutIcon, PhoneIcon, WhatsappIcon, type IconComponent } from "@/components/icons";
+import { LogoutIcon, PhoneIcon, WarningIcon, WhatsappIcon, type IconComponent } from "@/components/icons";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { GridPanel } from "@/components/ui/grid-panel";
 import { KONTAK_NASIONAL } from "@/lib/himayah/juknis";
+import { LAPORAN_DITERIMA_PETUGAS } from "@/lib/himayah/pelapor";
 import { cn } from "@/lib/utils";
 import styles from "./pelapor.module.css";
 
 /**
- * `daring`: formulir di HP atau komputer pelapor sendiri. `tablet`: tablet bersama di tempat netral (LP-3), tanpa
+ * `daring`: formulir di HP atau komputer pelapor sendiri. `tablet`: tablet bersama di tempat netral, tanpa
  * tautan keluar ke situs lain dan dibersihkan otomatis.
  */
 export type PublicMode = "daring" | "tablet";
@@ -91,7 +93,10 @@ export function PublicFrame({
         </div>
       </GridPanel>
 
-      <main className="relative mx-auto -mt-10 w-full max-w-3xl flex-1 px-4 pb-10">{children}</main>
+      <main className="relative mx-auto -mt-10 w-full max-w-3xl flex-1 px-4 pb-10">
+        {LAPORAN_DITERIMA_PETUGAS ? null : <BelumDipakai tablet={tablet} />}
+        {children}
+      </main>
 
       <footer className="px-4 pb-8 pt-2 text-center text-sm text-muted-foreground">
         Direktorat Jenderal Pesantren, Kementerian Agama Republik Indonesia
@@ -101,7 +106,7 @@ export function PublicFrame({
 }
 
 /**
- * Tombol keluar di bilah atas. Di `/lapor`, `/lacak`, dan `/survei` isinya "Keluar cepat": isian dihapus dulu, lalu
+ * Tombol keluar di bilah atas. Di `/lapor` dan `/lacak` isinya "Keluar cepat": isian dihapus dulu, lalu
  * halaman diganti beranda tanpa menambah riwayat. Di tablet: "Selesai dan bersihkan", kembali ke layar awal.
  */
 export function ExitButton({ onExit, mode }: { onExit: () => void; mode: PublicMode }) {
@@ -159,6 +164,43 @@ const CONTACTS: { key: string; icon: IconComponent; title: string; kontak: strin
     href: WA_TELEPONTREN,
   },
 ];
+
+function Nomor({ contact, tablet }: { contact: (typeof CONTACTS)[number]; tablet: boolean }) {
+  const isi = <span className="whitespace-nowrap font-semibold tabular-nums">{contact.kontak}</span>;
+  if (tablet) return isi;
+  return (
+    <a
+      href={contact.href}
+      {...(contact.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="rounded-sm underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {isi}
+    </a>
+  );
+}
+
+/**
+ * Peringatan selama laporan dari halaman ini belum sampai ke petugas (`LAPORAN_DITERIMA_PETUGAS`). Dipasang di kerangka,
+ * bukan di satu layar, supaya tidak ada halaman pelapor yang tampil tanpanya.
+ */
+function BelumDipakai({ tablet }: { tablet: boolean }) {
+  const [sapa, polisi, telepontren] = CONTACTS as [(typeof CONTACTS)[number], (typeof CONTACTS)[number], (typeof CONTACTS)[number]];
+  return (
+    <Alert
+      role="note"
+      tone="danger"
+      icon={WarningIcon}
+      className="mb-4"
+      title="Halaman percobaan. Laporan di sini belum dibaca petugas."
+      description={
+        <>
+          Kalau kamu sungguh butuh pertolongan, kirim WhatsApp ke Telepontren <Nomor contact={telepontren} tablet={tablet} />,
+          telepon SAPA <Nomor contact={sapa} tablet={tablet} /> (gratis), atau polisi <Nomor contact={polisi} tablet={tablet} />.
+        </>
+      }
+    />
+  );
+}
 
 /**
  * Nomor darurat nasional (Tabel 5.1). Di HP tiap nomor bisa langsung ditekan; di tablet hanya ditulis, karena tablet

@@ -1,6 +1,7 @@
-import { ArrowUpIcon, LoginIcon } from "@/components/icons";
+import Link from "next/link";
+import { ArrowRightIcon, ArrowUpIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
-import { HELP_CONTACTS, LANDING_NAV, LEGAL_BASIS, MODULES } from "./content";
+import { HELP_CONTACTS, LANDING_NAV, LEGAL_BASIS } from "./content";
 import { LANDING_CONTAINER } from "./css-vars";
 import styles from "./landing.module.css";
 import { LandingLogo } from "./landing-logo";
@@ -12,6 +13,12 @@ const YEAR = new Date().getFullYear();
 
 const EXPLORE_LINKS = [{ id: "prinsip", label: "Prinsip" }, ...LANDING_NAV.filter((item) => item.id !== "bantuan")];
 
+const REPORT_LINKS = [
+  { href: "/lapor", label: "Laporkan" },
+  { href: "/lacak", label: "Cek laporan" },
+  { href: "/login", label: "Masuk untuk satgas" },
+];
+
 export function LandingFooter() {
   return (
     <footer className={styles.footer}>
@@ -22,8 +29,8 @@ export function LandingFooter() {
             Pesantren yang aman tumbuh dari <em className={styles.emphasis}>kepedulian bersama.</em>
           </p>
           <div className="flex flex-wrap gap-3 lg:justify-end">
-            <MagneticLink href="/login" size="lg" icon={<LoginIcon size={18} />}>
-              Masuk ke HIMAYAH
+            <MagneticLink href="/lapor" size="lg" icon={<ArrowRightIcon size={18} />}>
+              Laporkan
             </MagneticLink>
             <MagneticLink href="#bantuan" size="lg" variant="light">
               Hubungi bantuan
@@ -53,14 +60,14 @@ export function LandingFooter() {
             </ul>
           </nav>
 
-          <nav aria-labelledby="footer-modul" className="lg:col-span-2">
-            <h2 id="footer-modul" className={styles.footerHeading}>
-              Modul
+          <nav aria-labelledby="footer-laporan" className="lg:col-span-2">
+            <h2 id="footer-laporan" className={styles.footerHeading}>
+              Laporan
             </h2>
             <ul className={styles.footerLinks}>
-              {MODULES.map((module) => (
-                <li key={module.key}>
-                  <a href="#modul">SAFE{module.suffix}</a>
+              {REPORT_LINKS.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href}>{item.label}</Link>
                 </li>
               ))}
             </ul>

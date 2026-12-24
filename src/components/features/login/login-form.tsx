@@ -6,9 +6,8 @@ import { PasswordField, TextField } from "@/components/form";
 import { ArrowRightIcon, LoaderIcon } from "@/components/icons";
 import { useFieldErrorFocus } from "@/components/ui/use-field-error-focus";
 import { isValidEmail } from "@/lib/form-validation";
-import { DEMO_PASSWORDS, DEMO_USERS } from "@/lib/himayah/demo/people";
-import { setDemoRole } from "@/lib/himayah/demo-store";
-import { ROLES } from "@/lib/himayah/roles";
+import { AKUN, AKUN_DEMO, DEMO_PASSWORDS } from "@/lib/himayah/demo/lembaga";
+import { setDemoAkun } from "@/lib/himayah/demo-store";
 import styles from "./login.module.css";
 
 interface LoginErrors {
@@ -43,20 +42,20 @@ export function LoginForm() {
     event.preventDefault();
     if (pending) return;
     const found = validate(email, password);
-    // Autentikasi belum tersedia. Mode prototipe: hanya akun contoh (`DEMO_USERS`) dengan kata sandinya
-    // (`DEMO_PASSWORDS`) yang bisa masuk, dan perannya mengikuti akun itu; sesudah masuk, peran bisa
-    // diganti lewat tombol Prototipe di kepala halaman dasbor. Ganti dengan panggilan ke layanan
-    // autentikasi begitu tersedia, lalu isi `useCurrentUser` (`@/lib/auth/current-user`) dari sesinya.
-    const role = ROLES.find((item) => DEMO_USERS[item].email === email.trim().toLowerCase());
-    if (!found.email && !found.password && (!role || DEMO_PASSWORDS[role] !== password.trim())) {
+    // Autentikasi belum tersedia. Mode prototipe: hanya akun contoh (`AKUN_DEMO`) dengan kata sandinya
+    // (`DEMO_PASSWORDS`) yang bisa masuk; sesudah masuk, akunnya bisa diganti lewat tombol Prototipe di
+    // kepala halaman. Ganti dengan panggilan ke layanan autentikasi begitu tersedia, lalu isi
+    // `useCurrentUser` (`@/lib/auth/current-user`) dari sesinya.
+    const akunId = AKUN_DEMO.find((id) => AKUN.find((akun) => akun.id === id)?.email === email.trim().toLowerCase());
+    if (!found.email && !found.password && (!akunId || DEMO_PASSWORDS[akunId] !== password.trim())) {
       found.password = CREDENTIAL_ERROR;
     }
     setErrors(found);
-    if (!role || found.email || found.password) {
+    if (!akunId || found.email || found.password) {
       expectErrors();
       return;
     }
-    setDemoRole(role);
+    setDemoAkun(akunId);
     startTransition(() => router.push("/dashboard"));
   }
 

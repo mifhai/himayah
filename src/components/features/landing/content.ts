@@ -1,13 +1,11 @@
 /**
- * Isi landing page. Teksnya sengaja umum: angka, testimoni, pasal, dan ketentuan Juknis tidak
- * dikarang. Uraian modul, alur, dan jenjang hanya menjabarkan namanya; sesuaikan dengan bunyi
- * Juknis bila sudah ada teks resminya.
+ * Isi landing page. Angka, testimoni, dan bunyi pasal tidak dikarang; batas waktu di alur berasal dari juknis Tabel 5.2.
+ * Tidak ada ormas atau kementerian mitra yang disebut namanya sebelum perjanjiannya ditandatangani.
  */
 
 export const LANDING_NAV = [
-  { id: "modul", label: "Modul" },
+  { id: "satgas", label: "Satgas" },
   { id: "alur", label: "Alur" },
-  { id: "jenjang", label: "Jenjang" },
   { id: "tanya-jawab", label: "Tanya Jawab" },
   { id: "bantuan", label: "Bantuan" },
 ] as const;
@@ -16,7 +14,7 @@ export const LANDING_NAV = [
 export const HERO_TAGLINE = "Menjaga santri, menjaga amanah.";
 
 export const HERO_LEAD =
-  "HIMAYAH mendampingi pesantren membangun perlindungan santri, membuka jalan melapor yang aman, dan mengukur kemajuan menuju Pesantren Ramah Anak.";
+  "Laporkan kekerasan di pesantren dengan aman, tanpa nama pun boleh. Laporannya langsung diterima satgas dan ditangani sampai korban pulih.";
 
 export const PRINCIPLES = [
   "Kepentingan terbaik anak",
@@ -26,51 +24,56 @@ export const PRINCIPLES = [
   "Partisipasi santri",
 ] as const;
 
-export const MODULES_INTRO =
-  "HIMAYAH adalah tempat pesantren menjalankan transformasi tata kelola perlindungan santri, sekaligus tempat Kementerian Agama memantau perkembangan Pesantren Ramah Anak.";
+export const SATGAS_INTRO =
+  "Setiap laporan punya satu penanggung jawab dan satu pendamping korban. Satgas lain membantu bila diundang, dan hanya melihat yang perlu dikerjakannya.";
 
-export type ModuleVisualKind = "guard" | "lapor" | "indeks";
+export type SatgasVisualKind = "guard" | "lapor" | "indeks";
 
-export interface LandingModule {
-  key: ModuleVisualKind;
-  /** Bagian nama sesudah "SAFE" */
-  suffix: string;
-  tagline: string;
+export interface LandingSatgas {
+  key: string;
+  visual: SatgasVisualKind;
+  /** Andilnya dalam kasus */
+  role: string;
+  name: string;
   description: string;
   link: { href: string; label: string };
 }
 
-export const MODULES: readonly LandingModule[] = [
+export const SATGAS: readonly LandingSatgas[] = [
   {
-    key: "guard",
-    suffix: "GUARD",
-    tagline: "Membangun perlindungan",
+    key: "kemenag",
+    visual: "guard",
+    role: "Penanggung jawab",
+    name: "Satgas Kementerian Agama",
     description:
-      "Membantu pesantren menata perlindungan santri dalam tata kelola sehari-hari, agar rasa aman tumbuh dari kebiasaan bersama, bukan hanya dari aturan.",
-    link: { href: "#prinsip", label: "Lihat prinsipnya" },
-  },
-  {
-    key: "lapor",
-    suffix: "LAPOR",
-    tagline: "Melapor dengan aman",
-    description:
-      "Jalan untuk menyampaikan laporan kekerasan dengan aman dan rahasia. Setiap laporan ditangani dengan berpihak pada korban.",
+      "Menerima laporan, menunjuk satu petugas yang bertanggung jawab, menjaga batas waktunya, dan menindak lembaga yang melanggar.",
     link: { href: "#alur", label: "Lihat alurnya" },
   },
   {
-    key: "indeks",
-    suffix: "INDEKS",
-    tagline: "Mengukur kemajuan",
+    key: "pendamping",
+    visual: "lapor",
+    role: "Pendamping korban",
+    name: "UPTD PPA",
     description:
-      "Membantu pesantren melihat sejauh mana perlindungan santri telah berjalan, dari jenjang Rintisan hingga Unggul, sehingga langkah berikutnya selalu jelas.",
-    link: { href: "#jenjang", label: "Lihat jenjangnya" },
+      "Layanan pemerintah daerah untuk perempuan dan anak. Memastikan korban aman dan didampingi, termasuk saat melapor ke polisi, tanpa perlu mengulang ceritanya ke banyak orang.",
+    link: { href: "#bantuan", label: "Hubungi layanannya" },
+  },
+  {
+    key: "ormas",
+    visual: "indeks",
+    role: "Pembina pesantren",
+    name: "Satgas Ormas",
+    description:
+      "Mendekati pengasuh dan yayasan, memulihkan suasana pesantren, dan membinanya supaya tidak terulang. Nama korban hanya dibuka bila benar-benar perlu.",
+    link: { href: "#tanya-jawab", label: "Siapa melihat apa" },
   },
 ];
 
 export const RECOVERY_INTRO =
-  "Setiap laporan adalah amanah. Inilah langkah yang dijaga, sejak seseorang berani bercerita sampai korban kembali merasa aman.";
+  "Setiap laporan adalah amanah. Inilah yang terjadi sesudah seseorang berani bercerita, dengan batas waktu di tiap langkahnya.";
 
 export interface RecoveryStep {
+  /** Batas waktunya */
   label: string;
   title: string;
   text: string;
@@ -78,63 +81,29 @@ export interface RecoveryStep {
 
 export const RECOVERY_STEPS: readonly RecoveryStep[] = [
   {
-    label: "Melapor",
-    title: "Berani bercerita",
-    text: "Laporan dapat disampaikan melalui SAFELAPOR. Melapor adalah langkah berani, dan identitas pelapor dijaga kerahasiaannya.",
+    label: "Hari yang sama",
+    title: "Laporan diterima",
+    text: "Petugas membaca laporan dan menunjuk satu penanggung jawab. Tidak ada laporan yang ditolak.",
   },
   {
-    label: "Menerima",
-    title: "Didengar tanpa dihakimi",
-    text: "Setiap laporan diterima dengan sungguh-sungguh. Kepentingan terbaik anak menjadi pertimbangan pertama.",
+    label: "1 × 24 jam",
+    title: "Korban dipastikan aman",
+    text: "Keselamatan didahulukan tanpa menunggu bukti: korban dipisahkan dari terlapor dan mendapat pertolongan yang dibutuhkan.",
   },
   {
-    label: "Melindungi",
-    title: "Keselamatan didahulukan",
-    text: "Rasa aman korban dipulihkan lebih dulu, sebelum hal lain. Korban tidak dibiarkan menghadapi keadaannya sendirian.",
+    label: "3 × 24 jam",
+    title: "Dinilai dan dirujuk",
+    text: "Petugas menilai seberapa berat kasusnya. Dugaan tindak pidana dirujuk ke UPTD PPA dan kepolisian.",
   },
   {
-    label: "Menangani",
-    title: "Ditangani dengan adil",
-    text: "Penanganan berjalan tanpa kekerasan, menjaga kerahasiaan, dan berpihak pada korban.",
+    label: "14 hari kerja tiap langkah",
+    title: "Diperiksa dan diputuskan",
+    text: "Pemeriksaan, lalu keputusan yang berpihak pada korban. Kekerasan seksual tidak diselesaikan secara damai.",
   },
   {
-    label: "Memulihkan",
-    title: "Didampingi sampai pulih",
-    text: "Pendampingan berlanjut sampai korban pulih, dan pesantren berbenah agar kejadian serupa tidak terulang.",
-  },
-];
-
-export const LEVELS_INTRO =
-  "Pesantren Ramah Anak dicapai bertahap. Melalui SAFEINDEKS, pesantren mengenali jenjangnya saat ini dan langkah yang perlu diambil berikutnya.";
-
-export interface Level {
-  name: string;
-  description: string;
-}
-
-export const LEVELS: readonly Level[] = [
-  {
-    name: "Rintisan",
-    description:
-      "Titik awal perjalanan. Pesantren mulai membangun komitmen dan fondasi perlindungan santri.",
-  },
-  {
-    name: "Terkelola",
-    description: "Perlindungan santri mulai dikelola secara teratur dalam keseharian pesantren.",
-  },
-  {
-    name: "Terstandar",
-    description: "Praktik perlindungan santri berjalan sesuai standar yang ditetapkan.",
-  },
-  {
-    name: "Terukur",
-    description:
-      "Kemajuan perlindungan diukur secara berkala, sehingga perbaikan dapat diarahkan dengan tepat.",
-  },
-  {
-    name: "Unggul",
-    description:
-      "Perlindungan santri telah menjadi budaya pesantren dan dapat menjadi teladan bagi pesantren lain.",
+    label: "Sampai pulih",
+    title: "Didampingi, lalu ditutup",
+    text: "Pendampingan berlanjut sampai korban pulih dan pesantren berbenah. Pelapor diberi tahu hasilnya.",
   },
 ];
 
@@ -151,12 +120,27 @@ export const FAQS: readonly Faq[] = [
   {
     question: "Apa itu HIMAYAH?",
     answer:
-      "HIMAYAH (Sistem Informasi Perlindungan Santri dan Pesantren Ramah Anak) adalah sistem yang membantu pesantren menjalankan tata kelola perlindungan santri melalui tiga modul: SAFEGUARD untuk membangun perlindungan, SAFELAPOR untuk melapor dengan aman, dan SAFEINDEKS untuk mengukur kemajuan.",
+      "HIMAYAH adalah sistem Kementerian Agama untuk melaporkan dan menangani kekerasan di pesantren. Siapa pun bisa melapor tanpa akun, lalu satgas menanganinya bersama sampai korban pulih.",
   },
   {
-    question: "Siapa yang menggunakan HIMAYAH?",
+    question: "Bolehkah melapor tanpa nama?",
     answer:
-      "Pesantren memakai HIMAYAH untuk membangun dan menilai perlindungan santrinya. Kementerian Agama memakainya untuk memantau perkembangan Pesantren Ramah Anak.",
+      "Boleh. Sesudah mengirim laporan, pelapor mendapat kode lacak berupa nama bunga dan empat angka. Dengan kode itu pelapor bisa membaca kabar laporannya dan membalas pesan petugas tanpa menyebut nama.",
+  },
+  {
+    question: "Siapa yang membaca laporan?",
+    answer:
+      "Satgas Kementerian Agama. Sesudah penanggung jawabnya ditunjuk, isi laporan hanya terbuka bagi petugas itu dan pendamping korban. Satgas lain hanya melihat ringkasan tanpa nama. Pesantren tidak menerima salinannya dan tidak diberi tahu siapa pelapornya.",
+  },
+  {
+    question: "Bagaimana bila yang dilaporkan pimpinan pesantren?",
+    answer:
+      "Laporannya tetap ditangani. Petugas tidak menghubungi pimpinan lebih dulu; yayasan dihubungi sesudah korban aman.",
+  },
+  {
+    question: "Apakah pesantren perlu akun HIMAYAH?",
+    answer:
+      "Tidak. Operator lembaga mengisi data pesantren dan penilaian Pesantren Ramah Anak di SIMTREN. HIMAYAH dipakai satgas untuk menangani kasus.",
   },
   {
     question: "Apa dasar penyelenggaraan HIMAYAH?",
@@ -164,19 +148,9 @@ export const FAQS: readonly Faq[] = [
       "HIMAYAH mengacu pada Petunjuk Teknis (Juknis) Transformasi Tata Kelola Sistem Perlindungan Santri, yang ditetapkan melalui Keputusan Direktur Jenderal Pesantren Nomor 13 Tahun 2026.",
   },
   {
-    question: "Apakah laporan dijaga kerahasiaannya?",
-    answer:
-      "Ya. Kerahasiaan termasuk prinsip perlindungan yang dipegang HIMAYAH. Laporan diperlakukan sebagai hal yang rahasia dan ditangani dengan berpihak pada korban.",
-  },
-  {
-    question: "Bagaimana pesantren mengetahui jenjangnya?",
-    answer:
-      "Melalui SAFEINDEKS, pesantren mengukur kemajuan perlindungan santri dan melihat posisinya di antara lima jenjang: Rintisan, Terkelola, Terstandar, Terukur, dan Unggul.",
-  },
-  {
     question: "Ke mana saya menghubungi bila butuh bantuan sekarang?",
     answer:
-      "Hubungi Telepontren melalui WhatsApp di 0822-2666-1854, atau layanan SAPA 129 melalui telepon di nomor 129.",
+      "Hubungi Telepontren melalui WhatsApp di 0822-2666-1854, atau layanan SAPA 129 melalui telepon di nomor 129. Bila ada bahaya saat ini, telepon polisi di 110.",
   },
 ];
 

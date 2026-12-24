@@ -38,7 +38,11 @@ import {
 } from "@/components/icons";
 import { Alert } from "@/components/ui/alert";
 import { IconBox } from "@/components/ui/icon-box";
+import { lowerFirst } from "@/lib/formatters";
+import { pesantrenById } from "@/lib/himayah/demo/pesantren";
+import { BENTUK_KEKERASAN } from "@/lib/himayah/juknis";
 import {
+  BAHAYA_PILIHAN,
   BENTUK_LAINNYA,
   KAMU_PILIHAN,
   KAPAN_PILIHAN,
@@ -46,17 +50,17 @@ import {
   MASIH_TERJADI_PILIHAN,
   ORANG_LAIN_PILIHAN,
   PELAPOR_LIMITS,
+  PENERIMA_LAPORAN,
   PETUGAS_PILIHAN,
-  SATGAS_PILIHAN,
   SIAPA_PILIHAN,
   TEMPAT_PILIHAN,
+  cariPesantren,
+  type BahayaId,
   type KamuId,
-  type PesantrenPublik,
   type PetugasPilihanId,
   type SiapaId,
   type TempatId,
-} from "@/lib/himayah/demo/pelapor";
-import { BENTUK_KEKERASAN } from "@/lib/himayah/juknis";
+} from "@/lib/himayah/pelapor";
 import {
   CheckCards,
   KidInput,
@@ -71,9 +75,7 @@ import {
 import { EmergencyContacts, type PublicMode } from "./public-frame";
 import {
   ceritaWajib,
-  korbanInisialOf,
-  routingOf,
-  satgasPilihanOf,
+  pesantrenOf,
   tempatOf,
   toInisial,
   waktuOf,
@@ -88,7 +90,6 @@ export interface ScreenProps {
   update: <K extends keyof ReportDraft>(key: K, value: ReportDraft[K]) => void;
   errors: DraftErrors;
   mode: PublicMode;
-  pesantren: PesantrenPublik;
 }
 
 // ---------- Ikon pilihan ----------
@@ -123,6 +124,7 @@ const SIAPA_ICON: Record<SiapaId, IconComponent> = {
   ustadz: PersonnelIcon,
   musyrif: DormitoryIcon,
   pimpinan: MosqueIcon,
+  "keluarga-pimpinan": HomeIcon,
   satgas: ShieldCheckIcon,
   "kakak-kelas": StudentIcon,
   teman: UsersIcon,
@@ -135,7 +137,13 @@ const KAMU_ICON: Record<KamuId, IconComponent> = {
   teman: UsersIcon,
   saksi: EyeIcon,
   "orang-tua": HomeIcon,
+  personel: BriefcaseIcon,
   lainnya: UserCheckIcon,
+};
+
+const BAHAYA_ICON: Record<BahayaId, IconComponent> = {
+  luka: ClinicIcon,
+  ancaman: WarningIcon,
 };
 
 const PETUGAS_ICON: Record<PetugasPilihanId, IconComponent> = {
@@ -148,11 +156,6 @@ const BENTUK_ITEMS = [
   ...BENTUK_KEKERASAN.map((item) => ({ value: item.id as BentukPilihan, label: item.labelAnak, icon: BENTUK_ICON[item.id] })),
   { value: BENTUK_LAINNYA.id as BentukPilihan, label: BENTUK_LAINNYA.labelAnak, icon: BENTUK_ICON.lainnya },
 ];
-
-/** Nama tanpa gelar akademik, mis. "Ustadzah Nur Aini, S.Pd.I." menjadi "Ustadzah Nur Aini". */
-function namaPendek(nama: string): string {
-  return nama.split(",")[0] ?? nama;
-}
 
 // ---------- Judul layar ----------
 
@@ -170,13 +173,10 @@ export function screenCopy(screen: ScreenId, draft: ReportDraft): { title: strin
       return { title: "Apakah masih terjadi?" };
     case "siapa":
       return { title: "Siapa yang melakukannya?", lead: "Pilih yang paling mirip. Kamu tidak harus menyebut namanya." };
-    case "tujuan":
-      return {
-        title: "Laporanmu dikirim ke mana?",
-        lead: "Biasanya laporan diterima Satgas PPK, petugas pelindungan santri di pesantrenmu. Kamu juga boleh mengirimnya langsung ke Kantor Kemenag.",
-      };
     case "kamu":
       return { title: "Kamu siapa?", lead: "Supaya petugas tahu cara menolong." };
+    case "pesantren":
+      return { title: "Di pesantren mana?", lead: "Supaya petugas tahu harus menolong ke mana. Pesantren tidak akan diberi tahu siapa yang melapor." };
     case "korban":
       return { title: draft.kamu === "korban" ? "Tentang kamu" : "Tentang yang mengalami" };
     case "nama":
@@ -200,11 +200,15 @@ const JAMINAN: { icon: IconComponent; title: string; text: string }[] = [
     title: "Kamu dilindungi.",
     text: "Siapa pun yang melapor tidak boleh dimarahi, dihukum, dipindahkan, atau dikeluarkan karena melapor.",
   },
-  { icon: LockIcon, title: "Ceritamu dijaga.", text: "Ceritamu hanya dibaca petugas yang bertugas menolongmu." },
+  {
+    icon: LandmarkIcon,
+    title: `Langsung ke ${PENERIMA_LAPORAN}.`,
+    text: "Pesantrenmu tidak menerima laporan ini. Yang membacanya hanya petugas yang menolongmu.",
+  },
 ];
 
 /** Bab V A1–A3 dan E, dengan kalimat lima langkah aman Bab III F. */
-export function AmanScreen({ mode, pesantren }: Pick<ScreenProps, "mode" | "pesantren">) {
+export function AmanScreen({ mode }: Pick<ScreenProps, "mode">) {
   const tablet = mode === "tablet";
   return (
     <>
@@ -220,22 +224,6 @@ export function AmanScreen({ mode, pesantren }: Pick<ScreenProps, "mode" | "pesa
       </ul>
 
       <EmergencyContacts mode={mode} />
-
-      <p className="text-base leading-relaxed text-foreground">
-        Lebih suka bercerita langsung? Temui {pesantren.petugas.map(namaPendek).join(" atau ")}, atau hubungi nomor
-        pengaduan pesantren{" "}
-        {tablet ? (
-          <strong className="font-semibold tabular-nums">{pesantren.nomorPengaduan}</strong>
-        ) : (
-          <a
-            href={`tel:${pesantren.nomorPengaduan.replace(/\D/g, "")}`}
-            className="rounded-sm font-semibold tabular-nums text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {pesantren.nomorPengaduan}
-          </a>
-        )}
-        .
-      </p>
 
       <p className="flex items-start gap-3 rounded-2xl border border-border p-4 text-base leading-relaxed text-foreground">
         <LogoutIcon size={22} className="mt-0.5 shrink-0 text-muted-foreground" />
@@ -352,7 +340,7 @@ export function MasihScreen({ draft, update, errors, mode }: ScreenProps) {
           {...screenAria("masihTerjadi", errors.masihTerjadi)}
         />
       </ScreenQuestion>
-      {draft.masihTerjadi === "ya" ? (
+      {draft.masihTerjadi === "ya" || draft.bahaya.length > 0 ? (
         <Alert
           tone="warning"
           icon={WarningIcon}
@@ -364,6 +352,16 @@ export function MasihScreen({ draft, update, errors, mode }: ScreenProps) {
           }
         />
       ) : null}
+      <QuestionGroup id="bahaya" label="Apakah ada yang terluka atau diancam?" optional>
+        <CheckCards
+          name="bahaya"
+          layout="grid"
+          items={BAHAYA_PILIHAN.map((item) => ({ value: item.id, label: item.label, icon: BAHAYA_ICON[item.id] }))}
+          value={draft.bahaya}
+          onChange={(value) => update("bahaya", value)}
+          {...groupAria("bahaya", {})}
+        />
+      </QuestionGroup>
       <QuestionGroup id="korbanLain" label="Apakah ada santri lain yang juga mengalaminya?" optional>
         <RadioChips
           name="korbanLain"
@@ -380,9 +378,9 @@ export function MasihScreen({ draft, update, errors, mode }: ScreenProps) {
 
 // ---------- Langkah 3 ----------
 
-export function SiapaScreen({ draft, update, errors, mode, pesantren }: ScreenProps) {
-  const member = satgasPilihanOf(draft);
-  const showInisial = draft.siapa !== "" && draft.siapa !== "tidak-tahu" && !member;
+export function SiapaScreen({ draft, update, errors, mode }: ScreenProps) {
+  const berkuasa = draft.siapa === "pimpinan" || draft.siapa === "keluarga-pimpinan" || draft.siapa === "satgas";
+  const showInisial = draft.siapa !== "" && draft.siapa !== "tidak-tahu";
   return (
     <>
       <ScreenQuestion id="siapa" error={errors.siapa}>
@@ -396,39 +394,13 @@ export function SiapaScreen({ draft, update, errors, mode, pesantren }: ScreenPr
         />
       </ScreenQuestion>
 
-      {draft.siapa === "pimpinan" ? (
+      {berkuasa ? (
         <Alert
           tone="info"
           icon={ShieldCheckIcon}
-          title={`Laporanmu otomatis juga dikirim ke ${pesantren.kantorKemenag}.`}
-          description="Pimpinan pesantren tidak bisa membuka laporanmu."
+          title="Orang itu tidak bisa membaca laporanmu."
+          description={`Laporanmu masuk ke ${PENERIMA_LAPORAN}. Pesantrenmu baru dihubungi sesudah yang mengalami aman.`}
         />
-      ) : null}
-
-      {draft.siapa === "satgas" ? (
-        <>
-          <Alert
-            tone="info"
-            icon={ShieldCheckIcon}
-            title={`Laporanmu otomatis juga dikirim ke ${pesantren.kantorKemenag}.`}
-            description="Kalau kamu memilih namanya di bawah, orang itu otomatis tidak bisa membuka laporanmu."
-          />
-          <QuestionGroup id="anggotaSatgas" label="Kalau kamu tahu, pilih namanya" optional>
-            <RadioCards
-              name="anggotaSatgas"
-              layout="grid"
-              items={SATGAS_PILIHAN.map((item) => ({
-                value: item.id,
-                label: namaPendek(item.nama),
-                description: item.ketua ? "Ketua Satgas PPK" : undefined,
-              }))}
-              value={draft.anggotaSatgas}
-              onChange={(value) => update("anggotaSatgas", value)}
-              onClear={() => update("anggotaSatgas", "")}
-              {...groupAria("anggotaSatgas", {})}
-            />
-          </QuestionGroup>
-        </>
       ) : null}
 
       {draft.siapa === "orang-lain" ? (
@@ -462,46 +434,6 @@ export function SiapaScreen({ draft, update, errors, mode, pesantren }: ScreenPr
   );
 }
 
-/** Keterangan pilihan Satgas pesantren, tergantung siapa yang dilaporkan. */
-function satgasNote(draft: ReportDraft, pesantren: PesantrenPublik): string {
-  const { otomatis } = routingOf(draft);
-  if (otomatis === "pimpinan") return `${pesantren.kantorKemenag} ikut menerima. Pimpinan pesantren tidak bisa membukanya.`;
-  if (otomatis === "satgas") {
-    return satgasPilihanOf(draft)
-      ? `${pesantren.kantorKemenag} ikut menerima. Orang yang kamu laporkan tidak bisa membukanya.`
-      : `${pesantren.kantorKemenag} ikut menerima laporanmu.`;
-  }
-  return "Petugas di pesantrenmu yang bertugas melindungi santri.";
-}
-
-export function TujuanScreen({ draft, update, pesantren }: ScreenProps) {
-  return (
-    <ScreenQuestion id="tujuan">
-      <RadioCards
-        name="tujuan"
-        items={[
-          {
-            value: "satgas",
-            label: `Satgas PPK ${pesantren.namaPendek}`,
-            description: satgasNote(draft, pesantren),
-            icon: ShieldCheckIcon,
-          },
-          {
-            value: "kankemenag",
-            label: `Langsung ke ${pesantren.kantorKemenag}`,
-            description:
-              "Pilih ini kalau kamu tidak percaya pada Satgas PPK di pesantrenmu. Petugas Kantor Kemenag yang akan menangani laporanmu.",
-            icon: LandmarkIcon,
-          },
-        ]}
-        value={draft.tujuan}
-        onChange={(value) => update("tujuan", value)}
-        {...screenAria("tujuan")}
-      />
-    </ScreenQuestion>
-  );
-}
-
 // ---------- Langkah 4 ----------
 
 export function KamuScreen({ draft, update, errors }: ScreenProps) {
@@ -515,6 +447,67 @@ export function KamuScreen({ draft, update, errors }: ScreenProps) {
         {...screenAria("kamu", errors.kamu)}
       />
     </ScreenQuestion>
+  );
+}
+
+/**
+ * Nama pesantren diketik lalu dipilih dari daftar SIMTREN. Yang tidak ada di daftar tetap diterima dengan tulisan
+ * pelapor, supaya santri di pesantren yang belum terdaftar tidak terhenti di sini.
+ */
+export function PesantrenScreen({ draft, update, errors, mode }: ScreenProps) {
+  const shared = mode === "tablet";
+  const dipilih = pesantrenById(draft.pesantrenId);
+  const cocok = dipilih ? [dipilih] : cariPesantren(draft.pesantrenNama);
+  const tidakAda = !dipilih && draft.pesantrenNama.trim().length >= 3;
+  return (
+    <>
+      <KidInput
+        id="pesantrenNama"
+        label="Nama pesantren"
+        hint={cocok.length && !dipilih ? "Pilih yang benar di bawah." : "Tulis beberapa huruf namanya."}
+        placeholder="Contoh: Darul Hikmah"
+        value={draft.pesantrenNama}
+        onChange={(value) => {
+          update("pesantrenNama", value);
+          update("pesantrenId", "");
+        }}
+        maxLength={PELAPOR_LIMITS.pesantren}
+        error={errors.pesantrenNama}
+        shared={shared}
+      />
+      {cocok.length ? (
+        <QuestionGroup id="pesantrenId" label={dipilih ? "Pesantren yang kamu pilih" : "Yang mana?"}>
+          <RadioCards
+            name="pesantrenId"
+            items={cocok.map((item) => ({ value: item.id, label: item.nama, description: `${item.kecamatan}, ${item.kabko}`, icon: MosqueIcon }))}
+            value={draft.pesantrenId}
+            onChange={(value) => {
+              const pesantren = pesantrenById(value);
+              if (!pesantren) return;
+              update("pesantrenId", pesantren.id);
+              update("pesantrenNama", pesantren.nama);
+            }}
+            onClear={() => update("pesantrenId", "")}
+            {...groupAria("pesantrenId", {})}
+          />
+        </QuestionGroup>
+      ) : null}
+      {tidakAda ? (
+        <KidInput
+          id="pesantrenKota"
+          compact
+          label="Tidak ada di daftar? Tulis kota atau kabupatennya"
+          optional
+          hint="Laporanmu tetap diterima."
+          placeholder="Contoh: Bogor"
+          value={draft.pesantrenKota}
+          onChange={(value) => update("pesantrenKota", value)}
+          maxLength={PELAPOR_LIMITS.pesantren}
+          error={errors.pesantrenKota}
+          shared={shared}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -543,14 +536,14 @@ export function KorbanScreen({ draft, update, errors, mode }: ScreenProps) {
 
       {self ? null : (
         <KidInput
-          id="inisialKorban"
-          label="Huruf depan namanya"
+          id="namaKorban"
+          label="Namanya"
           optional
-          hint="Kalau tahu. Contoh: D.N."
-          value={draft.inisialKorban}
-          onChange={(value) => update("inisialKorban", value)}
-          maxLength={PELAPOR_LIMITS.inisial}
-          error={errors.inisialKorban}
+          hint="Kalau tahu, supaya petugas bisa menemukannya. Nama panggilan atau huruf depannya saja juga boleh."
+          value={draft.namaKorban}
+          onChange={(value) => update("namaKorban", value)}
+          maxLength={PELAPOR_LIMITS.nama}
+          error={errors.namaKorban}
           shared={shared}
         />
       )}
@@ -665,25 +658,15 @@ function labelOf<T extends string>(items: readonly { id: T; label: string }[], i
 
 function siapaSummary(draft: ReportDraft): string {
   const siapa = labelOf(SIAPA_PILIHAN, draft.siapa) ?? "Belum dipilih";
-  const member = satgasPilihanOf(draft);
-  if (member) return `${siapa}: ${namaPendek(member.nama)}`;
   const detail = draft.siapa === "orang-lain" ? labelOf(ORANG_LAIN_PILIHAN, draft.orangLain) : undefined;
   const inisial = draft.siapa === "tidak-tahu" ? "" : toInisial(draft.inisialTerlapor);
-  return [detail ? `${siapa}: ${detail.toLowerCase()}` : siapa, inisial ? `(${inisial})` : ""].filter(Boolean).join(" ");
-}
-
-function tujuanSummary(draft: ReportDraft, pesantren: PesantrenPublik): string {
-  const routing = routingOf(draft);
-  if (routing.langsung) return `Langsung ke ${pesantren.kantorKemenag}`;
-  if (routing.otomatis) return `Satgas PPK ${pesantren.namaPendek}, juga ${pesantren.kantorKemenag}`;
-  return `Satgas PPK ${pesantren.namaPendek}`;
+  return [detail ? `${siapa}: ${lowerFirst(detail)}` : siapa, inisial ? `(${inisial})` : ""].filter(Boolean).join(" ");
 }
 
 function korbanSummary(draft: ReportDraft): string {
-  const inisial = korbanInisialOf(draft);
   return [
     draft.jenisKelamin === "L" ? "Putra" : draft.jenisKelamin === "P" ? "Putri" : "Belum dipilih",
-    draft.kamu === "korban" ? "" : inisial,
+    draft.kamu === "korban" ? "" : draft.namaKorban.trim(),
     draft.kelas.trim(),
     draft.asrama.trim(),
   ]
@@ -698,7 +681,7 @@ interface SummaryRow {
   value: string;
 }
 
-function summaryRows(draft: ReportDraft, pesantren: PesantrenPublik): SummaryRow[] {
+function summaryRows(draft: ReportDraft): SummaryRow[] {
   const bentuk = BENTUK_ITEMS.filter((item) => draft.bentuk.includes(item.value)).map((item) => item.label);
   const named = draft.tulisNama === "ya" && draft.nama.trim();
   const rows: SummaryRow[] = [
@@ -713,14 +696,20 @@ function summaryRows(draft: ReportDraft, pesantren: PesantrenPublik): SummaryRow
       value: labelOf(MASIH_TERJADI_PILIHAN, draft.masihTerjadi) ?? "Belum dipilih",
     },
     {
+      key: "bahaya",
+      screen: "masih",
+      label: "Ada yang terluka atau diancam?",
+      value: BAHAYA_PILIHAN.filter((item) => draft.bahaya.includes(item.id)).map((item) => item.label).join("; ") || "Tidak diisi",
+    },
+    {
       key: "korbanLain",
       screen: "masih",
       label: "Ada santri lain yang juga mengalami?",
       value: labelOf(KORBAN_LAIN_PILIHAN, draft.korbanLain) ?? "Tidak diisi",
     },
     { key: "siapa", screen: "siapa", label: "Yang melakukannya", value: siapaSummary(draft) },
-    { key: "tujuan", screen: "tujuan", label: "Laporan dikirim ke", value: tujuanSummary(draft, pesantren) },
     { key: "kamu", screen: "kamu", label: "Kamu", value: labelOf(KAMU_PILIHAN, draft.kamu) ?? "Belum dipilih" },
+    { key: "pesantren", screen: "pesantren", label: "Pesantren", value: pesantrenOf(draft) || "Belum diisi" },
     {
       key: "korban",
       screen: "korban",
@@ -741,11 +730,11 @@ function summaryRows(draft: ReportDraft, pesantren: PesantrenPublik): SummaryRow
   return rows;
 }
 
-export function PeriksaScreen({ draft, pesantren, onEdit }: Pick<ScreenProps, "draft" | "pesantren"> & { onEdit: (screen: ScreenId) => void }) {
+export function PeriksaScreen({ draft, onEdit }: Pick<ScreenProps, "draft"> & { onEdit: (screen: ScreenId) => void }) {
   return (
     <>
       <dl className="divide-y divide-border rounded-2xl border border-border">
-        {summaryRows(draft, pesantren).map((row) => (
+        {summaryRows(draft).map((row) => (
           <div key={row.key} className="flex items-start justify-between gap-3 px-4 py-3.5">
             <div className="min-w-0">
               <dt className="text-sm font-medium text-muted-foreground">{row.label}</dt>
@@ -767,8 +756,8 @@ export function PeriksaScreen({ draft, pesantren, onEdit }: Pick<ScreenProps, "d
       <Alert
         tone="info"
         icon={InfoIcon}
-        title="Formulir ini tidak menerima foto atau video."
-        description="Tulisanmu sudah cukup."
+        title={`Laporanmu dikirim ke ${PENERIMA_LAPORAN}, bukan ke pesantren.`}
+        description="Formulir ini tidak menerima foto atau video. Tulisanmu sudah cukup."
       />
     </>
   );

@@ -50,7 +50,10 @@ export function LoginPage() {
           <h1 className={styles.title}>
             Masuk ke <em className={landing.emphasis}>HIMAYAH</em>
           </h1>
-          <p className={styles.intro}>Untuk pengelola pesantren dan petugas Kementerian Agama.</p>
+          <p className={styles.intro}>
+            Untuk petugas satgas yang punya akun. Mau melapor? Tidak perlu masuk, langsung buka{" "}
+            <Link href="/lapor">halaman Laporkan</Link>.
+          </p>
 
           <LoginForm />
 

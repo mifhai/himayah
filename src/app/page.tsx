@@ -7,7 +7,7 @@ import { LandingPage } from "@/components/features/landing/landing-page";
 export const metadata: Metadata = {
   title: "Sistem Informasi Perlindungan Santri dan Pesantren Ramah Anak — HIMAYAH",
   description:
-    "HIMAYAH mendampingi pesantren membangun perlindungan santri, membuka jalan melapor yang aman, dan mengukur kemajuan menuju Pesantren Ramah Anak.",
+    "Laporkan kekerasan di pesantren dengan aman, tanpa nama pun boleh. Laporan langsung diterima satgas dan ditangani sampai korban pulih.",
 };
 
 export default function Page() {

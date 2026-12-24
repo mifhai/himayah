@@ -8,15 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useCurrentUser } from "@/lib/auth/current-user";
-import { canOpen, ROLE_LABEL, type AppRoute } from "@/lib/himayah/roles";
+import { canOpen, type AppRoute } from "@/lib/himayah/roles";
 
 /**
- * Menutup halaman yang tidak boleh dibuka peran ini, juga bila alamatnya diketik langsung. Menu samping
- * memakai daftar peran yang sama (`ROUTE_ROLES`), jadi halaman yang tertutup tidak tampil di menu.
+ * Menutup halaman yang tidak boleh dibuka akun ini, juga bila alamatnya diketik langsung. Menu samping memakai aturan
+ * yang sama (`canOpen`), jadi halaman yang tertutup tidak tampil di menu.
  */
 export function RoleGate({ route, children }: { route: AppRoute; children: ReactNode }) {
-  const { role } = useCurrentUser();
-  if (canOpen(role, route)) return <>{children}</>;
+  const user = useCurrentUser();
+  if (canOpen(user, route)) return <>{children}</>;
 
   return (
     <>
@@ -24,7 +24,7 @@ export function RoleGate({ route, children }: { route: AppRoute; children: React
       <Card>
         <EmptyState
           icon={LockIcon}
-          title={`Halaman ini tidak dibuka untuk ${ROLE_LABEL[role]}`}
+          title="Halaman ini tidak dibuka untuk akun Anda"
           className="p-10"
           action={
             <Button asChild>
@@ -35,8 +35,7 @@ export function RoleGate({ route, children }: { route: AppRoute; children: React
             </Button>
           }
         >
-          HIMAYAH membuka data menurut kebutuhan penanganan, bukan jabatan. Pilih peran lain di menu Prototipe
-          untuk melihat halaman ini.
+          Anda masuk sebagai {user.roleLabel}. Pilih akun lain di menu Prototipe untuk melihat halaman ini.
         </EmptyState>
       </Card>
     </>

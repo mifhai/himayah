@@ -1,70 +1,89 @@
 /**
- * Penyimpanan mode prototipe: peran yang sedang dipakai, laporan yang dikirim lewat formulir, perubahan
- * kasus, dan jejak akses. Disimpan di localStorage supaya alur lintas halaman bisa didemokan, mis.
- * santri mengirim laporan di `/lapor` lalu Ketua Satgas melihatnya di register. Ganti dengan API begitu
- * backend tersedia; komponen cukup memakai hook di bawah.
+ * Penyimpanan mode prototipe: akun yang sedang dipakai, laporan yang dikirim lewat formulir, perubahan kasus, daftar
+ * lembaga dan akun, serta jejak akses. Disimpan di localStorage supaya alur lintas halaman bisa didemokan, mis. santri
+ * mengirim laporan di `/lapor` lalu koordinator menugaskannya. Ganti dengan API begitu backend tersedia; komponen cukup
+ * memakai hook di bawah.
  */
 import { useMemo, useSyncExternalStore } from "react";
-import type { CaseRecord, ChannelId, PelaporKedudukan, TerlaporKedudukan } from "@/lib/himayah/cases";
 import { DEMO_NOW_ISO, demoAt } from "@/lib/himayah/clock";
-import { DEMO_CASES } from "@/lib/himayah/demo/cases";
-import { DEMO_USERS, SATGAS, type DemoUser } from "@/lib/himayah/demo/people";
-import type { BentukKekerasanId } from "@/lib/himayah/juknis";
-import type { Role } from "@/lib/himayah/roles";
+import { DEMO_KASUS } from "@/lib/himayah/demo/kasus";
+import { AKUN, AKUN_DEMO, LEMBAGA, type Akun, type AkunDemoId } from "@/lib/himayah/demo/lembaga";
+import {
+  aksesKasus,
+  kodeLacakBaru,
+  nomorBaru,
+  rapikanKodeLacak,
+  statusKasus,
+  type Akses,
+  type Kasus,
+  type Pesan,
+  type UntukSiapa,
+} from "@/lib/himayah/kasus";
+import type { Lembaga } from "@/lib/himayah/lembaga";
+import type { Viewer } from "@/lib/himayah/roles";
 
-export type AccessAction = "buka-kasus" | "buka-identitas" | "cetak" | "ubah" | "kirim-laporan";
+export type JejakAksi = "buka" | "nama" | "ubah" | "buka-nama-tim" | "keluar" | "pesan";
 
-export const ACCESS_ACTION_LABEL: Record<AccessAction, string> = {
-  "buka-kasus": "Membuka kasus",
-  "buka-identitas": "Membuka identitas",
-  cetak: "Mencetak dokumen",
+export const JEJAK_AKSI_LABEL: Record<JejakAksi, string> = {
+  buka: "Membuka kasus",
+  nama: "Menampilkan nama",
   ubah: "Mengubah kasus",
-  "kirim-laporan": "Mengirim laporan",
+  "buka-nama-tim": "Membuka nama korban untuk satgas lain",
+  keluar: "Keluar dari kasus",
+  pesan: "Membalas pelapor",
 };
 
-export interface AccessLogEntry {
+export interface JejakAkses {
   id: string;
   at: string;
-  actorName: string;
-  actorRole: Role;
-  caseId: string;
-  action: AccessAction;
-  /** Alasan wajib untuk membuka identitas */
-  reason?: string;
+  akunId: string;
+  kasusId: string;
+  aksi: JejakAksi;
+  catatan?: string;
 }
 
 interface DemoState {
-  version: 1;
-  role: Role;
-  addedCases: CaseRecord[];
-  caseUpdates: Record<string, Partial<CaseRecord>>;
-  accessLog: AccessLogEntry[];
-  /** `${caseId}:${memberId}` yang sudah menyatakan bebas konflik kepentingan (LP-12) */
-  coiDeclared: string[];
+  akunId: AkunDemoId;
+  kasusBaru: Kasus[];
+  /**
+   * Kasus yang sudah berubah, disimpan utuh dan menggantikan contohnya. Potongan perubahan tidak cukup: isian yang
+   * dikosongkan (mis. penanggung jawab yang keluar) hilang dari JSON dan akan terisi lagi dari contohnya.
+   */
+  kasusUbah: Record<string, Kasus>;
+  /** `${kasusId}:${akunId}` yang sudah menyatakan tidak punya hubungan dengan terlapor atau pesantrennya */
+  bebas: string[];
+  jejak: JejakAkses[];
+  lembagaBaru: Lembaga[];
+  lembagaUbah: Record<string, Partial<Lembaga>>;
+  akunBaru: Akun[];
+  akunUbah: Record<string, Partial<Akun>>;
 }
 
-const SEED_ACCESS_LOG: AccessLogEntry[] = [
-  { id: "a-09", at: demoAt(-1, "10:05"), actorName: "Ustadzah Nur Aini", actorRole: "ketua_satgas", caseId: "K-2026-010", action: "buka-identitas", reason: "Menyiapkan surat rujukan psikolog UPTD PPA" },
-  { id: "a-08", at: demoAt(-1, "10:00"), actorName: "Ustadzah Nur Aini", actorRole: "ketua_satgas", caseId: "K-2026-010", action: "buka-kasus" },
-  { id: "a-07", at: demoAt(-1, "08:45"), actorName: "Dra. Siti Rohmah", actorRole: "kankemenag", caseId: "K-2026-012", action: "buka-kasus" },
-  { id: "a-06", at: demoAt(-2, "16:31"), actorName: "Ahmad Ridwan", actorRole: "anggota_satgas", caseId: "K-2026-012", action: "buka-kasus" },
-  { id: "a-05", at: demoAt(-3, "14:15"), actorName: "KH. Ahmad Fauzan", actorRole: "pimpinan", caseId: "K-2026-010", action: "buka-identitas", reason: "Keputusan penonaktifan terlapor" },
-  { id: "a-04", at: demoAt(-3, "14:12"), actorName: "KH. Ahmad Fauzan", actorRole: "pimpinan", caseId: "K-2026-010", action: "buka-kasus" },
-  { id: "a-03", at: demoAt(-6, "11:20"), actorName: "Dewi Lestari", actorRole: "anggota_satgas", caseId: "K-2026-011", action: "cetak", reason: "Berita acara pemeriksaan" },
-  { id: "a-02", at: demoAt(-6, "11:05"), actorName: "Ustadz Hasan Basri", actorRole: "anggota_satgas", caseId: "K-2026-011", action: "buka-kasus" },
-  { id: "a-01", at: demoAt(-12, "10:00"), actorName: "Ustadzah Nur Aini", actorRole: "ketua_satgas", caseId: "K-2026-010", action: "kirim-laporan", reason: "Laporan kejadian kasus berat ke Kankemenag dan Kanwil" },
+const JEJAK_AWAL: JejakAkses[] = [
+  { id: "j-8", at: demoAt(-1, "16:10"), akunId: "u-siti", kasusId: "K-5XBG", aksi: "buka" },
+  { id: "j-7", at: demoAt(-1, "16:00"), akunId: "u-aisyah", kasusId: "K-3RZK", aksi: "keluar", catatan: "Alumni pesantren ini." },
+  { id: "j-6", at: demoAt(-1, "15:00"), akunId: "u-arif", kasusId: "K-3RZK", aksi: "ubah", catatan: "Menunjuk penanggung jawab dan pendamping korban" },
+  { id: "j-5", at: demoAt(-1, "09:30"), akunId: "u-lilik", kasusId: "K-8VPC", aksi: "ubah", catatan: "Mengundang Satgas RMI PBNU" },
+  { id: "j-4", at: demoAt(-3, "20:08"), akunId: "u-siti", kasusId: "K-4H7M", aksi: "pesan" },
+  { id: "j-3", at: demoAt(-5, "11:25"), akunId: "u-siti", kasusId: "K-4H7M", aksi: "ubah", catatan: "Mengundang Satgas RMI PBNU" },
+  { id: "j-2", at: demoAt(-6, "20:40"), akunId: "u-ratna", kasusId: "K-4H7M", aksi: "nama" },
+  { id: "j-1", at: demoAt(-6, "20:12"), akunId: "u-siti", kasusId: "K-4H7M", aksi: "buka" },
 ];
 
 const INITIAL: DemoState = {
-  version: 1,
-  role: "ketua_satgas",
-  addedCases: [],
-  caseUpdates: {},
-  accessLog: SEED_ACCESS_LOG,
-  coiDeclared: [],
+  akunId: "u-arif",
+  kasusBaru: [],
+  kasusUbah: {},
+  bebas: ["K-4H7M:u-siti", "K-4H7M:u-ratna", "K-4H7M:u-luqman", "K-5XBG:u-siti"],
+  jejak: JEJAK_AWAL,
+  lembagaBaru: [],
+  lembagaUbah: {},
+  akunBaru: [],
+  akunUbah: {},
 };
 
-const STORAGE_KEY = "himayah-demo:v1";
+const PREFIX = "himayah-demo:";
+const STORAGE_KEY = `${PREFIX}satgas-v1`;
 
 let state: DemoState = INITIAL;
 let loaded = false;
@@ -76,23 +95,24 @@ function load() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) state = { ...INITIAL, ...(JSON.parse(raw) as Partial<DemoState>) };
+    if (!AKUN_DEMO.includes(state.akunId)) state = { ...state, akunId: INITIAL.akunId };
+    // Simpanan prototipe sebelumnya memakai bentuk lain dan tidak dibaca lagi.
+    for (const key of Object.keys(window.localStorage)) {
+      if (key.startsWith(PREFIX) && key !== STORAGE_KEY) window.localStorage.removeItem(key);
+    }
   } catch {
     state = INITIAL;
-  }
-}
-
-function persist() {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Penyimpanan diblokir: keadaan tetap berlaku selama halaman terbuka.
   }
 }
 
 function setState(update: (current: DemoState) => DemoState) {
   load();
   state = update(state);
-  persist();
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Penyimpanan diblokir: keadaan tetap berlaku selama halaman terbuka.
+  }
   for (const listener of listeners) listener();
 }
 
@@ -116,267 +136,246 @@ function getSnapshot(): DemoState {
   return state;
 }
 
-function getServerSnapshot(): DemoState {
-  return INITIAL;
-}
-
 function useDemoState(): DemoState {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  return useSyncExternalStore(subscribe, getSnapshot, () => INITIAL);
 }
 
-export function useDemoRole(): Role {
-  return useDemoState().role;
+/* ------------------------------------------------------------------ */
+/* Akun yang dipakai                                                    */
+/* ------------------------------------------------------------------ */
+
+export function useDemoAkunId(): AkunDemoId {
+  return useDemoState().akunId;
 }
 
-export function setDemoRole(role: Role) {
-  setState((current) => ({ ...current, role }));
+export function setDemoAkun(akunId: AkunDemoId) {
+  setState((current) => ({ ...current, akunId }));
 }
 
-const RESET_EVENT = "himayah-demo-reset";
-
-/**
- * Penyimpanan modul lain (mis. SAFEGUARD, SAFEINDEKS) mendaftarkan fungsi atur ulangnya di sini, supaya
- * "Atur ulang data contoh" mengembalikan semua modul sekaligus tanpa `lib` mengimpor fitur.
- */
-export function onDemoReset(handler: () => void): () => void {
-  if (typeof window === "undefined") return () => {};
-  window.addEventListener(RESET_EVENT, handler);
-  return () => window.removeEventListener(RESET_EVENT, handler);
-}
-
-/** Mengembalikan data contoh semua modul ke keadaan awal, dengan peran yang sedang dipakai. */
+/** Mengembalikan data contoh ke keadaan awal, dengan akun yang sedang dipakai. */
 export function resetDemo() {
-  setState((current) => ({ ...INITIAL, role: current.role }));
-  try {
-    // Kunci modul yang belum dimuat di tab ini tetap terhapus.
-    for (const key of Object.keys(window.localStorage)) {
-      if (key.startsWith("himayah-demo:") && key !== STORAGE_KEY) window.localStorage.removeItem(key);
-    }
-  } catch {
-    // Penyimpanan diblokir: cukup atur ulang yang di memori.
-  }
-  window.dispatchEvent(new Event(RESET_EVENT));
+  setState((current) => ({ ...INITIAL, akunId: current.akunId }));
 }
 
-function applyUpdates(record: CaseRecord, updates: Record<string, Partial<CaseRecord>>): CaseRecord {
-  const patch = updates[record.id];
-  return patch ? { ...record, ...patch } : record;
+/* ------------------------------------------------------------------ */
+/* Lembaga dan akun                                                     */
+/* ------------------------------------------------------------------ */
+
+export interface Direktori {
+  lembaga: Lembaga[];
+  akun: Akun[];
+  lembagaById: (id: string | undefined) => Lembaga | undefined;
+  akunById: (id: string | undefined) => Akun | undefined;
+  /** Nama orang dari id akun; teks lain ditulis apa adanya */
+  nama: (id: string | undefined) => string;
 }
 
-/** Semua kasus pesantren contoh, terbaru di atas, termasuk yang dikirim selama demo. */
-export function useAllCases(): CaseRecord[] {
-  const { addedCases, caseUpdates } = useDemoState();
+function susunDirektori(current: Pick<DemoState, "lembagaBaru" | "lembagaUbah" | "akunBaru" | "akunUbah">): Direktori {
+  const lembaga = [...LEMBAGA, ...current.lembagaBaru].map((item) => ({ ...item, ...current.lembagaUbah[item.id] }));
+  const akun = [...AKUN, ...current.akunBaru].map((item) => ({ ...item, ...current.akunUbah[item.id] }));
+  const lembagaById = (id: string | undefined) => lembaga.find((item) => item.id === id);
+  const akunById = (id: string | undefined) => akun.find((item) => item.id === id);
+  return { lembaga, akun, lembagaById, akunById, nama: (id) => akunById(id)?.nama ?? id ?? "Belum ditunjuk" };
+}
+
+export function useDirektori(): Direktori {
+  const { lembagaBaru, lembagaUbah, akunBaru, akunUbah } = useDemoState();
+  return useMemo(() => susunDirektori({ lembagaBaru, lembagaUbah, akunBaru, akunUbah }), [lembagaBaru, lembagaUbah, akunBaru, akunUbah]);
+}
+
+export function tambahLembaga(lembaga: Omit<Lembaga, "id">) {
+  setState((current) => ({ ...current, lembagaBaru: [...current.lembagaBaru, { ...lembaga, id: `l-${Date.now()}` }] }));
+}
+
+export function ubahLembaga(id: string, patch: Partial<Lembaga>) {
+  setState((current) => ({ ...current, lembagaUbah: { ...current.lembagaUbah, [id]: { ...current.lembagaUbah[id], ...patch } } }));
+}
+
+export function tambahAkun(akun: Omit<Akun, "id">) {
+  setState((current) => ({ ...current, akunBaru: [...current.akunBaru, { ...akun, id: `u-${Date.now()}` }] }));
+}
+
+export function ubahAkun(id: string, patch: Partial<Akun>) {
+  setState((current) => ({ ...current, akunUbah: { ...current.akunUbah, [id]: { ...current.akunUbah[id], ...patch } } }));
+}
+
+/* ------------------------------------------------------------------ */
+/* Kasus                                                                */
+/* ------------------------------------------------------------------ */
+
+function gabungKasus(current: Pick<DemoState, "kasusBaru" | "kasusUbah">): Kasus[] {
+  return [...current.kasusBaru, ...DEMO_KASUS]
+    .map((item) => current.kasusUbah[item.id] ?? item)
+    .sort((a, b) => Date.parse(b.diterimaAt) - Date.parse(a.diterimaAt));
+}
+
+export function useSemuaKasus(): Kasus[] {
+  const { kasusBaru, kasusUbah } = useDemoState();
+  return useMemo(() => gabungKasus({ kasusBaru, kasusUbah }), [kasusBaru, kasusUbah]);
+}
+
+export interface KasusTerlihat {
+  kasus: Kasus;
+  akses: Akses;
+}
+
+/** Kasus yang boleh terbaca orang ini, beserta batas lihatnya (`aksesKasus`). */
+export function useKasusTerlihat(viewer: Viewer): KasusTerlihat[] {
+  const semua = useSemuaKasus();
+  const { id, role, lembagaId, kind } = viewer;
   return useMemo(
     () =>
-      [...addedCases, ...DEMO_CASES]
-        .map((record) => applyUpdates(record, caseUpdates))
-        .sort((a, b) => Date.parse(b.receivedAt) - Date.parse(a.receivedAt)),
-    [addedCases, caseUpdates]
+      semua.flatMap((kasus) => {
+        const akses = aksesKasus(kasus, { id, role, lembagaId, kind });
+        return akses ? [{ kasus, akses }] : [];
+      }),
+    [semua, id, role, lembagaId, kind]
   );
 }
 
-/**
- * Kasus yang boleh dilihat pengguna (need-to-know, PRD bagian 4 dan 8): Ketua Satgas seluruh register,
- * pimpinan seluruh register kecuali kasus yang melibatkan dirinya, anggota hanya kasus yang ditugaskan
- * kepadanya dan tidak dikeluarkan karena konflik kepentingan. Peran lain tidak melihat isi kasus.
- *
- * Laporan yang pelapornya memilih "kirim langsung ke Kankemenag" (LP-8) tidak masuk register pesantren
- * sama sekali: pelapor memilihnya karena tidak percaya pada Satgas pesantrennya. Petugas Kankemenag yang
- * memutuskan kapan Satgas dilibatkan.
- */
-export function casesVisibleTo(cases: CaseRecord[], user: Pick<DemoUser, "role" | "satgasMemberId">): CaseRecord[] {
-  const pesantrenCases = cases.filter((record) => record.channel !== "kankemenag");
-  switch (user.role) {
-    case "ketua_satgas":
-      return pesantrenCases.filter((record) => record.terlapor.kedudukan !== "ketua_satgas");
-    case "pimpinan":
-      return pesantrenCases.filter((record) => !record.disembunyikanDariPimpinan);
-    case "anggota_satgas":
-      return pesantrenCases.filter(
-        (record) =>
-          !!user.satgasMemberId &&
-          record.ditugaskan.includes(user.satgasMemberId) &&
-          !record.dikeluarkan.some((item) => item.memberId === user.satgasMemberId)
-      );
-    default:
-      return [];
-  }
+export interface Perubahan {
+  akunId: string;
+  /** Baris baru di kronologi */
+  teks?: string;
+  untuk?: UntukSiapa;
+  /** Dicatat di Jejak Akses; bawaan "ubah" */
+  aksi?: JejakAksi;
+  catatan?: string;
+  at?: string;
 }
 
-export function useVisibleCases(): CaseRecord[] {
-  const role = useDemoRole();
-  const cases = useAllCases();
-  return useMemo(() => casesVisibleTo(cases, DEMO_USERS[role]), [cases, role]);
-}
-
-export function useCaseById(id: string): CaseRecord | undefined {
-  const cases = useAllCases();
-  return useMemo(() => cases.find((record) => record.id === id), [cases, id]);
-}
-
-/** Kode lacak tanpa spasi, tanda hubung, dan huruf kecil, supaya "melati 2741" cocok dengan "MELATI-2741". */
-export function normalizeKodeLacak(kode: string): string {
-  return kode.toUpperCase().replace(/[^A-Z0-9]/g, "");
-}
-
-export function useCaseByKodeLacak(kode: string): CaseRecord | undefined {
-  const cases = useAllCases();
-  const normalized = normalizeKodeLacak(kode);
-  return useMemo(
-    () => (normalized ? cases.find((record) => normalizeKodeLacak(record.kodeLacak) === normalized) : undefined),
-    [cases, normalized]
-  );
+function baris(jejak: JejakAkses[], entry: Omit<JejakAkses, "id" | "at"> & { at?: string }): JejakAkses[] {
+  return [{ ...entry, id: `j-${jejak.length + 1}-${Date.now()}`, at: entry.at ?? DEMO_NOW_ISO }, ...jejak];
 }
 
 /**
- * Mengubah kasus. Bidang bersarang (mis. `stages`, `pelindungan`) dikirim utuh oleh pemanggil, karena
- * perubahan digabung satu tingkat saja.
+ * Mengubah kasus. Kronologi hanya bertambah: baris lama tidak bisa diubah atau dihapus (PRD bagian 7, aturan 7), dan
+ * setiap perubahan ikut tercatat di Jejak Akses.
  */
-export function updateCase(id: string, patch: Partial<CaseRecord>) {
-  setState((current) => ({
-    ...current,
-    caseUpdates: { ...current.caseUpdates, [id]: { ...current.caseUpdates[id], ...patch } },
-  }));
-}
-
-export function useAccessLog(): AccessLogEntry[] {
-  return useDemoState().accessLog;
-}
-
-export function logAccess(entry: Omit<AccessLogEntry, "id" | "at"> & { at?: string }) {
-  setState((current) => ({
-    ...current,
-    accessLog: [
-      { ...entry, id: `a-${current.accessLog.length + 1}-${Date.now()}`, at: entry.at ?? DEMO_NOW_ISO },
-      ...current.accessLog,
-    ],
-  }));
-}
-
-export function useCoiDeclared(caseId: string, memberId: string | undefined): boolean {
-  const { coiDeclared } = useDemoState();
-  return !!memberId && coiDeclared.includes(`${caseId}:${memberId}`);
-}
-
-export function declareNoConflict(caseId: string, memberId: string) {
-  setState((current) => ({ ...current, coiDeclared: [...current.coiDeclared, `${caseId}:${memberId}`] }));
-}
-
-/** Anggota menyatakan konflik kepentingan: dikeluarkan dari kasus (LP-12). */
-export function declareConflict(caseId: string, memberId: string, alasan: string) {
+export function ubahKasus(id: string, patch: (kasus: Kasus) => Partial<Kasus>, perubahan: Perubahan) {
   setState((current) => {
-    const record = [...current.addedCases, ...DEMO_CASES].map((item) => applyUpdates(item, current.caseUpdates)).find((item) => item.id === caseId);
-    if (!record) return current;
-    const patch: Partial<CaseRecord> = {
-      ditugaskan: record.ditugaskan.filter((id) => id !== memberId),
-      dikeluarkan: [...record.dikeluarkan, { memberId, alasan, at: DEMO_NOW_ISO }],
+    const kasus = gabungKasus(current).find((item) => item.id === id);
+    if (!kasus) return current;
+    const isi = patch(kasus);
+    const at = perubahan.at ?? DEMO_NOW_ISO;
+    const kronologi = perubahan.teks
+      ? [...kasus.kronologi, { id: `c-${kasus.kronologi.length + 1}-${Date.now()}`, at, oleh: perubahan.akunId, teks: perubahan.teks, untuk: perubahan.untuk ?? "inti" }]
+      : kasus.kronologi;
+    return {
+      ...current,
+      kasusUbah: { ...current.kasusUbah, [id]: { ...kasus, ...isi, kronologi } },
+      jejak: baris(current.jejak, {
+        akunId: perubahan.akunId,
+        kasusId: id,
+        aksi: perubahan.aksi ?? "ubah",
+        // Catatan inti hanya untuk penanggung jawab dan pendamping, jadi isinya tidak ikut ke Jejak Akses.
+        catatan: perubahan.catatan ?? (perubahan.untuk === "tim" ? perubahan.teks : undefined),
+      }),
     };
-    return { ...current, caseUpdates: { ...current.caseUpdates, [caseId]: { ...current.caseUpdates[caseId], ...patch } } };
   });
 }
 
-const KODE_WORDS = ["MELATI", "MAWAR", "ANGGREK", "KENANGA", "CEMPAKA", "KAMBOJA", "TERATAI", "DAHLIA", "SEROJA", "BUGENVIL", "ASOKA", "SAKURA"];
+export type LaporanBaru = Pick<
+  Kasus,
+  "pesantrenId" | "pesantrenLain" | "sumber" | "nomorAsal" | "dicatat" | "pelapor" | "korban" | "terlapor" | "bentuk" | "tanda" | "tempat" | "waktu" | "ringkasan" | "uraian"
+> & { diterimaAt?: string };
 
 /**
- * Kode lacak berupa nama bunga dan empat angka, mudah diingat anak yang tidak memegang ponsel
- * (rekomendasi tinjauan PRD). Server wajib membatasi percobaan supaya kode tidak bisa ditebak.
+ * Laporan baru, dari formulir pelapor maupun dicatat petugas. Selalu masuk Laporan Masuk: tidak ada tombol tolak
+ * (juknis Bab V A4), dan pesantren tidak menerima salinannya.
  */
-export function generateKodeLacak(taken: ReadonlySet<string> = new Set()): string {
-  for (;;) {
-    const word = KODE_WORDS[Math.floor(Math.random() * KODE_WORDS.length)] ?? "MELATI";
-    const digits = String(Math.floor(1000 + Math.random() * 9000));
-    const kode = `${word}-${digits}`;
-    if (!taken.has(normalizeKodeLacak(kode))) return kode;
-  }
-}
-
-export interface ReportInput {
-  channel: ChannelId;
-  receivedBy: string;
-  anonim: boolean;
-  pelapor: { kedudukan: PelaporKedudukan; nama?: string; kontak?: string };
-  korban: CaseRecord["korban"];
-  terlapor: { inisial: string; kedudukan: TerlaporKedudukan; personelId?: string };
-  bentuk: BentukKekerasanId[];
-  uraian: string;
-  tempat?: string;
-  waktuKejadian?: string;
-  masihBerlangsung: CaseRecord["masihBerlangsung"];
-  korbanLain: CaseRecord["korbanLain"];
-  kebutuhanMendesak?: string[];
-  /** Pelapor memilih mengirim langsung ke Kankemenag (LP-8) */
-  langsungKankemenag?: boolean;
-  /** Jenis kelamin petugas yang diinginkan pelapor untuk menghubunginya */
-  petugasDiinginkan?: "L" | "P";
-  /** Pesantren tujuan dari kode QR; bawaan pesantren contoh */
-  pesantrenId?: string;
-  personelForward?: CaseRecord["personelForward"];
-  /** Saat laporan diterima; bawaan "saat ini" prototipe */
-  receivedAt?: string;
-}
-
-/**
- * Mencatat laporan baru ke register (LP-2, LP-4, LP-7). Laporan daring langsung masuk register dan
- * tidak bisa ditolak penerima (juknis Bab V A4). Jalur khusus PRD bagian 8: terlapor pimpinan
- * disembunyikan dari pimpinan dan diteruskan ke Kankemenag; terlapor anggota Satgas dikeluarkan dari kasus.
- */
-export function submitReport(input: ReportInput): CaseRecord {
+export function kirimLaporan(laporan: LaporanBaru): Kasus {
   load();
-  const all = [...state.addedCases, ...DEMO_CASES];
-  const lastNumber = Math.max(...all.map((record) => Number(record.id.split("-")[2] ?? 0)));
-  const id = `K-2026-${String(lastNumber + 1).padStart(3, "0")}`;
-  const receivedAt = input.receivedAt ?? DEMO_NOW_ISO;
-  const terlaporPimpinan = input.terlapor.kedudukan === "pimpinan";
-  const excluded: CaseRecord["dikeluarkan"] = [];
-  if (terlaporPimpinan) {
-    for (const member of SATGAS.anggota) {
-      if ("keluargaDari" in member && member.keluargaDari === "p-01") {
-        excluded.push({ memberId: member.id, alasan: "Keluarga terlapor, dikeluarkan otomatis", at: receivedAt });
-      }
-    }
-  }
-  if (input.terlapor.personelId) {
-    const member = SATGAS.anggota.find((item) => "personelId" in item && item.personelId === input.terlapor.personelId);
-    if (member) excluded.push({ memberId: member.id, alasan: "Terlapor, dikeluarkan otomatis", at: receivedAt });
-  }
-
-  const record: CaseRecord = {
-    id,
-    kodeLacak: generateKodeLacak(new Set(all.map((item) => normalizeKodeLacak(item.kodeLacak)))),
-    pesantrenId: input.pesantrenId ?? "pp-darul-hikmah",
-    receivedAt,
-    channel: input.langsungKankemenag ? "kankemenag" : input.channel,
-    receivedBy: input.receivedBy,
-    anonim: input.anonim,
-    pelapor: input.pelapor,
-    korban: input.korban,
-    terlapor: input.terlapor,
-    bentuk: input.bentuk,
-    ringkasan: "Laporan baru, ringkasan tersamar diisi Satgas.",
-    uraian: input.uraian,
-    tempat: input.tempat,
-    waktuKejadian: input.waktuKejadian,
-    masihBerlangsung: input.masihBerlangsung,
-    korbanLain: input.korbanLain,
-    kebutuhanMendesak: input.kebutuhanMendesak,
-    petugasDiinginkan: input.petugasDiinginkan,
-    status: "baru",
-    stages: { penerimaan: { completedAt: receivedAt } },
+  const semua = gabungKasus(state);
+  const kasus: Kasus = {
+    ...laporan,
+    id: nomorBaru(new Set(semua.map((item) => item.id))),
+    kodeLacak: kodeLacakBaru(new Set(semua.map((item) => rapikanKodeLacak(item.kodeLacak)))),
+    diterimaAt: laporan.diterimaAt ?? DEMO_NOW_ISO,
+    tim: [],
+    keluar: [],
     pelindungan: {},
-    ditugaskan: [],
-    dikeluarkan: excluded,
-    disembunyikanDariPimpinan: terlaporPimpinan,
-    diteruskanKankemenag: terlaporPimpinan || !!input.langsungKankemenag,
     rujukan: [],
-    pemulihan: [],
-    personelForward: input.personelForward,
+    kronologi: [],
     pesan: [],
   };
-  setState((current) => ({ ...current, addedCases: [record, ...current.addedCases] }));
-  return record;
+  setState((current) => ({
+    ...current,
+    kasusBaru: [kasus, ...current.kasusBaru],
+    jejak: laporan.dicatat ? baris(current.jejak, { akunId: laporan.dicatat.akunId, kasusId: kasus.id, aksi: "ubah", catatan: "Mencatat laporan" }) : current.jejak,
+  }));
+  return kasus;
 }
 
-/** Pesan dua arah lewat kode lacak. */
-export function addCaseMessage(record: CaseRecord, dari: "pelapor" | "satgas", teks: string) {
-  updateCase(record.id, { pesan: [...record.pesan, { dari, at: DEMO_NOW_ISO, teks }] });
+/** Laporan yang cocok dengan kode lacak pelapor. */
+export function useKasusDariKode(kode: string): Kasus | undefined {
+  const semua = useSemuaKasus();
+  const rapi = rapikanKodeLacak(kode);
+  return useMemo(() => (rapi ? semua.find((item) => rapikanKodeLacak(item.kodeLacak) === rapi) : undefined), [semua, rapi]);
+}
+
+/** Pesan dua arah lewat kode lacak. Pesan pelapor tidak masuk Jejak Akses, karena pelapor tidak punya akun. */
+export function kirimPesan(id: string, dari: Pesan["dari"], teks: string, akunId?: string) {
+  setState((current) => {
+    const kasus = gabungKasus(current).find((item) => item.id === id);
+    if (!kasus) return current;
+    return {
+      ...current,
+      kasusUbah: { ...current.kasusUbah, [id]: { ...kasus, pesan: [...kasus.pesan, { dari, at: DEMO_NOW_ISO, teks }] } },
+      jejak: akunId ? baris(current.jejak, { akunId, kasusId: id, aksi: "pesan" }) : current.jejak,
+    };
+  });
+}
+
+/** Kasus lain yang masih terbuka dari pesantren yang sama, untuk mencocokkan laporan ganda. */
+export function kasusSepesantren(semua: Kasus[], kasus: Kasus): Kasus[] {
+  if (!kasus.pesantrenId) return [];
+  return semua.filter((item) => {
+    if (item.id === kasus.id || item.pesantrenId !== kasus.pesantrenId) return false;
+    const status = statusKasus(item);
+    return status === "baru" || status === "berjalan";
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Hubungan kepentingan dan jejak akses                                 */
+/* ------------------------------------------------------------------ */
+
+export function useBebasHubungan(kasusId: string, akunId: string): boolean {
+  return useDemoState().bebas.includes(`${kasusId}:${akunId}`);
+}
+
+export function useBelumMenyatakan(akunId: string): (kasusId: string) => boolean {
+  const { bebas } = useDemoState();
+  return useMemo(() => (kasusId: string) => !bebas.includes(`${kasusId}:${akunId}`), [bebas, akunId]);
+}
+
+export function nyatakanBebas(kasusId: string, akunId: string) {
+  setState((current) => ({ ...current, bebas: [...current.bebas, `${kasusId}:${akunId}`] }));
+}
+
+/**
+ * Petugas menyatakan punya hubungan dengan terlapor atau pesantrennya: keluar dari kasus, dan perannya kosong lagi
+ * supaya digantikan.
+ */
+export function keluarDariKasus(kasusId: string, akunId: string, alasan: string) {
+  ubahKasus(
+    kasusId,
+    (kasus) => ({
+      penanggungJawab: kasus.penanggungJawab === akunId ? undefined : kasus.penanggungJawab,
+      pendamping: kasus.pendamping === akunId ? undefined : kasus.pendamping,
+      ditugaskanAt: kasus.penanggungJawab === akunId ? undefined : kasus.ditugaskanAt,
+      tim: kasus.tim.map((item) => (item.akunId === akunId ? { ...item, akunId: undefined, bukaNama: undefined } : item)),
+      keluar: [...kasus.keluar, { akunId, alasan, at: DEMO_NOW_ISO }],
+    }),
+    { akunId, aksi: "keluar", catatan: alasan }
+  );
+}
+
+export function useJejak(): JejakAkses[] {
+  return useDemoState().jejak;
+}
+
+export function catatJejak(entry: Omit<JejakAkses, "id" | "at">) {
+  setState((current) => ({ ...current, jejak: baris(current.jejak, entry) }));
 }

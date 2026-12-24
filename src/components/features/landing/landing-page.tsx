@@ -4,13 +4,13 @@ import { LandingFooter } from "./landing-footer";
 import { instrumentSerif } from "./landing-fonts";
 import { LandingHeader } from "./landing-header";
 import { LandingMotionRoot } from "./landing-motion";
-import { ModulesSection, PrinciplesSection } from "./modules-section";
 import { RevealObserver } from "./reveal-observer";
-import { FaqSection, HelpSection, LevelsSection, RecoverySection } from "./story-sections";
+import { PrinciplesSection, SatgasSection } from "./satgas-section";
+import { FaqSection, HelpSection, RecoverySection } from "./story-sections";
 
 /**
- * Landing page publik HIMAYAH di `/`. Bagian: hero, prinsip, modul, alur penanganan, lima jenjang,
- * tanya jawab, bantuan, dan kaki halaman. Tombol Masuk menuju halaman masuk di `/login`.
+ * Landing page publik HIMAYAH di `/`. Bagian: hero, prinsip, satgas yang menangani, alur penanganan, tanya jawab,
+ * bantuan, dan kaki halaman. Tombol utamanya melapor (`/lapor`) dan mengecek laporan (`/lacak`); satgas masuk di `/login`.
  */
 export function LandingPage() {
   return (
@@ -25,9 +25,8 @@ export function LandingPage() {
       <main id="konten" tabIndex={-1} className="outline-none">
         <Hero />
         <PrinciplesSection />
-        <ModulesSection />
+        <SatgasSection />
         <RecoverySection />
-        <LevelsSection />
         <FaqSection />
         <HelpSection />
       </main>

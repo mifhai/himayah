@@ -1,8 +1,9 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
+import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
-import { CloseIcon, LoginIcon, MenuIcon } from "@/components/icons";
+import { ArrowRightIcon, CloseIcon, LoginIcon, MenuIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { LANDING_NAV, SAPA_129, TELEPONTREN } from "./content";
 import { cssVars } from "./css-vars";
@@ -107,8 +108,11 @@ export function LandingHeader() {
 
           <div className="flex items-center gap-2">
             <MotionToggle />
-            <MagneticLink href="/login" size="sm" icon={<LoginIcon size={16} />} className={styles.headerCta}>
+            <Link href="/login" className={cn(styles.navLink, styles.headerCta)}>
               Masuk
+            </Link>
+            <MagneticLink href="/lapor" size="sm" className={styles.headerCta}>
+              Laporkan
             </MagneticLink>
             <Dialog.Trigger asChild>
               <button type="button" className={cn(styles.iconButton, styles.menuButton)} aria-label="Buka menu">
@@ -141,9 +145,18 @@ export function LandingHeader() {
             </ol>
           </nav>
           <div className="mt-auto grid gap-5 pt-12">
-            <MagneticLink href="/login" size="lg" icon={<LoginIcon size={18} />}>
-              Masuk ke HIMAYAH
+            <MagneticLink href="/lapor" size="lg" icon={<ArrowRightIcon size={18} />}>
+              Laporkan
             </MagneticLink>
+            <MagneticLink href="/lacak" size="lg" variant="light">
+              Cek laporan
+            </MagneticLink>
+            <p className={styles.menuHelp}>
+              <Link href="/login" className="inline-flex items-center gap-2">
+                <LoginIcon size={16} />
+                Masuk untuk petugas satgas
+              </Link>
+            </p>
             <p className={styles.menuHelp}>
               Butuh bantuan sekarang? Kirim pesan WhatsApp ke{" "}
               <a href={TELEPONTREN.href} target="_blank" rel="noopener noreferrer">

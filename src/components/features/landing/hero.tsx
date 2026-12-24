@@ -1,6 +1,7 @@
-import { ArrowDownIcon } from "@/components/icons";
+import { ArrowRightIcon } from "@/components/icons";
+import { LAPORAN_DITERIMA_PETUGAS } from "@/lib/himayah/pelapor";
 import { cn } from "@/lib/utils";
-import { HERO_LEAD, HERO_TAGLINE } from "./content";
+import { HERO_LEAD, HERO_TAGLINE, SAPA_129, TELEPONTREN } from "./content";
 import { cssVars, LANDING_CONTAINER } from "./css-vars";
 import { HeroScene } from "./hero-scene";
 import styles from "./landing.module.css";
@@ -36,13 +37,22 @@ export function Hero() {
             {HERO_LEAD}
           </p>
           <div className={cn(styles.heroActions, styles.heroIntro)} style={cssVars({ "--d": 1150 })}>
-            <MagneticLink href="#modul" size="lg" icon={<ArrowDownIcon size={18} />} iconMotion="down">
-              Kenali HIMAYAH
+            <MagneticLink href="/lapor" size="lg" icon={<ArrowRightIcon size={18} />}>
+              Laporkan
             </MagneticLink>
-            <MagneticLink href="#bantuan" size="lg" variant="light">
-              Butuh bantuan?
+            <MagneticLink href="/lacak" size="lg" variant="light">
+              Cek laporan
             </MagneticLink>
           </div>
+          {LAPORAN_DITERIMA_PETUGAS ? null : (
+            <p className={cn(styles.heroNotice, styles.heroIntro)} style={cssVars({ "--d": 1350 })}>
+              Situs percobaan: laporan di sini <strong>belum dibaca petugas</strong>. Butuh pertolongan sekarang? Kirim WhatsApp ke{" "}
+              <a href={TELEPONTREN.href} target="_blank" rel="noopener noreferrer">
+                {TELEPONTREN.name} {TELEPONTREN.number}
+              </a>{" "}
+              atau telepon <a href={SAPA_129.href}>{SAPA_129.name}</a>.
+            </p>
+          )}
         </div>
       </div>
 

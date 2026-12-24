@@ -3,8 +3,6 @@ import { cn } from "@/lib/utils";
 import {
   FAQS,
   HELP_CONTACTS,
-  LEVELS,
-  LEVELS_INTRO,
   RECOVERY_INTRO,
   RECOVERY_STEPS,
 } from "./content";
@@ -12,7 +10,6 @@ import { cssVars, LANDING_CONTAINER } from "./css-vars";
 import { FaqAccordion } from "./faq-accordion";
 import { domePath } from "./geometry";
 import styles from "./landing.module.css";
-import { LevelsStaircase } from "./levels-staircase";
 import { MagneticLink } from "./magnetic-link";
 import { RecoveryTimeline } from "./recovery-timeline";
 import { SplitWords } from "./split-words";
@@ -68,36 +65,9 @@ export function RecoverySection() {
   );
 }
 
-export function LevelsSection() {
-  return (
-    <section id="jenjang" aria-labelledby="jenjang-title" className={cn(styles.sheet, "scroll-mt-10")}>
-      <div className={LANDING_CONTAINER}>
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
-            <p className={cn(styles.eyebrow, styles.reveal)} data-reveal="">
-              Lima jenjang
-            </p>
-            <h2 id="jenjang-title" className={cn(styles.sectionTitle, styles.revealWords)} data-reveal="">
-              <SplitWords parts={[{ text: "Tumbuh selangkah" }, { text: "demi selangkah.", emphasis: true }]} />
-            </h2>
-          </div>
-          <p
-            className={cn(styles.lead, styles.reveal, "lg:col-span-4 lg:col-start-9 lg:self-end")}
-            style={cssVars({ "--i": 2 })}
-            data-reveal=""
-          >
-            {LEVELS_INTRO}
-          </p>
-        </div>
-        <LevelsStaircase levels={LEVELS} />
-      </div>
-    </section>
-  );
-}
-
 export function FaqSection() {
   return (
-    <section id="tanya-jawab" aria-labelledby="tanya-jawab-title" className={cn(styles.plain, "scroll-mt-24")}>
+    <section id="tanya-jawab" aria-labelledby="tanya-jawab-title" className={cn(styles.sheet, "scroll-mt-10")}>
       <div className={cn(LANDING_CONTAINER, "grid gap-10 lg:grid-cols-12 lg:gap-12")}>
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 const ACTIVITY_EVENTS = ["pointerdown", "keydown", "input", "wheel", "touchstart", "scroll"] as const;
 
 /**
- * Pembersih sesi tablet bersama (LP-3). Selama `enabled`, setiap sentuhan atau ketikan mengulang hitungan. Pada
+ * Pembersih sesi tablet bersama. Selama `enabled`, setiap sentuhan atau ketikan mengulang hitungan. Pada
  * `warnSeconds` detik terakhir `secondsLeft` berisi sisa detik (untuk hitung mundur dan tombol "Aku masih di sini");
  * sesudah `idleSeconds` detik tanpa sentuhan, `onTimeout` dipanggil. Waktu dibaca dari jam perangkat, jadi tablet yang
  * layarnya sempat mati langsung dibersihkan begitu menyala lagi.

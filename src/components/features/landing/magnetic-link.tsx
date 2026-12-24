@@ -29,7 +29,6 @@ export function MagneticLink({
   variant = "gold",
   size = "md",
   icon,
-  iconMotion = "right",
   external = false,
   className,
 }: {
@@ -38,7 +37,6 @@ export function MagneticLink({
   variant?: keyof typeof VARIANTS;
   size?: keyof typeof SIZES;
   icon?: ReactNode;
-  iconMotion?: "right" | "down";
   /** Buka di tab baru, untuk layanan di luar HIMAYAH */
   external?: boolean;
   className?: string;
@@ -65,7 +63,7 @@ export function MagneticLink({
       <span className={styles.magneticLabel}>
         {children}
         {icon ? (
-          <span className={cn(styles.magneticIcon, iconMotion === "down" && styles.magneticIconDown)} aria-hidden="true">
+          <span className={styles.magneticIcon} aria-hidden="true">
             {icon}
           </span>
         ) : null}

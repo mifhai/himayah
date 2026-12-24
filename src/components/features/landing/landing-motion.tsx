@@ -16,7 +16,7 @@ import styles from "./landing.module.css";
 type MotionChoice = "auto" | "on" | "off";
 
 interface LandingMotion {
-  /** Gerak yang berjalan sendiri (partikel, marquee, gambar modul) boleh diputar */
+  /** Gerak yang berjalan sendiri (partikel, marquee, gambar satgas) boleh diputar */
   animate: boolean;
   toggle: () => void;
 }
