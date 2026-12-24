@@ -91,6 +91,49 @@
   --landing-gold-strong: #7d5a0f;
   --landing-coral: #f7685a;
   --landing-green: #0b8f53;
+
+  /*
+   * Halaman depan (`features/halaman-depan`): satu payung, dari hujan sampai reda. `--depan-*` untuk latar dan teks
+   * tiap bagian; `--payung-*` untuk adegan 3D dan selalu ditulis #rrggbb, karena dibaca shader lewat `colors.ts`.
+   */
+  --depan-tinta: #0b3b2b;
+  --depan-tinta-lembut: #2f5346;
+  --depan-kertas: #fffcf3;
+  --depan-krem: #f7f0d8;
+  --depan-hujan: #d2dfda;
+  --depan-lebat: #c2d5d1;
+  --depan-teduh: #e2ebcf;
+  --depan-mendung: #cbd8dd;
+  --depan-cerah: #fbe09a;
+  --depan-malam: #0b3b2b;
+  --depan-reda: #c5e6d6;
+  --depan-kuning: #f9c423;
+  --depan-hijau: #0b7a49;
+
+  --payung-hijau: #0b8f53;
+  --payung-tua: #06573a;
+  --payung-daun: #0b7a49;
+  --payung-rimba: #0e5a40;
+  --payung-tinta: #0b3b2b;
+  --payung-lumut: #3f7f6e;
+  --payung-embun: #a9dcb9;
+  --payung-kertas: #f7f0d8;
+  --payung-emas: #f9c423;
+  --payung-koral: #f7685a;
+  --payung-tanah: #d98e5f;
+  --payung-bambu: #c0915a;
+  --payung-kayu: #85552e;
+  --payung-kulit: #dcae80;
+  --payung-tembus: #bfe6b8;
+  --payung-tembus-terang: #fbf6d9;
+  --payung-teduh: #8fb3a6;
+  --payung-lampu: #fff0b8;
+  --payung-hujan: #2f6a63;
+  --payung-bayangan: #0b3b2b;
+  --payung-jam: #0f4c38;
+  --payung-jam-kosong: #1f7357;
+  --payung-jam-isi: #f9c423;
+  --payung-jam-garis: #f7f0d8;
 }
 
 .dark {
@@ -166,6 +209,36 @@
   --landing-deep-raised: #0d2621;
   --landing-gold-strong: #e8c46a;
   --landing-green: #2cc27c;
+
+  --depan-tinta: #f1ead8;
+  --depan-tinta-lembut: #b8c8bd;
+  --depan-kertas: #0f1f1a;
+  --depan-krem: #f1ead8;
+  --depan-hujan: #15241f;
+  --depan-lebat: #111f1d;
+  --depan-teduh: #1b2718;
+  --depan-mendung: #172226;
+  --depan-cerah: #2f2610;
+  --depan-malam: #071712;
+  --depan-reda: #142a21;
+  --depan-kuning: #f0c04a;
+  --depan-hijau: #57c48b;
+
+  --payung-hijau: #0a7d49;
+  --payung-kertas: #e6dec4;
+  --payung-emas: #e2b024;
+  --payung-koral: #dd5e52;
+  --payung-embun: #7fb893;
+  --payung-kulit: #c0966b;
+  --payung-tembus: #37664c;
+  --payung-tembus-terang: #8a9464;
+  --payung-teduh: #4d6e62;
+  --payung-lampu: #6d5b26;
+  --payung-hujan: #8fbdb1;
+  --payung-bayangan: #000000;
+  --payung-jam: #0c3d2d;
+  --payung-jam-kosong: #185a44;
+  --payung-jam-garis: #e6dec4;
 }
 
 @theme inline {
@@ -265,6 +338,12 @@
   --color-landing-coral: var(--landing-coral);
   --color-landing-green: var(--landing-green);
 
+  /* Halaman depan */
+  --color-depan-tinta: var(--depan-tinta);
+  --color-depan-tinta-lembut: var(--depan-tinta-lembut);
+  --color-depan-kertas: var(--depan-kertas);
+  --color-depan-kuning: var(--depan-kuning);
+
   --font-sans: var(--font-inter);
   --font-mono: var(--font-inter);
   --text-2xs: 0.6875rem;
@@ -318,12 +397,18 @@ body {
 }
 
 /* Tautan ke bagian di landing page digulir halus, kecuali pengguna meminta gerak dikurangi. */
-html:has([data-landing]) {
+html:has([data-landing]),
+html:has([data-halaman-depan]) {
   scroll-behavior: smooth;
 }
 
+html:has([data-halaman-depan][data-motion="off"]) {
+  scroll-behavior: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html:has([data-landing]) {
+  html:has([data-landing]),
+  html:has([data-halaman-depan]) {
     scroll-behavior: auto;
   }
 }

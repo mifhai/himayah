@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Buka `http://localhost:3000` untuk landing page publik; tombol Masuk di sana menuju halaman masuk `/login`. Selama autentikasi belum tersedia, form di sana hanya memeriksa bentuk isian lalu membuka `/dashboard`. Katalog komponen ada di `/ui-kit`.
+Buka `http://localhost:3000` untuk halaman depan publik; tombol Masuk di sana menuju halaman masuk `/login`. Selama autentikasi belum tersedia, form di sana hanya memeriksa bentuk isian lalu membuka `/dashboard`. Katalog komponen ada di `/ui-kit`.
 
 ## Mode prototipe
 
@@ -31,14 +31,28 @@ Semua modul masih memakai data contoh satu pesantren pilot (PP Darul Hikmah, rek
 | `src/components/charts` | Grafik ECharts dan peta Indonesia. |
 | `src/components/layout` | Kerangka dashboard: sidebar, header, menu akun, page header, halaman status. |
 | `src/components/features/ui-kit` | Halaman katalog `/ui-kit`. |
-| `src/components/features/landing` | Landing page publik di `/`. Isinya di `content.ts`, warnanya token `--landing-*` di `globals.css`, huruf judulnya Instrument Serif (`src/app/fonts`). |
-| `src/components/features/login` | Halaman masuk di `/login`, memakai warna, logo, dan simbol partikel landing page; isiannya dari form kit. |
+| `src/components/features/halaman-depan` | Halaman depan publik di `/`. Teksnya di `isi.ts` dan bersumber dari `juknis.ts`, warnanya token `--depan-*` dan `--payung-*` di `globals.css`, adegan payungnya di folder `payung` (lihat Halaman depan di bawah). |
+| `src/components/features/landing` | Sisa halaman depan yang lama, masih dipakai halaman masuk dan halaman pelapor: logo, simbol partikel, huruf Instrument Serif, dan tombol jeda gerak. |
+| `src/components/features/login` | Halaman masuk di `/login`, memakai warna, logo, dan simbol partikel dari `features/landing`; isiannya dari form kit. |
 | `src/components/features/<modul>` | Halaman per modul: `beranda`, `safeguard`, `pembinaan`, `pustaka`, `safelapor`, `pelapor` (halaman publik), `safeindeks`, `rapor-pra`, `pantauan` (Kemenag), `pengaturan`. Komponen bersama HIMAYAH (penjaga peran, lencana fitur PRD, tenggat) di `features/himayah`. |
 | `src/app/(dashboard)` | Rute di dalam kerangka dashboard. |
 | `src/app/{lapor,lacak,survei}` | Halaman publik pelapor, di luar dashboard. |
 | `src/lib/himayah` | Domain HIMAYAH: peran, acuan juknis, model kasus dan tenggat, hari kerja, data contoh (`demo/`), penyimpanan prototipe. |
 | `src/lib/constants/navigation.ts` | Daftar menu samping; tiap butir tampil hanya bagi peran yang boleh membuka rutenya. |
 | `src/lib/auth/current-user.ts` | Akun di header (akun contoh per peran sampai autentikasi tersedia). |
+
+## Halaman depan
+
+Gagasannya satu: payung. Santri melihatnya dari dalam, orang tua mencondongkannya ke anak, pesantren membukanya lewat lima langkah, dan Satgas membacanya sebagai jam 24 rusuk.
+
+- **Warna payungnya sengaja hijau.** Payung merah, hitam, kuning polos, dan pelangi sudah menjadi lambang gerakan lain, jadi jangan dipakai untuk payung utama.
+- **Orang-orangannya sengaja tanpa raut wajah**, dan halaman ini tidak memakai foto anak.
+
+- **Adegan 3D** (`features/halaman-depan/payung`) digambar langsung dengan WebGL2 tanpa pustaka, dan dimuat sesudah teksnya tampil. Pemandangan tiap bagian ada di `views.ts`; `stage.ts` menghubungkannya dengan gulir dan tombol. Tidak ada model atau gambar yang diunduh.
+- **Tanpa WebGL2 atau JavaScript**, yang tampil gambar diam di `public/images/halaman-depan`, dipotret dari adegan yang sama. Bila adegannya diubah, gambar ini dan gambar berbagi (`berbagi-v1.jpg`) perlu dipotret ulang dengan nomor versi baru.
+- **Gerak dikurangi**: hujan diam dan pemandangan berganti tanpa peralihan, mengikuti pengaturan perangkat atau tombol jeda.
+- **Huruf judul** `himayah-judul.woff2` dibuat dari Inter oleh `scripts/huruf-judul.mjs`: "a" satu tingkat, titik bulat, sudut lunak. Hanya memuat huruf Latin dasar.
+- **Nomor pertolongan** diambil dari `KONTAK_NASIONAL`. Selama `LAPORAN_DITERIMA_PETUGAS` masih `false`, halaman ini hanya mengarahkan ke nomor itu dan menyebut `/lapor` sebagai percobaan.
 
 ## Menambah modul
 

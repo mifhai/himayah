@@ -19,6 +19,8 @@ export const IMAGES = {
    * salinan lama.
    */
   logoHimayahVector: withBasePath("/images/logo-himayah-v4.svg"),
+  /** Pratinjau tautan halaman depan saat dibagikan, mis. di WhatsApp. 1200 x 630. */
+  berbagi: withBasePath("/images/halaman-depan/berbagi-v1.jpg"),
 } as const;
 
 export const IMAGE_ALT = {
