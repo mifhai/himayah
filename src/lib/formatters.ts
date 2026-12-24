@@ -117,3 +117,11 @@ export function formatNameList(names: string[], max = 5): string {
   if (shown.length < 2) return shown.join("");
   return `${shown.slice(0, -1).join(", ")} dan ${shown.at(-1)}`;
 }
+
+/**
+ * Huruf pertama dikecilkan, untuk nama pilihan yang disebut di tengah kalimat. Singkatan di dalamnya tetap: "Anggota
+ * Satgas PPK pesantren" menjadi "anggota Satgas PPK pesantren".
+ */
+export function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}

@@ -39,9 +39,9 @@ interface AppSidebarProps {
 function SidebarNav({ collapsed, mobile }: { collapsed: boolean; mobile: boolean }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { role } = useCurrentUser();
-  const badges = useNavBadges(role);
-  const navSections = navSectionsFor(role, badges);
+  const user = useCurrentUser();
+  const badges = useNavBadges(user);
+  const navSections = navSectionsFor(user, badges);
 
   return navSections.map((section, sectionIndex) => (
     <div key={section.label ?? `section-${sectionIndex}`}>

@@ -9,11 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { TextLink } from "@/components/ui/text-link";
-import { PUBLIC_STEPS, publicStepOf, type CaseRecord } from "@/lib/himayah/cases";
-import { addCaseMessage, useAllCases, useCaseByKodeLacak } from "@/lib/himayah/demo-store";
-import { KODE_LACAK_CONTOH, LACAK_BATAS, PELAPOR_LIMITS, PUBLIC_STEP_PENJELASAN } from "@/lib/himayah/demo/pelapor";
-import { LAPORAN_DITERIMA_PETUGAS } from "@/lib/himayah/pelapor";
 import { formatDateId, formatNumber } from "@/lib/formatters";
+import { KODE_LACAK_CONTOH } from "@/lib/himayah/demo/kasus";
+import { kirimPesan, useKasusDariKode, useSemuaKasus } from "@/lib/himayah/demo-store";
+import { LANGKAH_PUBLIK, langkahPublik, rapikanKodeLacak, type Kasus } from "@/lib/himayah/kasus";
+import { LACAK_BATAS, LANGKAH_PENJELASAN, LAPORAN_DITERIMA_PETUGAS, PELAPOR_LIMITS } from "@/lib/himayah/pelapor";
 import { textLength } from "@/lib/text-limits";
 import { cn } from "@/lib/utils";
 import { BigButton, KidTextArea } from "./kid-ui";
@@ -23,27 +23,27 @@ import { PUBLIC_TOAST, type PublicMode } from "./public-frame";
 
 /**
  * Tanggal kabar terakhir untuk pelapor: perubahan langkah yang terlihat pelapor dan pesan petugas. Tahap penanganan
- * lain tidak dihitung, supaya tanggalnya tidak membuka rincian penanganan (Bab V A8).
+ * lain tidak dihitung, supaya tanggalnya tidak membuka rincian penanganan (juknis Bab V A8).
  */
-function kabarTerakhir(record: CaseRecord): string {
+function kabarTerakhir(laporan: Kasus, kasus: Kasus): string {
   const dates = [
-    record.stages.pelindungan?.startedAt,
-    record.stages.pelindungan?.completedAt,
-    record.closedAt,
-    ...record.pesan.filter((pesan) => pesan.dari === "satgas").map((pesan) => pesan.at),
+    kasus.ditugaskanAt,
+    kasus.lindungiSelesaiAt,
+    kasus.penutupan?.at,
+    ...laporan.pesan.filter((pesan) => pesan.dari === "petugas").map((pesan) => pesan.at),
   ].filter((value): value is string => Boolean(value));
-  return dates.reduce((latest, at) => (Date.parse(at) > Date.parse(latest) ? at : latest), record.receivedAt);
+  return dates.reduce((latest, at) => (Date.parse(at) > Date.parse(latest) ? at : latest), laporan.diterimaAt);
 }
 
-function StatusSteps({ record }: { record: CaseRecord }) {
-  const current = publicStepOf(record);
-  const currentIndex = PUBLIC_STEPS.findIndex((step) => step.id === current);
+function StatusSteps({ kasus }: { kasus: Kasus }) {
+  const current = langkahPublik(kasus);
+  const currentIndex = LANGKAH_PUBLIK.findIndex((step) => step.id === current);
   const finished = current === "selesai";
   return (
     <ol aria-label="Tahap laporan" className="mt-6">
-      {PUBLIC_STEPS.map((step, index) => {
+      {LANGKAH_PUBLIK.map((step, index) => {
         const state = finished || index < currentIndex ? "done" : index === currentIndex ? "now" : "next";
-        const last = index === PUBLIC_STEPS.length - 1;
+        const last = index === LANGKAH_PUBLIK.length - 1;
         const explain = state === "now" || (finished && last);
         return (
           <li key={step.id} aria-current={state === "now" ? "step" : undefined} className="flex gap-4">
@@ -85,7 +85,7 @@ function StatusSteps({ record }: { record: CaseRecord }) {
                 <span className="sr-only">{state === "done" ? ", sudah" : state === "now" ? "" : ", belum"}</span>
               </p>
               {explain ? (
-                <p className="mt-1 text-base leading-relaxed text-foreground/80">{PUBLIC_STEP_PENJELASAN[step.id]}</p>
+                <p className="mt-1 text-base leading-relaxed text-foreground/80">{LANGKAH_PENJELASAN[step.id]}</p>
               ) : null}
             </div>
           </li>
@@ -95,7 +95,7 @@ function StatusSteps({ record }: { record: CaseRecord }) {
   );
 }
 
-function Messages({ record, mode }: { record: CaseRecord; mode: PublicMode }) {
+function Messages({ laporan, mode }: { laporan: Kasus; mode: PublicMode }) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | undefined>();
 
@@ -109,9 +109,10 @@ function Messages({ record, mode }: { record: CaseRecord; mode: PublicMode }) {
       setError(`Tulisanmu terlalu panjang. Paling banyak ${formatNumber(PELAPOR_LIMITS.pesan)} huruf.`);
       return;
     }
-    addCaseMessage(record, "pelapor", value);
+    kirimPesan(laporan.id, "pelapor", value);
     setText("");
     setError(undefined);
+    // Di ponsel peringatan di atas halaman sudah tergulir, jadi toast ini satu-satunya keterangan yang terlihat.
     if (LAPORAN_DITERIMA_PETUGAS) toast.success("Pesanmu sudah terkirim ke petugas.", PUBLIC_TOAST);
     else toast.warning("Ini halaman percobaan. Pesanmu belum dibaca petugas.", PUBLIC_TOAST);
   }
@@ -124,22 +125,22 @@ function Messages({ record, mode }: { record: CaseRecord; mode: PublicMode }) {
       <p className="mt-1 text-base leading-relaxed text-muted-foreground">
         Pesan antara kamu dan petugas. Petugas bisa bertanya tanpa perlu tahu namamu.
       </p>
-      {record.pesan.length === 0 ? (
+      {laporan.pesan.length === 0 ? (
         <p className="mt-4 rounded-2xl border border-dashed border-border p-4 text-base text-muted-foreground">
           Belum ada pesan. Kalau ada yang ingin kamu sampaikan ke petugas, tulis di bawah.
         </p>
       ) : (
         <ol className="mt-4 space-y-3">
-          {record.pesan.map((pesan, index) => (
+          {laporan.pesan.map((pesan, index) => (
             <li
               key={`${pesan.at}-${index}`}
               className={cn(
                 "rounded-2xl p-4",
-                pesan.dari === "satgas" ? "mr-6 bg-muted/70 sm:mr-12" : "ml-6 bg-primary-50 sm:ml-12"
+                pesan.dari === "petugas" ? "mr-6 bg-muted/70 sm:mr-12" : "ml-6 bg-primary-50 sm:ml-12"
               )}
             >
               <p className="text-sm font-medium text-muted-foreground">
-                {pesan.dari === "satgas" ? "Petugas" : "Kamu"} · {formatDateId(pesan.at, true)}
+                {pesan.dari === "petugas" ? "Petugas" : "Kamu"} · {formatDateId(pesan.at, true)}
               </p>
               <p className="mt-1 whitespace-pre-line text-base leading-relaxed text-foreground">{pesan.teks}</p>
             </li>
@@ -180,19 +181,21 @@ function Messages({ record, mode }: { record: CaseRecord; mode: PublicMode }) {
 }
 
 /**
- * Cek laporan dengan kode lacak (LP-5): langkah status umum, tanggal kabar terakhir, dan pesan dua arah, tanpa rincian
- * penanganan, nama, atau kualifikasi. Kode yang salah dijawab umum tanpa petunjuk, dan sesudah lima kali salah ada
- * jeda (simulasi pembatasan percobaan yang di produksi dijalankan server). Dipakai `/lacak` dan tablet bersama.
+ * Cek laporan dengan kode lacak (PRD fitur 2): langkah status umum, tanggal kabar terakhir, dan pesan dua arah, tanpa
+ * rincian penanganan atau nama. Laporan yang digabung ke kasus lain menampilkan langkah kasus itu, tetapi pesannya tetap
+ * miliknya sendiri. Kode yang salah dijawab umum tanpa petunjuk, dan sesudah lima kali salah ada jeda (simulasi
+ * pembatasan percobaan yang nanti dijalankan server). Dipakai `/lacak` dan tablet bersama.
  */
 export function LacakPanel({ mode }: { mode: PublicMode }) {
-  const cases = useAllCases();
+  const semua = useSemuaKasus();
   const [input, setInput] = useState("");
   const [active, setActive] = useState("");
   const [error, setError] = useState<string | undefined>();
   const [wrong, setWrong] = useState(0);
   const [lockedUntil, setLockedUntil] = useState<number | null>(null);
   const [lockLeft, setLockLeft] = useState(0);
-  const record = useCaseByKodeLacak(active);
+  const laporan = useKasusDariKode(active);
+  const kasus = (laporan?.digabungKe && semua.find((item) => item.id === laporan.digabungKe)) || laporan;
   const resultRef = useRef<HTMLHeadingElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const tablet = mode === "tablet";
@@ -228,7 +231,7 @@ export function LacakPanel({ mode }: { mode: PublicMode }) {
       inputRef.current?.focus();
       return;
     }
-    if (cases.some((item) => item.kodeLacak === kode)) {
+    if (semua.some((item) => rapikanKodeLacak(item.kodeLacak) === rapikanKodeLacak(kode))) {
       setActive(kode);
       setInput("");
       setWrong(0);
@@ -260,7 +263,7 @@ export function LacakPanel({ mode }: { mode: PublicMode }) {
     window.requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
   }
 
-  if (record) {
+  if (laporan && kasus) {
     return (
       <Card>
         <section aria-labelledby="hasil-judul" className="p-5 sm:p-8">
@@ -273,27 +276,27 @@ export function LacakPanel({ mode }: { mode: PublicMode }) {
             Kabar laporanmu
           </h2>
           <p className="mt-2 text-base leading-relaxed text-muted-foreground">
-            Kode <strong className="font-semibold tracking-wide text-foreground">{record.kodeLacak}</strong> · dikirim{" "}
-            {formatDateId(record.receivedAt)}
+            Kode <strong className="font-semibold tracking-wide text-foreground">{laporan.kodeLacak}</strong> · dikirim{" "}
+            {formatDateId(laporan.diterimaAt)}
           </p>
 
-          <StatusSteps record={record} />
+          <StatusSteps kasus={kasus} />
 
           <p className="mt-2 rounded-2xl bg-muted/60 p-4 text-base leading-relaxed text-foreground">
-            {kabarTerakhir(record) === record.receivedAt ? (
+            {langkahPublik(kasus) === "diterima" && kabarTerakhir(laporan, kasus) === laporan.diterimaAt ? (
               <>
-                Diterima <strong className="font-semibold">{formatDateId(record.receivedAt, true)}</strong>. Belum ada
+                Diterima <strong className="font-semibold">{formatDateId(laporan.diterimaAt, true)}</strong>. Belum ada
                 kabar baru dari petugas.
               </>
             ) : (
               <>
-                Kabar terakhir: <strong className="font-semibold">{formatDateId(kabarTerakhir(record), true)}</strong>.
+                Kabar terakhir: <strong className="font-semibold">{formatDateId(kabarTerakhir(laporan, kasus), true)}</strong>.
               </>
             )}{" "}
             Rincian penanganan dijaga kerahasiaannya untuk melindungi semua orang.
           </p>
 
-          <Messages record={record} mode={mode} />
+          <Messages laporan={laporan} mode={mode} />
 
           <div className="mt-10 border-t border-border pt-6">
             <BigButton variant="outline" onClick={close}>

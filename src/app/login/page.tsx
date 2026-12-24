@@ -6,7 +6,7 @@ import { LoginPage } from "@/components/features/login/login-page";
 export const metadata: Metadata = {
   title: { absolute: "Masuk — HIMAYAH" },
   description:
-    "Masuk ke HIMAYAH, Sistem Informasi Perlindungan Santri dan Pesantren Ramah Anak, untuk pengelola pesantren dan petugas Kementerian Agama.",
+    "Masuk ke HIMAYAH untuk petugas satgas yang menangani laporan kekerasan di pesantren. Melapor tidak memerlukan akun.",
 };
 
 export default function Page() {

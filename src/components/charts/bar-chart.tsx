@@ -43,12 +43,15 @@ export function BarChart({
     Math.max(0, ...data.map((d) => d.name.length)) * LABEL_CHAR_WIDTH
   );
 
+  // Tanpa judul, ruang di atasnya tidak disisakan: judulnya sudah ada di kepala kartu.
+  const grid = title ? chartTheme.grid : { ...chartTheme.grid, top: 12 };
+
   const option: EChartsOption = {
     ...chartTheme,
     title: { text: title, left: 0, top: 0 },
     ...(horizontal
       ? {
-          grid: { ...chartTheme.grid, left: labelWidth + 20, containLabel: false },
+          grid: { ...grid, left: labelWidth + 20, containLabel: false },
           // Baris pertama data tampil paling atas dan semua labelnya terbaca.
           yAxis: {
             ...categoryAxis,
@@ -59,6 +62,7 @@ export function BarChart({
           xAxis: { ...valueAxis, splitNumber: 4 },
         }
       : {
+          grid,
           xAxis: {
             ...categoryAxis,
             axisLabel: { interval: 0, rotate: data.length > 6 ? 30 : 0 },

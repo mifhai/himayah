@@ -218,6 +218,7 @@
   text-wrap: pretty;
 }
 
+.intro a,
 .help a {
   border-radius: 0.25rem;
   font-weight: 600;
@@ -227,6 +228,7 @@
   text-underline-offset: 3px;
 }
 
+.intro a:hover,
 .help a:hover {
   text-decoration-color: currentColor;
 }

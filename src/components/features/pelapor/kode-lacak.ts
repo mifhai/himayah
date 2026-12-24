@@ -1,5 +1,5 @@
 /**
- * Kode lacak berbentuk nama bunga dan empat angka, mis. MELATI-2741 (`generateKodeLacak` di demo-store). Anak sering
+ * Kode lacak berbentuk nama bunga dan empat angka, mis. MELATI-2741 (`kodeLacakBaru` di `@/lib/himayah/kasus`). Anak sering
  * menulisnya dengan huruf kecil, spasi, atau tanpa tanda hubung, jadi tulisan itu dirapikan dulu sebelum dicari.
  */
 export function normalizeKode(input: string): string {

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import styles from "./pelapor.module.css";
 
 /**
- * `daring`: formulir di HP atau komputer pelapor sendiri. `tablet`: tablet bersama di tempat netral (LP-3), tanpa
+ * `daring`: formulir di HP atau komputer pelapor sendiri. `tablet`: tablet bersama di tempat netral, tanpa
  * tautan keluar ke situs lain dan dibersihkan otomatis.
  */
 export type PublicMode = "daring" | "tablet";
@@ -39,7 +39,6 @@ function BrandLogo({ decorative }: { decorative: boolean }) {
 /**
  * Kerangka halaman publik pelapor di luar dashboard: bilah logo yang menempel di atas dengan tombol keluar, kepala
  * halaman `GridPanel`, lalu isi. Tanpa menu samping dan tanpa akun. Di mode tablet logo tidak bertaut ke beranda.
- * Selama `LAPORAN_DITERIMA_PETUGAS` masih `false`, peringatan halaman percobaan tampil di atas isi.
  */
 export function PublicFrame({
   mode,
@@ -47,7 +46,6 @@ export function PublicFrame({
   title,
   description,
   action,
-  submission = "Laporan",
   children,
 }: {
   mode: PublicMode;
@@ -56,8 +54,6 @@ export function PublicFrame({
   description?: ReactNode;
   /** Tombol di kanan bilah logo: Keluar cepat, atau Selesai dan bersihkan di tablet */
   action?: ReactNode;
-  /** Sebutan untuk yang dikirim di halaman ini, dipakai di judul peringatan */
-  submission?: string;
   children: ReactNode;
 }) {
   const tablet = mode === "tablet";
@@ -98,7 +94,7 @@ export function PublicFrame({
       </GridPanel>
 
       <main className="relative mx-auto -mt-10 w-full max-w-3xl flex-1 px-4 pb-10">
-        {LAPORAN_DITERIMA_PETUGAS ? null : <TrialNotice mode={mode} submission={submission} />}
+        {LAPORAN_DITERIMA_PETUGAS ? null : <BelumDipakai tablet={tablet} />}
         {children}
       </main>
 
@@ -110,7 +106,7 @@ export function PublicFrame({
 }
 
 /**
- * Tombol keluar di bilah atas. Di `/lapor`, `/lacak`, dan `/survei` isinya "Keluar cepat": isian dihapus dulu, lalu
+ * Tombol keluar di bilah atas. Di `/lapor` dan `/lacak` isinya "Keluar cepat": isian dihapus dulu, lalu
  * halaman diganti beranda tanpa menambah riwayat. Di tablet: "Selesai dan bersihkan", kembali ke layar awal.
  */
 export function ExitButton({ onExit, mode }: { onExit: () => void; mode: PublicMode }) {
@@ -169,42 +165,40 @@ const CONTACTS: { key: string; icon: IconComponent; title: string; kontak: strin
   },
 ];
 
-/** Nama dan nomor dari `CONTACTS` di dalam kalimat: tautan di HP, tulisan saja di tablet, dan tidak terpotong baris. */
-function InlineContact({ id, name, mode }: { id: keyof typeof KONTAK_NASIONAL; name: string; mode: PublicMode }) {
-  const href = CONTACTS.find((contact) => contact.key === id)?.href;
-  const text = `${name} ${KONTAK_NASIONAL[id].kontak}`;
-  if (mode === "tablet" || !href) return <strong className="whitespace-nowrap font-semibold">{text}</strong>;
+function Nomor({ contact, tablet }: { contact: (typeof CONTACTS)[number]; tablet: boolean }) {
+  const isi = <span className="whitespace-nowrap font-semibold tabular-nums">{contact.kontak}</span>;
+  if (tablet) return isi;
   return (
     <a
-      href={href}
-      {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="whitespace-nowrap rounded-sm py-1 font-semibold underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      href={contact.href}
+      {...(contact.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="rounded-sm underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      {text}
+      {isi}
     </a>
   );
 }
 
-/** Peringatan di atas isi semua halaman pelapor, supaya tidak ada anak yang mengira pertolongan sedang datang. */
-function TrialNotice({ mode, submission }: { mode: PublicMode; submission: string }) {
+/**
+ * Peringatan selama laporan dari halaman ini belum sampai ke petugas (`LAPORAN_DITERIMA_PETUGAS`). Dipasang di kerangka,
+ * bukan di satu layar, supaya tidak ada halaman pelapor yang tampil tanpanya.
+ */
+function BelumDipakai({ tablet }: { tablet: boolean }) {
+  const [sapa, polisi, telepontren] = CONTACTS as [(typeof CONTACTS)[number], (typeof CONTACTS)[number], (typeof CONTACTS)[number]];
   return (
-    // Latar `danger` tembus pandang di tema gelap, padahal peringatan ini menindih panel hijau. `bg-card` jadi alasnya.
-    <div className="mb-4 rounded-lg bg-card">
-      <Alert
-        tone="danger"
-        role="note"
-        icon={WarningIcon}
-        title={`Halaman percobaan. ${submission} di sini belum dibaca petugas.`}
-        description={
-          <>
-            Kalau kamu sungguh butuh pertolongan, kirim WhatsApp ke{" "}
-            <InlineContact id="telepontren" name="Telepontren" mode={mode} />, telepon{" "}
-            <InlineContact id="sapa" name="SAPA" mode={mode} /> (gratis), atau{" "}
-            <InlineContact id="polisi" name="polisi" mode={mode} />.
-          </>
-        }
-      />
-    </div>
+    <Alert
+      role="note"
+      tone="danger"
+      icon={WarningIcon}
+      className="mb-4"
+      title="Halaman percobaan. Laporan di sini belum dibaca petugas."
+      description={
+        <>
+          Kalau kamu sungguh butuh pertolongan, kirim WhatsApp ke Telepontren <Nomor contact={telepontren} tablet={tablet} />,
+          telepon SAPA <Nomor contact={sapa} tablet={tablet} /> (gratis), atau polisi <Nomor contact={polisi} tablet={tablet} />.
+        </>
+      }
+    />
   );
 }
 

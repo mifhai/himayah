@@ -1,33 +1,17 @@
 import { useMemo } from "react";
-import { computeStages, nextDeadline, type CaseRecord } from "@/lib/himayah/cases";
-import { NOTIFICATIONS } from "@/lib/himayah/demo/notifications";
-import { DEMO_USERS } from "@/lib/himayah/demo/people";
-import { LAPORAN_LANGSUNG_CONTOH } from "@/lib/himayah/demo/wilayah";
-import { PESANTREN_CALENDAR } from "@/lib/himayah/demo/pesantren";
-import { casesVisibleTo, useAllCases } from "@/lib/himayah/demo-store";
-import type { Role } from "@/lib/himayah/roles";
 import type { NavBadgeKey } from "@/lib/constants/navigation";
+import { useBelumMenyatakan, useKasusTerlihat } from "@/lib/himayah/demo-store";
+import type { Viewer } from "@/lib/himayah/roles";
+import { tugasSaya } from "@/lib/himayah/tugas";
 
-/** Kasus yang perlu ditindak sekarang: baru, atau tenggat berikutnya lewat atau kurang dari 6 jam. */
-export function needsAttention(record: CaseRecord): boolean {
-  if (record.status === "selesai") return false;
-  if (record.status === "baru") return true;
-  const next = nextDeadline(computeStages(record, PESANTREN_CALENDAR));
-  return !!next && (next.overdue || next.dueSoon);
-}
-
-/** Angka lencana menu samping untuk satu peran. */
-export function useNavBadges(role: Role): Partial<Record<NavBadgeKey, number>> {
-  const cases = useAllCases();
+/** Angka lencana menu samping: laporan yang belum ditugaskan, dan kasus yang menunggu tindakan orang ini. */
+export function useNavBadges(viewer: Viewer): Partial<Record<NavBadgeKey, number>> {
+  const daftar = useKasusTerlihat(viewer);
+  const belumMenyatakan = useBelumMenyatakan(viewer.id);
   return useMemo(() => {
-    const visible = casesVisibleTo(cases, DEMO_USERS[role]);
-    return {
-      kasus: visible.filter(needsAttention).length,
-      "laporan-langsung":
-        role === "kankemenag"
-          ? [...cases, ...LAPORAN_LANGSUNG_CONTOH].filter((record) => record.diteruskanKankemenag && record.status !== "selesai").length
-          : 0,
-      notifikasi: NOTIFICATIONS[role].filter((item) => item.unread).length,
-    };
-  }, [cases, role]);
+    const tugas = tugasSaya(daftar, viewer, belumMenyatakan).filter((item) => item.tingkat !== "biasa");
+    const laporan = daftar.filter(({ akses }) => akses.peran === "penerima").length;
+    const kasus = new Set(tugas.filter((item) => item.aksi.href !== "/laporan").map((item) => item.kasusId)).size;
+    return { laporan, kasus };
+  }, [daftar, viewer, belumMenyatakan]);
 }

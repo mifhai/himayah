@@ -2,13 +2,11 @@
 
 import { AccountAvatar } from "@/components/layout/account-avatar";
 import { useState } from "react";
-import Link from "next/link";
 import { useTheme } from "next-themes";
 import {
   ChevronDownIcon,
   LogoutIcon,
   MoonIcon,
-  UserIcon,
 } from "@/components/icons";
 import {
   Popover,
@@ -38,7 +36,7 @@ export function MobileAccountRole() {
   );
 }
 
-/** Profil pengguna di header, dengan menu profil, mode gelap, dan keluar. */
+/** Akun yang sedang dipakai di kepala halaman, dengan mode gelap dan keluar. */
 export function HeaderUserMenu({ onLogout }: { onLogout?: () => void }) {
   const user = useCurrentUser();
   const { resolvedTheme, setTheme } = useTheme();
@@ -81,14 +79,6 @@ export function HeaderUserMenu({ onLogout }: { onLogout?: () => void }) {
           <p className="truncate text-xs text-muted-foreground">{user.roleLabel}</p>
         </div>
         <div className="my-1 h-px bg-border" aria-hidden />
-        <Link
-          href="/profil"
-          className={MENU_ITEM_CLASS}
-          onClick={() => setOpen(false)}
-        >
-          <UserIcon size={18} className="text-muted-foreground" />
-          Profil
-        </Link>
         <label
           htmlFor="header-theme-switch"
           className={cn(MENU_ITEM_CLASS, "cursor-pointer")}

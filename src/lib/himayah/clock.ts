@@ -13,11 +13,6 @@ export function demoNow(): Date {
   return new Date(DEMO_NOW_MS);
 }
 
-/** Saat tertentu sebelum "saat ini" prototipe, sebagai ISO. */
-export function hoursAgo(hours: number): string {
-  return new Date(DEMO_NOW_MS - hours * HOUR).toISOString();
-}
-
 /**
  * Tanggal relatif terhadap hari "saat ini" pada jam WIB tertentu, sebagai ISO. `demoAt(-3, "14:30")`
  * berarti tiga hari lalu pukul 14.30 WIB; angka positif untuk hari mendatang.

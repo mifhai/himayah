@@ -1,29 +1,29 @@
 /**
- * Isian formulir pelapor, urutan layarnya, pemeriksaannya, dan cara mengubahnya menjadi `ReportInput` untuk
- * `submitReport`. Tanpa tampilan, supaya `/lapor` dan `/lapor/tablet` memakai aturan yang sama.
+ * Isian formulir pelapor, urutan layarnya, pemeriksaannya, dan cara mengubahnya menjadi `LaporanBaru` untuk
+ * `kirimLaporan`. Tanpa tampilan, supaya `/lapor` dan `/lapor/tablet` memakai aturan yang sama.
  */
-import { CHANNEL_LABEL, type ChannelId, type TerlaporKedudukan } from "@/lib/himayah/cases";
-import type { ReportInput } from "@/lib/himayah/demo-store";
+import { formatNumber, lowerFirst } from "@/lib/formatters";
+import { pesantrenById, type Pesantren } from "@/lib/himayah/demo/pesantren";
+import type { LaporanBaru } from "@/lib/himayah/demo-store";
+import type { BentukKekerasanId } from "@/lib/himayah/juknis";
+import { BELUM_DISEBUT, TERLAPOR_LABEL, type TerlaporKedudukan, type YaTidakTahu } from "@/lib/himayah/kasus";
 import {
   KAMU_PILIHAN,
   KAPAN_PILIHAN,
   ORANG_LAIN_PILIHAN,
   PELAPOR_LIMITS,
-  PETUGAS_CATATAN,
   SIAPA_PILIHAN,
   TEMPAT_PILIHAN,
+  type BahayaId,
   type KamuId,
   type KapanId,
   type OrangLainId,
   type PetugasPilihanId,
   type SiapaId,
   type TempatId,
-  type YaTidakTahu,
-} from "@/lib/himayah/demo/pelapor";
-import type { BentukKekerasanId } from "@/lib/himayah/juknis";
-import { formatNumber } from "@/lib/formatters";
+} from "@/lib/himayah/pelapor";
 import { textLength } from "@/lib/text-limits";
-import type { PublicMode } from "./public-frame";
+import { teksBentuk } from "@/components/features/kasus/kasus-logic";
 
 export type BentukPilihan = BentukKekerasanId | "lainnya";
 
@@ -35,15 +35,19 @@ export interface ReportDraft {
   tempat: TempatId | "";
   tempatRinci: string;
   masihTerjadi: YaTidakTahu | "";
+  bahaya: BahayaId[];
   korbanLain: YaTidakTahu | "";
   siapa: SiapaId | "";
   orangLain: OrangLainId | "";
   inisialTerlapor: string;
-  /** "kankemenag": pelapor memilih langsung ke Kankemenag (LP-8) */
-  tujuan: "satgas" | "kankemenag";
   kamu: KamuId | "";
+  /** Pesantren yang dipilih dari daftar */
+  pesantrenId: string;
+  /** Ketikan nama pesantren; dikirim apa adanya bila tidak ada yang dipilih */
+  pesantrenNama: string;
+  pesantrenKota: string;
   jenisKelamin: "L" | "P" | "";
-  inisialKorban: string;
+  namaKorban: string;
   kelas: string;
   asrama: string;
   /** Anonim adalah bawaan */
@@ -53,7 +57,7 @@ export interface ReportDraft {
   petugas: PetugasPilihanId | "";
 }
 
-export const EMPTY_DRAFT: ReportDraft = {
+const EMPTY_DRAFT: ReportDraft = {
   bentuk: [],
   cerita: "",
   kapan: "",
@@ -61,14 +65,17 @@ export const EMPTY_DRAFT: ReportDraft = {
   tempat: "",
   tempatRinci: "",
   masihTerjadi: "",
+  bahaya: [],
   korbanLain: "",
   siapa: "",
   orangLain: "",
   inisialTerlapor: "",
-  tujuan: "satgas",
   kamu: "",
+  pesantrenId: "",
+  pesantrenNama: "",
+  pesantrenKota: "",
   jenisKelamin: "",
-  inisialKorban: "",
+  namaKorban: "",
   kelas: "",
   asrama: "",
   tulisNama: "tidak",
@@ -76,6 +83,11 @@ export const EMPTY_DRAFT: ReportDraft = {
   kontak: "",
   petugas: "",
 };
+
+/** Isian kosong; pesantrennya sudah terpilih bila pelapor datang dari kode QR. */
+export function draftAwal(pesantren: Pesantren | undefined): ReportDraft {
+  return pesantren ? { ...EMPTY_DRAFT, pesantrenId: pesantren.id, pesantrenNama: pesantren.nama } : EMPTY_DRAFT;
+}
 
 // ---------- Layar dan langkah ----------
 
@@ -89,18 +101,7 @@ export const STEPS: { id: StepId; label: string; shortLabel: string }[] = [
   { id: "kirim", label: "Periksa dan kirim", shortLabel: "Kirim" },
 ];
 
-export type ScreenId =
-  | "aman"
-  | "bentuk"
-  | "cerita"
-  | "waktu"
-  | "masih"
-  | "siapa"
-  | "tujuan"
-  | "kamu"
-  | "korban"
-  | "nama"
-  | "periksa";
+export type ScreenId = "aman" | "bentuk" | "cerita" | "waktu" | "masih" | "siapa" | "kamu" | "pesantren" | "korban" | "nama" | "periksa";
 
 /** Satu pertanyaan per layar bila memungkinkan; tiap layar milik satu langkah di `STEPS`. */
 export const SCREENS: { id: ScreenId; step: StepId }[] = [
@@ -110,8 +111,8 @@ export const SCREENS: { id: ScreenId; step: StepId }[] = [
   { id: "waktu", step: "kejadian" },
   { id: "masih", step: "kejadian" },
   { id: "siapa", step: "siapa" },
-  { id: "tujuan", step: "siapa" },
   { id: "kamu", step: "tentang" },
+  { id: "pesantren", step: "tentang" },
   { id: "korban", step: "tentang" },
   { id: "nama", step: "tentang" },
   { id: "periksa", step: "kirim" },
@@ -169,9 +170,17 @@ export function validateScreen(screen: ScreenId, draft: ReportDraft): DraftError
     case "kamu":
       if (!draft.kamu) errors.kamu = PILIH_DULU;
       break;
+    case "pesantren":
+      if (!draft.pesantrenId && !draft.pesantrenNama.trim()) {
+        errors.pesantrenNama = "Tulis nama pesantrennya dulu, ya, supaya petugas tahu harus menolong ke mana.";
+      } else {
+        errors.pesantrenNama = tooLong(draft.pesantrenNama, PELAPOR_LIMITS.pesantren);
+      }
+      errors.pesantrenKota = tooLong(draft.pesantrenKota, PELAPOR_LIMITS.pesantren);
+      break;
     case "korban":
       if (!draft.jenisKelamin) errors.jenisKelamin = "Pilih putra atau putri dulu, ya.";
-      errors.inisialKorban = tooLong(draft.inisialKorban, PELAPOR_LIMITS.inisial);
+      errors.namaKorban = tooLong(draft.namaKorban, PELAPOR_LIMITS.nama);
       errors.kelas = tooLong(draft.kelas, PELAPOR_LIMITS.kelas);
       errors.asrama = tooLong(draft.asrama, PELAPOR_LIMITS.asrama);
       break;
@@ -208,8 +217,8 @@ const SAPAAN = new Set([
 ]);
 
 /**
- * Inisial dari tulisan pelapor, mis. "ahmad rizki" atau "A R" menjadi "A.R.". Nama lengkap yang terlanjur ditulis
- * tetap disimpan sebagai inisial, sesuai juknis Bab VIII D4. Dua huruf rapat ("AR") dibaca sebagai inisial.
+ * Inisial dari tulisan pelapor, mis. "ahmad rizki" atau "A R" menjadi "A.R.". Nama lengkap terlapor yang terlanjur
+ * ditulis tetap disimpan sebagai inisial, sesuai juknis Bab VIII D4. Dua huruf rapat ("AR") dibaca sebagai inisial.
  */
 export function toInisial(text: string): string {
   const words = text
@@ -229,31 +238,7 @@ export function toInisial(text: string): string {
     .join("");
 }
 
-export const TIDAK_DISEBUT = "Tidak disebut";
-
-// ---------- Jalur laporan ----------
-
-export interface Routing {
-  /** Pelapor memilih langsung ke Kankemenag (LP-8) */
-  langsung: boolean;
-  /** Terlapor pimpinan atau anggota Satgas: Kankemenag otomatis ikut menerima (PRD bagian 8) */
-  otomatis: "pimpinan" | "satgas" | null;
-  keKankemenag: boolean;
-}
-
-export function routingOf(draft: ReportDraft): Routing {
-  const otomatis = draft.siapa === "pimpinan" ? "pimpinan" : draft.siapa === "satgas" ? "satgas" : null;
-  const langsung = draft.tujuan === "kankemenag";
-  return { langsung, otomatis, keKankemenag: langsung || otomatis !== null };
-}
-
-function terlaporOf(draft: ReportDraft): ReportInput["terlapor"] {
-  let kedudukan: TerlaporKedudukan = SIAPA_PILIHAN.find((item) => item.id === draft.siapa)?.kedudukan ?? "tidak_diketahui";
-  if (draft.siapa === "orang-lain" && draft.orangLain) {
-    kedudukan = ORANG_LAIN_PILIHAN.find((item) => item.id === draft.orangLain)?.kedudukan ?? kedudukan;
-  }
-  return { inisial: toInisial(draft.inisialTerlapor) || TIDAK_DISEBUT, kedudukan };
-}
+// ---------- Isian menjadi laporan ----------
 
 function labelOf<T extends string>(items: readonly { id: T; label: string }[], id: T | ""): string | undefined {
   return items.find((item) => item.id === id)?.label;
@@ -271,45 +256,72 @@ export function tempatOf(draft: ReportDraft): string | undefined {
   return joinDetail(labelOf(TEMPAT_PILIHAN, draft.tempat), draft.tempatRinci);
 }
 
-export function korbanInisialOf(draft: ReportDraft): string {
-  if (draft.kamu === "korban") return draft.tulisNama === "ya" ? toInisial(draft.nama) : "";
-  return toInisial(draft.inisialKorban);
+/** Nama pesantren yang tampil di ringkasan: dari daftar, atau ketikan pelapor beserta kotanya. */
+export function pesantrenOf(draft: ReportDraft): string {
+  const dipilih = pesantrenById(draft.pesantrenId);
+  if (dipilih) return `${dipilih.nama}, ${dipilih.kabko}`;
+  return [draft.pesantrenNama.trim(), draft.pesantrenKota.trim()].filter(Boolean).join(", ");
+}
+
+function kedudukanTerlapor(draft: ReportDraft): TerlaporKedudukan {
+  const kedudukan = SIAPA_PILIHAN.find((item) => item.id === draft.siapa)?.kedudukan ?? "tidak_diketahui";
+  if (draft.siapa !== "orang-lain") return kedudukan;
+  return ORANG_LAIN_PILIHAN.find((item) => item.id === draft.orangLain)?.kedudukan ?? kedudukan;
 }
 
 /**
- * Isian menjadi laporan untuk register (LP-2, Lampiran 3). Laporan anonim bila nama tidak ditulis; nama dan nomor yang
- * terlanjur diketik lalu pelapor memilih "Tanpa nama" tidak ikut terkirim.
+ * Ringkasan tanpa nama, satu-satunya bagian laporan yang dibaca satgas lain bila diundang. Disusun hanya dari pilihan
+ * pelapor, bukan dari ceritanya, supaya tidak ada nama yang ikut terbawa.
  */
-export function buildReport(draft: ReportDraft, mode: PublicMode) {
-  const channel: ChannelId = mode === "tablet" ? "tablet" : "daring";
+function ringkasanOf(draft: ReportDraft): string {
+  const bentuk = draft.bentuk.filter((item): item is BentukKekerasanId => item !== "lainnya");
+  const kejadian = bentuk.length ? teksBentuk({ bentuk }) : "Hal yang membuat tidak nyaman atau takut";
+  const korban = draft.jenisKelamin === "P" ? "santri putri" : "santri putra";
+  const kedudukan = kedudukanTerlapor(draft);
+  const pelaku = draft.orangLain === "keluarga" && draft.siapa === "orang-lain" ? "keluarga di rumah" : lowerFirst(TERLAPOR_LABEL[kedudukan]);
+  return [
+    `${kejadian} terhadap ${korban}`,
+    kedudukan === "tidak_diketahui" ? ", pelakunya belum diketahui." : `, diduga oleh ${pelaku}.`,
+    draft.masihTerjadi === "ya" ? " Masih terjadi." : "",
+  ].join("");
+}
+
+/**
+ * Isian menjadi laporan (PRD fitur 1). Laporan anonim bila nama tidak ditulis; nama dan nomor yang terlanjur diketik
+ * lalu pelapor memilih "Tanpa nama" tidak ikut terkirim.
+ */
+export function buildReport(draft: ReportDraft): LaporanBaru {
   const nama = draft.tulisNama === "ya" ? draft.nama.trim() : "";
   const kontak = draft.tulisNama === "ya" ? draft.kontak.trim() : "";
-  const routing = routingOf(draft);
-  const input: ReportInput = {
-    channel,
-    receivedBy: CHANNEL_LABEL[channel],
-    anonim: !nama,
+  const korban = draft.kamu === "korban" ? nama : draft.namaKorban.trim();
+  const pesantrenId = draft.pesantrenId || undefined;
+  return {
+    sumber: "formulir",
+    pesantrenId,
+    pesantrenLain: pesantrenId ? undefined : pesantrenOf(draft),
     pelapor: {
-      kedudukan: KAMU_PILIHAN.find((item) => item.id === draft.kamu)?.kedudukan ?? "lainnya",
+      kedudukan: KAMU_PILIHAN.find((item) => item.id === draft.kamu)?.kedudukan ?? "masyarakat",
+      anonim: !nama,
       nama: nama || undefined,
       kontak: kontak || undefined,
+      petugas: draft.petugas === "P" || draft.petugas === "L" ? draft.petugas : undefined,
     },
     korban: {
-      inisial: korbanInisialOf(draft) || TIDAK_DISEBUT,
+      nama: korban || BELUM_DISEBUT,
       jenisKelamin: draft.jenisKelamin === "P" ? "P" : "L",
-      kelas: draft.kelas.trim() || undefined,
-      asrama: draft.asrama.trim() || undefined,
+      kelas: [draft.kelas.trim(), draft.asrama.trim()].filter(Boolean).join(", ") || undefined,
     },
-    terlapor: terlaporOf(draft),
+    terlapor: { inisial: toInisial(draft.inisialTerlapor) || BELUM_DISEBUT, kedudukan: kedudukanTerlapor(draft) },
     bentuk: draft.bentuk.filter((item): item is BentukKekerasanId => item !== "lainnya"),
-    uraian: draft.cerita.trim(),
+    tanda: {
+      luka: draft.bahaya.includes("luka"),
+      ancaman: draft.bahaya.includes("ancaman"),
+      berlangsung: draft.masihTerjadi || "tidak_diketahui",
+      korbanLain: draft.korbanLain || "tidak_diketahui",
+    },
     tempat: tempatOf(draft),
-    waktuKejadian: waktuOf(draft),
-    masihBerlangsung: draft.masihTerjadi || "tidak_diketahui",
-    korbanLain: draft.korbanLain || "tidak_diketahui",
-    kebutuhanMendesak: draft.petugas === "P" || draft.petugas === "L" ? [PETUGAS_CATATAN[draft.petugas]] : undefined,
-    petugasDiinginkan: draft.petugas === "P" || draft.petugas === "L" ? draft.petugas : undefined,
-    langsungKankemenag: routing.langsung,
+    waktu: waktuOf(draft),
+    ringkasan: ringkasanOf(draft),
+    uraian: draft.cerita.trim(),
   };
-  return { input, routing };
 }

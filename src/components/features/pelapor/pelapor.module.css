@@ -1,10 +1,10 @@
 /*
- * Halaman publik pelapor: `/lapor`, `/lapor/tablet`, `/lacak`, dan `/survei`. Pengguna utamanya santri 7–18 tahun,
+ * Halaman publik pelapor: `/lapor`, `/lapor/tablet`, dan `/lacak`. Pengguna utamanya santri 7–18 tahun,
  * jadi huruf isian paling kecil 17 px (Safari di iPhone memperbesar halaman bila huruf isian di bawah 16 px) dan mode
  * tablet membesarkan semua ukuran. Warna tetap dari token aplikasi; berkas ini hanya mengatur ukuran.
  */
 
-/* ---------- Mode tablet bersama (LP-3) ---------- */
+/* ---------- Mode tablet bersama ---------- */
 
 /* Semua ukuran berbasis rem (kelas Tailwind) membesar menjadi 19 px per rem selama halaman tablet terbuka. */
 :global(html):has(.tabletRoot) {
