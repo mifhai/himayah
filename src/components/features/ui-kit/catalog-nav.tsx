@@ -17,7 +17,7 @@ export function CatalogBrand() {
   return (
     <div className="flex items-center gap-3">
       <HoverPrefetchLink href="/" aria-label="Beranda HIMAYAH" className="shrink-0">
-        <AppLogo eager decorative className="h-8" />
+        <AppLogo decorative className="h-8" />
       </HoverPrefetchLink>
       <span aria-hidden className="h-7 w-px bg-border" />
       <span className="text-sm font-semibold text-muted-foreground">UI Kit</span>

@@ -50,7 +50,7 @@ export function PublicFrame({
   children: ReactNode;
 }) {
   const tablet = mode === "tablet";
-  const logo = <AppLogo tone="reversed" className="h-7 min-[23rem]:h-8" eager decorative={!tablet} />;
+  const logo = <AppLogo tone="reversed" className="h-7 min-[23rem]:h-8" decorative={!tablet} />;
   return (
     <div className={cn("flex min-h-svh flex-col bg-(--lapor-1)", tablet && styles.tabletRoot)}>
       <header className="sticky top-0 z-30">

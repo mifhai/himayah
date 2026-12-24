@@ -71,6 +71,16 @@ Warna dan ukurannya token di `src/app/globals.css`; rinciannya di [`src/componen
 
 **Huruf judul** (kelas `judul`) `himayah-judul.woff2` dibuat dari Inter oleh `scripts/huruf-judul.mjs`: "a" satu tingkat, titik bulat, sudut lunak. Hanya memuat huruf Latin dasar; tanda lain memakai Inter.
 
+## Logo
+
+Payung yang condong ke satu anak: "Condongkan payungnya ke anak" dari halaman depan, dalam satu gambar. Coakan di payungnya sepusat dengan kepala anak itu, jadi ruangnya memang disiapkan untuknya. Lengkung yang sama ada di bawah palang huruf H dan A.
+
+- **Di layar** pakai `AppLogo`: `mark` untuk ikonnya saja, `tone="reversed"` di latar gelap. **Di luar aplikasi** pakai berkas di [`docs/logo`](docs/logo): SVG untuk percetakan dan perancang, PNG untuk surat dan paparan.
+- Ruang kosong di sekelilingnya paling sedikit selebar kepala anaknya. Logo lengkap paling kecil setinggi 24 px; di bawah itu pakai ikonnya saja.
+- Payungnya tetap hijau dan anaknya tetap kuning; di logo, kuning berarti anaknya, bukan "perlu dikerjakan". Kalau hanya bisa satu warna, pakai berkas `-satu-warna`. Jangan diputar, ditarik, diberi bayangan, atau diberi gradasi.
+- Bentuknya di `src/components/layout/logo-bentuk.ts`, warnanya token `--logo-*`. Sesudah mengubahnya, jalankan `node scripts/logo.mjs` untuk favicon dan `docs/logo`, lalu potret ulang gambar berbagi.
+- **Sengaja bukan huruf H yang menaungi anak**: itu lambang himaya, lembaga perlindungan anak di Lebanon yang namanya hampir sama. Payung segi delapan dari atas juga dihindari karena mirip lambang Umbrella Corporation.
+
 ## Halaman depan
 
 Gagasannya satu: payung. Santri melihatnya dari dalam, orang tua mencondongkannya ke anak, pesantren membukanya lewat lima langkah, dan Satgas membacanya sebagai jam 24 rusuk.
@@ -78,7 +88,7 @@ Gagasannya satu: payung. Santri melihatnya dari dalam, orang tua mencondongkanny
 - **Warna payungnya sengaja hijau.** Payung merah, hitam, kuning polos, dan pelangi sudah menjadi lambang gerakan lain, jadi jangan dipakai untuk payung utama.
 - **Orang-orangannya sengaja tanpa raut wajah**, dan halaman ini tidak memakai foto anak.
 - **Adegan 3D** (`features/halaman-depan/payung`) digambar langsung dengan WebGL2 tanpa pustaka, dan dimuat sesudah teksnya tampil. Pemandangan tiap bagian ada di `views.ts`; `stage.ts` menghubungkannya dengan gulir dan tombol. Tidak ada model atau gambar yang diunduh.
-- **Tanpa WebGL2 atau JavaScript**, yang tampil gambar diam di `public/images/halaman-depan`, dipotret dari adegan yang sama. Bila adegannya diubah, gambar ini dan gambar berbagi (`berbagi-v1.jpg`) perlu dipotret ulang dengan nomor versi baru.
+- **Tanpa WebGL2 atau JavaScript**, yang tampil gambar diam di `public/images/halaman-depan`, dipotret dari adegan yang sama. Bila adegannya diubah, gambar ini dan gambar berbagi (`berbagi-v2.jpg`) perlu dipotret ulang dengan nomor versi baru.
 - **Gerak dikurangi**: hujan diam dan pemandangan berganti tanpa peralihan, mengikuti pengaturan perangkat atau tombol jeda.
 - **Nomor pertolongan** diambil dari `KONTAK_NASIONAL`. Selama `LAPORAN_DITERIMA_PETUGAS` masih `false`, halaman ini hanya mengarahkan ke nomor itu dan menyebut `/lapor` sebagai percobaan.
 

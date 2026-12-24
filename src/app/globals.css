@@ -135,6 +135,13 @@
   --payung-jam-kosong: #1f7357;
   --payung-jam-isi: #f9c423;
   --payung-jam-garis: #f7f0d8;
+
+  /* Logo (`AppLogo`): warnanya ditentukan latar di belakangnya, bukan tema, jadi tidak diulang di `.dark`. */
+  --logo-payung: #0b7a49;
+  --logo-payung-terang: #2fae74;
+  --logo-anak: #f9c423;
+  --logo-tulisan: #0b3b2b;
+  --logo-tulisan-terang: #f7f0d8;
 }
 
 .dark {
@@ -336,6 +343,12 @@
   --color-payung-bambu: var(--payung-bambu);
   --color-payung-kayu: var(--payung-kayu);
   --color-payung-kertas: var(--payung-kertas);
+
+  --color-logo-payung: var(--logo-payung);
+  --color-logo-payung-terang: var(--logo-payung-terang);
+  --color-logo-anak: var(--logo-anak);
+  --color-logo-tulisan: var(--logo-tulisan);
+  --color-logo-tulisan-terang: var(--logo-tulisan-terang);
 
   --font-sans: var(--font-inter);
   --font-mono: var(--font-inter);

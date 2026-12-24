@@ -183,7 +183,7 @@ export function createUmbrellaScene(canvas: HTMLCanvasElement, initialColors: Sc
     shaft: mesh(latheMesh([[0.0155, shaftBottom], [0.0155, -0.4], [0.0155, 0.03]], 16), SOLID),
     hook: mesh(tubeMesh([[0, shaftBottom + 0.12], ...hook], 0.0195, 14), SOLID),
     collar: mesh(latheMesh([[0, -0.03], [0.032, -0.03], [0.034, 0], [0.03, 0.035], [0, 0.035]], 18), SOLID),
-    // Pucuk payung runcing seperti pucuk kubah di logo.
+    // Pucuk payung runcing seperti pucuk kubah.
     finial: mesh(
       latheMesh(
         smoothProfile([[0.072, -0.012], [0.056, 0.012], [0.03, 0.03], [0.019, 0.05], [0.029, 0.072], [0.021, 0.096], [0.008, 0.12], [0, 0.165]], 4),

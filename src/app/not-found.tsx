@@ -15,7 +15,7 @@ export default function NotFound() {
     <div className="flex min-h-svh flex-col bg-depan-hujan text-depan-tinta">
       <header className="px-5 pt-6 sm:px-10 sm:pt-9">
         <Link href="/" aria-label="HIMAYAH, ke halaman depan" className="inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring">
-          <AppLogo eager decorative />
+          <AppLogo decorative />
         </Link>
       </header>
       <main className="flex max-w-4xl flex-1 flex-col justify-center px-5 pt-10 pb-36 sm:px-10">

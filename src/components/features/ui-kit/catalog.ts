@@ -49,8 +49,9 @@ export const CATALOG_SECTIONS: [CatalogSection, ...CatalogSection[]] = [
     group: "Fondasi",
     title: "Token",
     icon: DropletIcon,
-    description: "Warna status, ukuran teks, dan radius yang dipakai semua komponen.",
+    description: "Logo, warna status, ukuran teks, dan radius yang dipakai semua komponen.",
     demos: [
+      { name: "Logo", keywords: "lambang ikon payung AppLogo" },
       { name: "Warna status" },
       { name: "Arti warna status" },
       { name: "Ukuran teks" },

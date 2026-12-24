@@ -23,7 +23,7 @@ export function LoginPage() {
       <PayungCanvas />
       <header className={styles.header}>
         <Link href="/" className={styles.brand} aria-label="HIMAYAH, ke halaman depan">
-          <AppLogo tone="reversed" className={styles.logo} eager decorative />
+          <AppLogo tone="reversed" className={styles.logo} decorative />
         </Link>
         <MotionButton />
       </header>

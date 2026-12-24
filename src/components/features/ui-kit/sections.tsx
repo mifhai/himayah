@@ -45,6 +45,7 @@ import {
   PageHeader,
 } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
+import { AppLogo } from "@/components/layout/app-logo";
 import { TepiKubah } from "@/components/layout/tepi-kubah";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -288,6 +289,22 @@ const RADII = [
 export function TokenSection() {
   return (
     <div className="grid items-start gap-4 xl:grid-cols-2">
+      <Demo name="Logo" source="@/components/layout/app-logo" wide className="block">
+        <div className="grid gap-3 lg:grid-cols-2">
+          <div className="flex flex-wrap items-center gap-x-10 gap-y-6 rounded-xl bg-muted p-6 sm:p-8">
+            <AppLogo className="sm:h-14" />
+            <AppLogo mark className="sm:h-14" />
+          </div>
+          <div className="flex flex-wrap items-center gap-x-10 gap-y-6 rounded-xl bg-kubah p-6 sm:p-8">
+            <AppLogo tone="reversed" className="sm:h-14" />
+            <AppLogo tone="reversed" mark className="sm:h-14" />
+          </div>
+        </div>
+        <p className="mt-4 text-xs text-muted-foreground">
+          <code>mark</code> untuk ikonnya saja, <code>{'tone="reversed"'}</code> di latar gelap. Berkas
+          untuk surat dan poster ada di <code>docs/logo</code>.
+        </p>
+      </Demo>
       <Demo name="Warna status" source="src/app/globals.css">
         <Stack>
           {TONE_TOKENS.map((tone) => (

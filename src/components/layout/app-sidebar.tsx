@@ -69,7 +69,7 @@ export function AppSidebar({
     >
       <div className={cn("flex shrink-0 items-center px-4 pt-6 pb-7", collapsed ? "flex-col gap-4" : "justify-between gap-2")}>
         <Link href="/dashboard" aria-label="HIMAYAH, ke halaman awal" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-payung-emas">
-          <AppLogo tone="reversed" mark={collapsed} eager decorative className={collapsed ? "h-10" : "h-9"} />
+          <AppLogo tone="reversed" mark={collapsed} decorative className={collapsed ? "h-10" : "h-9"} />
         </Link>
         <button
           type="button"

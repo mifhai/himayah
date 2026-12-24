@@ -6,7 +6,7 @@ import { MotionButton } from "./motion-button";
 export function SiteHeader() {
   return (
     <header className={styles.header}>
-      <AppLogo className={styles.logo} eager />
+      <AppLogo className={styles.logo} />
       <div className={styles.headerActions}>
         <MotionButton />
         <HoverPrefetchLink href="/login" className={styles.headerLink}>
