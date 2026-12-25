@@ -73,13 +73,14 @@ Warna dan ukurannya token di `src/app/globals.css`; rinciannya di [`src/componen
 
 ## Logo
 
-Payung yang condong ke satu anak: "Condongkan payungnya ke anak" dari halaman depan, dalam satu gambar. Coakan di payungnya sepusat dengan kepala anak itu, jadi ruangnya memang disiapkan untuknya. Lengkung yang sama ada di bawah palang huruf H dan A.
+Payung yang condong ke satu anak: "Condongkan payungnya ke anak" dari halaman depan, dalam satu gambar. Coakan di payungnya sepusat dengan kepala anak itu, jadi ruangnya memang disiapkan untuknya. Huruf HIMAYAH digambar khusus: tiangnya setebal gagang payung, dan ujungnya bulat seperti ujung gagang itu.
 
 - **Di layar** pakai `AppLogo`: `mark` untuk ikonnya saja, `tone="reversed"` di latar gelap. **Di luar aplikasi** pakai berkas di [`docs/logo`](docs/logo): SVG untuk percetakan dan perancang, PNG untuk surat dan paparan.
 - Ruang kosong di sekelilingnya paling sedikit selebar kepala anaknya. Logo lengkap paling kecil setinggi 24 px; di bawah itu pakai ikonnya saja.
 - Payungnya tetap hijau dan anaknya tetap kuning; di logo, kuning berarti anaknya, bukan "perlu dikerjakan". Kalau hanya bisa satu warna, pakai berkas `-satu-warna`. Jangan diputar, ditarik, diberi bayangan, atau diberi gradasi.
 - Bentuknya di `src/components/layout/logo-bentuk.ts`, warnanya token `--logo-*`. Sesudah mengubahnya, jalankan `node scripts/logo.mjs` untuk favicon dan `docs/logo`, lalu potret ulang gambar berbagi.
 - **Sengaja bukan huruf H yang menaungi anak**: itu lambang himaya, lembaga perlindungan anak di Lebanon yang namanya hampir sama. Payung segi delapan dari atas juga dihindari karena mirip lambang Umbrella Corporation.
+- **Bentuk hurufnya sengaja yang lazim.** Lengkung di bawah palang H dan A pernah dicoba dan terasa aneh, jadi ciri khasnya cukup di payungnya.
 
 ## Halaman depan
 
