@@ -12,7 +12,7 @@ export const PRD_FEATURES = {
   7: "Tim kasus",
   8: "Pelindungan dan rujukan",
   9: "Keputusan dan penutupan",
-  10: "Kartu pesantren",
+  10: "Kartu pesantren dan satpen",
   11: "Angka wilayah",
   12: "Akun dan jejak akses",
 } as const;

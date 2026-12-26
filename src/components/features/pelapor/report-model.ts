@@ -41,7 +41,7 @@ export interface ReportDraft {
   orangLain: OrangLainId | "";
   inisialTerlapor: string;
   kamu: KamuId | "";
-  /** Pesantren yang dipilih dari daftar */
+  /** Pesantren atau tempat mengaji yang dipilih dari daftar */
   pesantrenId: string;
   /** Ketikan nama pesantren; dikirim apa adanya bila tidak ada yang dipilih */
   pesantrenNama: string;
@@ -172,7 +172,7 @@ export function validateScreen(screen: ScreenId, draft: ReportDraft): DraftError
       break;
     case "pesantren":
       if (!draft.pesantrenId && !draft.pesantrenNama.trim()) {
-        errors.pesantrenNama = "Tulis nama pesantrennya dulu, ya, supaya petugas tahu harus menolong ke mana.";
+        errors.pesantrenNama = "Tulis namanya dulu, ya, supaya petugas tahu harus menolong ke mana.";
       } else {
         errors.pesantrenNama = tooLong(draft.pesantrenNama, PELAPOR_LIMITS.pesantren);
       }

@@ -12,12 +12,13 @@ import { PayungPanel } from "@/components/ui/payung-panel";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { formatDateId, lowerFirst } from "@/lib/formatters";
 import { DEMO_NOW_ISO } from "@/lib/himayah/clock";
+import { pihakDiAtasPimpinan } from "@/lib/himayah/demo/pesantren";
 import { ubahKasus } from "@/lib/himayah/demo-store";
 import { PELINDUNGAN_SEGERA, type PelindunganSegeraId } from "@/lib/himayah/juknis";
 import { statusKasus, tahapKasus, teksTenggat, terlaporBerkuasa, wajibBerat, type Akses, type Kasus } from "@/lib/himayah/kasus";
 import { pelindunganSelesai } from "@/lib/himayah/tugas";
 import { cn } from "@/lib/utils";
-import { LIMITS, WAKTU_SALAH, toWibIso, wibDate, wibTime } from "./kasus-logic";
+import { LIMITS, WAKTU_SALAH, tempatKasus, toWibIso, wibDate, wibTime } from "./kasus-logic";
 import { DateTimeFields, Muted } from "./kasus-shared";
 
 interface DialogState {
@@ -27,7 +28,7 @@ interface DialogState {
 
 function keterangan(kasus: Kasus, id: PelindunganSegeraId): string | null {
   const anak = kasus.terlapor.kedudukan === "santri" || kasus.terlapor.kedudukan === "pengurus_santri";
-  if (id === "nonaktif" && terlaporBerkuasa(kasus.terlapor.kedudukan)) return "Terlapornya memegang kendali di pesantren: minta kepada yayasan, sesudah korban aman.";
+  if (id === "nonaktif" && terlaporBerkuasa(kasus.terlapor.kedudukan)) return `Terlapornya memegang kendali di sana: minta kepada ${pihakDiAtasPimpinan(tempatKasus(kasus).pesantren)}, sesudah korban aman.`;
   if (id === "nonaktif" && anak) return "Terlapor anak: dipisahkan dari korban, bukan dihukum.";
   if (id === "medis" && wajibBerat(kasus)) return "Dugaan kekerasan seksual: periksakan sesegera mungkin.";
   if (id === "aph" && wajibBerat(kasus)) return "Wajib, paling lambat 3\u00a0×\u00a024\u00a0jam.";

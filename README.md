@@ -1,6 +1,6 @@
 # HIMAYAH
 
-Frontend HIMAYAH (Direktorat Jenderal Pesantren): tempat melaporkan kekerasan di pesantren, dan tempat satgas Kemenag, KemenPPPA, dan ormas menanganinya bersama. Operator lembaga tidak masuk ke sini; penilaian Ramah Anak diisi di SIMTREN. Lingkup dan alasannya ada di [`docs/prd-himayah-satgas.md`](docs/prd-himayah-satgas.md).
+Frontend HIMAYAH (Direktorat Jenderal Pesantren): tempat melaporkan kekerasan di pesantren dan satuan pendidikannya (MDT, LPQ, PDF, SPM, SPSA, dan Ma'had Aly, termasuk MDT dan LPQ yang berdiri sendiri), dan tempat satgas Kemenag, KemenPPPA, dan ormas menanganinya bersama. Operator lembaga tidak masuk ke sini; penilaian Ramah Anak diisi di SIMTREN. Lingkup dan alasannya ada di [`docs/prd-himayah-satgas.md`](docs/prd-himayah-satgas.md).
 
 Fondasi UI kit dan kerangka dashboard diambil dari `simtren-fe`, tanpa modul fitur Simtren.
 

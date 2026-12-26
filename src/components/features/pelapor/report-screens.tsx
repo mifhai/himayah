@@ -26,6 +26,7 @@ import {
   PencilIcon,
   PersonnelIcon,
   PhoneIcon,
+  SchoolIcon,
   ShieldCheckIcon,
   StudentIcon,
   UserCheckIcon,
@@ -36,11 +37,12 @@ import {
 } from "@/components/icons";
 import { Alert } from "@/components/ui/alert";
 import { lowerFirst } from "@/lib/formatters";
-import { pesantrenById } from "@/lib/himayah/demo/pesantren";
+import { isSatpen, pesantrenById } from "@/lib/himayah/demo/pesantren";
 import { BENTUK_KEKERASAN } from "@/lib/himayah/juknis";
 import {
   BAHAYA_PILIHAN,
   BENTUK_LAINNYA,
+  JENIS_ANAK,
   KAMU_PILIHAN,
   KAPAN_PILIHAN,
   KORBAN_LAIN_PILIHAN,
@@ -174,7 +176,7 @@ export function screenCopy(screen: ScreenId, draft: ReportDraft): { title: strin
     case "kamu":
       return { title: "Kamu siapa?", lead: "Supaya petugas tahu cara menolong." };
     case "pesantren":
-      return { title: "Di pesantren mana?", lead: "Supaya petugas tahu harus menolong ke mana. Pesantren tidak akan diberi tahu siapa yang melapor." };
+      return { title: "Di pesantren atau tempat mengaji mana?", lead: "Supaya petugas tahu harus menolong ke mana. Pengurusnya tidak akan diberi tahu siapa yang melapor." };
     case "korban":
       return { title: draft.kamu === "korban" ? "Tentang kamu" : "Tentang yang mengalami" };
     case "nama":
@@ -190,7 +192,7 @@ const JAMINAN: { title: string; text: string }[] = [
   { title: "Tanpa nama juga boleh.", text: "Kamu tidak harus menulis namamu." },
   { title: "Tidak perlu izin siapa pun.", text: "Kamu tidak perlu bertanya dulu ke pengasuh, ustadz, atau pengurus." },
   { title: "Kamu dilindungi.", text: "Siapa pun yang melapor tidak boleh dimarahi, dihukum, dipindahkan, atau dikeluarkan karena melapor." },
-  { title: `Langsung ke ${PENERIMA_LAPORAN}.`, text: "Pesantrenmu tidak menerima laporan ini. Yang membacanya hanya petugas yang menolongmu." },
+  { title: `Langsung ke ${PENERIMA_LAPORAN}.`, text: "Pesantren atau tempat mengajimu tidak menerima laporan ini. Yang membacanya hanya petugas yang menolongmu." },
 ];
 
 /**
@@ -398,7 +400,7 @@ export function SiapaScreen({ draft, update, errors, mode }: ScreenProps) {
           tone="info"
           icon={ShieldCheckIcon}
           title="Orang itu tidak bisa membaca laporanmu."
-          description={`Laporanmu masuk ke ${PENERIMA_LAPORAN}. Pesantrenmu baru dihubungi sesudah yang mengalami aman.`}
+          description={`Laporanmu masuk ke ${PENERIMA_LAPORAN}. Pesantren atau tempat mengajimu baru dihubungi sesudah yang mengalami aman.`}
         />
       ) : null}
 
@@ -450,20 +452,26 @@ export function KamuScreen({ draft, update, errors }: ScreenProps) {
 }
 
 /**
- * Nama pesantren diketik lalu dipilih dari daftar SIMTREN. Yang tidak ada di daftar tetap diterima dengan tulisan
- * pelapor, supaya santri di pesantren yang belum terdaftar tidak terhenti di sini.
+ * Nama pesantren, madrasah diniyah, TPQ, atau satpen lain diketik lalu dipilih dari daftar SIMTREN. Yang tidak ada di
+ * daftar tetap diterima dengan tulisan pelapor, supaya santri di lembaga yang belum terdaftar tidak terhenti di sini.
  */
 export function PesantrenScreen({ draft, update, errors, mode }: ScreenProps) {
   const shared = mode === "tablet";
   const dipilih = pesantrenById(draft.pesantrenId);
-  const cocok = dipilih ? [dipilih] : cariPesantren(draft.pesantrenNama);
+  const { pilihan, lebih } = dipilih ? { pilihan: [dipilih], lebih: false } : cariPesantren(draft.pesantrenNama);
   const tidakAda = !dipilih && draft.pesantrenNama.trim().length >= 3;
   return (
     <>
       <KidInput
         id="pesantrenNama"
-        label="Nama pesantren"
-        hint={cocok.length && !dipilih ? "Pilih yang benar di bawah." : "Tulis beberapa huruf namanya."}
+        label="Nama pesantren, madrasah diniyah, atau TPQ"
+        hint={
+          lebih
+            ? "Masih banyak yang cocok. Tambahkan nama kecamatan atau kotanya."
+            : pilihan.length && !dipilih
+              ? "Pilih yang benar di bawah."
+              : "Tulis beberapa huruf namanya."
+        }
         placeholder="Contoh: Darul Hikmah"
         value={draft.pesantrenNama}
         onChange={(value) => {
@@ -474,11 +482,16 @@ export function PesantrenScreen({ draft, update, errors, mode }: ScreenProps) {
         error={errors.pesantrenNama}
         shared={shared}
       />
-      {cocok.length ? (
-        <QuestionGroup id="pesantrenId" label={dipilih ? "Pesantren yang kamu pilih" : "Yang mana?"}>
+      {pilihan.length ? (
+        <QuestionGroup id="pesantrenId" label={dipilih ? "Yang kamu pilih" : "Yang mana?"}>
           <RadioCards
             name="pesantrenId"
-            items={cocok.map((item) => ({ value: item.id, label: item.nama, description: `${item.kecamatan}, ${item.kabko}`, icon: MosqueIcon }))}
+            items={pilihan.map((item) => ({
+              value: item.id,
+              label: item.nama,
+              description: `${JENIS_ANAK[item.jenis]}, ${item.kecamatan}, ${item.kabko}`,
+              icon: isSatpen(item) ? SchoolIcon : MosqueIcon,
+            }))}
             value={draft.pesantrenId}
             onChange={(value) => {
               const pesantren = pesantrenById(value);
@@ -708,7 +721,7 @@ function summaryRows(draft: ReportDraft): SummaryRow[] {
     },
     { key: "siapa", screen: "siapa", label: "Yang melakukannya", value: siapaSummary(draft) },
     { key: "kamu", screen: "kamu", label: "Kamu", value: labelOf(KAMU_PILIHAN, draft.kamu) ?? "Belum dipilih" },
-    { key: "pesantren", screen: "pesantren", label: "Pesantren", value: pesantrenOf(draft) || "Belum diisi" },
+    { key: "pesantren", screen: "pesantren", label: "Pesantren atau tempat mengaji", value: pesantrenOf(draft) || "Belum diisi" },
     {
       key: "korban",
       screen: "korban",
@@ -755,7 +768,7 @@ export function PeriksaScreen({ draft, onEdit }: Pick<ScreenProps, "draft"> & { 
       <Alert
         tone="info"
         icon={InfoIcon}
-        title={`Laporanmu dikirim ke ${PENERIMA_LAPORAN}, bukan ke pesantren.`}
+        title={`Laporanmu dikirim ke ${PENERIMA_LAPORAN}, bukan ke pesantren atau tempat mengajimu.`}
         description="Formulir ini tidak menerima foto atau video. Tulisanmu sudah cukup."
       />
     </>

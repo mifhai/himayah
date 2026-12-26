@@ -18,7 +18,7 @@ import { useFieldErrorFocus } from "@/components/ui/use-field-error-focus";
 import { useCurrentUser } from "@/lib/auth/current-user";
 import { formatDateId } from "@/lib/formatters";
 import { demoNow, formatDueIn, MS } from "@/lib/himayah/clock";
-import { PESANTREN } from "@/lib/himayah/demo/pesantren";
+import { PESANTREN, namaDanTempat } from "@/lib/himayah/demo/pesantren";
 import { kirimLaporan } from "@/lib/himayah/demo-store";
 import { BENTUK_KEKERASAN, type BentukKekerasanId } from "@/lib/himayah/juknis";
 import {
@@ -74,8 +74,8 @@ type Galat = Partial<Record<keyof Isian | "waktu", string>>;
 function periksa(isian: Isian): Galat {
   const galat: Galat = {};
   if (!isian.sumber) galat.sumber = "Pilih asal laporannya.";
-  if (!isian.pesantrenId) galat.pesantrenId = "Pilih pesantrennya, atau \"Tidak ada di daftar\".";
-  if (isian.pesantrenId === LAIN && !isian.pesantrenLain.trim()) galat.pesantrenLain = "Tulis nama pesantren dan kab/kotanya.";
+  if (!isian.pesantrenId) galat.pesantrenId = "Pilih lembaganya, atau \"Tidak ada di daftar\".";
+  if (isian.pesantrenId === LAIN && !isian.pesantrenLain.trim()) galat.pesantrenLain = "Tulis nama lembaga dan kab/kotanya.";
   if (!isian.kedudukan) galat.kedudukan = "Pilih kedudukan pelapor.";
   if (!isian.jenisKelamin) galat.jenisKelamin = "Pilih jenis kelamin korban.";
   if (isian.usia && !/^\d{1,2}$/.test(isian.usia)) galat.usia = "Tulis angka saja, mis. 13.";
@@ -219,18 +219,19 @@ function CatatLaporan() {
             </div>
             <ComboboxField
               id="pesantrenId"
-              label="Pesantren"
+              label="Pesantren atau satuan pendidikan"
               value={isian.pesantrenId}
               onChange={isi("pesantrenId")}
-              options={[...PESANTREN.map((item) => ({ value: item.id, label: `${item.nama}, ${item.kabko}` })), { value: LAIN, label: "Tidak ada di daftar" }]}
-              placeholder="Pilih pesantren"
-              searchPlaceholder="Cari nama atau kab/kota…"
+              options={[...PESANTREN.map((item) => ({ value: item.id, label: namaDanTempat(item) })), { value: LAIN, label: "Tidak ada di daftar" }]}
+              placeholder="Pilih lembaga"
+              searchPlaceholder="Cari nama, kecamatan, atau kab/kota…"
+              hint="Termasuk MDT, TPQ, dan Ma'had Aly."
               required
               error={galat.pesantrenId}
               className={isian.pesantrenId === LAIN ? undefined : "sm:col-span-2"}
             />
             {isian.pesantrenId === LAIN ? (
-              <TextField id="pesantrenLain" label="Nama pesantren dan kab/kota" value={isian.pesantrenLain} onChange={isi("pesantrenLain")} required error={galat.pesantrenLain} maxLength={LIMITS.singkat} />
+              <TextField id="pesantrenLain" label="Nama lembaga dan kab/kota" value={isian.pesantrenLain} onChange={isi("pesantrenLain")} required error={galat.pesantrenLain} maxLength={LIMITS.singkat} />
             ) : null}
           </Bagian>
 

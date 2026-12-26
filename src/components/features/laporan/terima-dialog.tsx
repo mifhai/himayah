@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ComboboxField, RadioField, SelectField } from "@/components/form";
 import { InfoIcon, WarningIcon } from "@/components/icons";
+import { tempatKasus } from "@/components/features/kasus/kasus-logic";
 import { ChoiceCards } from "@/components/features/kasus/kasus-shared";
 import { Alert } from "@/components/ui/alert";
 import { FormDialog } from "@/components/ui/form-dialog";
@@ -11,7 +12,7 @@ import type { CurrentUser } from "@/lib/auth/current-user";
 import { lowerFirst } from "@/lib/formatters";
 import { DEMO_NOW_ISO } from "@/lib/himayah/clock";
 import { bisaDitunjuk, type Akun } from "@/lib/himayah/demo/lembaga";
-import { PESANTREN, pesantrenById } from "@/lib/himayah/demo/pesantren";
+import { PESANTREN, namaDanTempat, pesantrenById, pihakDiAtasPimpinan } from "@/lib/himayah/demo/pesantren";
 import { kasusSepesantren, ubahKasus, useDirektori, useSemuaKasus } from "@/lib/himayah/demo-store";
 import { JALUR_KETERANGAN, JALUR_LABEL, statusKasus, terlaporBerkuasa, usulJalur, wajibBerat, type Jalur, type Kasus } from "@/lib/himayah/kasus";
 import type { Lembaga } from "@/lib/himayah/lembaga";
@@ -28,16 +29,13 @@ function jarak(lembaga: Lembaga, kabko: string | undefined, provinsiKode: string
 
 /**
  * Menerima satu laporan (PRD bagian 5, fitur 4): membaca isinya, mencocokkan dengan kasus lain dari pesantren yang
- * sama, menetapkan jalur sementara, lalu menunjuk penanggung jawab dan pendamping korban. Rujukan ke UPTD PPA
- * pendampingnya dibuat sekaligus.
+ * sama termasuk satpennya, menetapkan jalur sementara, lalu menunjuk penanggung jawab dan pendamping korban. Rujukan
+ * ke UPTD PPA pendampingnya dibuat sekaligus.
  */
 export function TerimaDialog({ kasus, user, onClose }: { kasus: Kasus; user: CurrentUser; onClose: () => void }) {
   const { akun, lembagaById, nama } = useDirektori();
   const semua = useSemuaKasus();
   const usul = usulJalur(kasus);
-  const serupa = kasusSepesantren(semua, kasus);
-  const bisaDigabung = serupa.filter((item) => statusKasus(item) === "berjalan");
-  const belumDitugaskan = serupa.filter((item) => statusKasus(item) === "baru");
 
   const [tujuan, setTujuan] = useState(KASUS_BARU);
   const [pesantrenId, setPesantrenId] = useState(kasus.pesantrenId ?? "");
@@ -49,6 +47,17 @@ export function TerimaDialog({ kasus, user, onClose }: { kasus: Kasus; user: Cur
 
   const pesantren = pesantrenById(pesantrenId);
   const digabung = tujuan !== KASUS_BARU;
+
+  // Memakai lembaga yang sedang dipilih, jadi laporan yang baru dicocokkan di sini ikut diperiksa.
+  const serupa = kasusSepesantren(semua, { id: kasus.id, pesantrenId: pesantrenId || undefined });
+  const bisaDigabung = serupa.filter((item) => statusKasus(item) === "berjalan");
+  const belumDitugaskan = serupa.filter((item) => statusKasus(item) === "baru");
+  /** Nama lembaganya bila bukan lembaga yang sama, mis. satpen dari pesantren ini. */
+  const lembagaLain = (item: Kasus) => (item.pesantrenId === pesantrenId ? "" : tempatKasus(item).nama);
+  const pilihPesantren = (id: string) => {
+    setPesantrenId(id);
+    setTujuan(KASUS_BARU);
+  };
 
   const beban = useMemo(() => {
     const hitung = new Map<string, number>();
@@ -137,13 +146,13 @@ export function TerimaDialog({ kasus, user, onClose }: { kasus: Kasus; user: Cur
       {!kasus.pesantrenId ? (
         <ComboboxField
           id="terima-pesantren"
-          label="Cocokkan dengan pesantren di SIMTREN"
+          label="Cocokkan dengan data SIMTREN"
           value={pesantrenId}
-          onChange={setPesantrenId}
-          onClear={() => setPesantrenId("")}
-          options={PESANTREN.map((item) => ({ value: item.id, label: `${item.nama}, ${item.kabko}` }))}
+          onChange={pilihPesantren}
+          onClear={() => pilihPesantren("")}
+          options={PESANTREN.map((item) => ({ value: item.id, label: namaDanTempat(item) }))}
           placeholder="Belum terdaftar"
-          searchPlaceholder="Cari nama atau kab/kota…"
+          searchPlaceholder="Cari nama, kecamatan, atau kab/kota…"
           hint={`Pelapor menulis: ${kasus.pesantrenLain ?? "tidak disebut"}. Biarkan kosong bila belum terdaftar; kasusnya tetap ditangani.`}
         />
       ) : null}
@@ -157,7 +166,7 @@ export function TerimaDialog({ kasus, user, onClose }: { kasus: Kasus; user: Cur
           onChange={setTujuan}
           options={[
             { value: KASUS_BARU, label: "Tangani sebagai kasus baru" },
-            ...bisaDigabung.map((item) => ({ value: item.id, label: `Gabungkan ke ${item.id}`, description: item.ringkasan })),
+            ...bisaDigabung.map((item) => ({ value: item.id, label: `Gabungkan ke ${item.id}`, description: [lembagaLain(item), item.ringkasan].filter(Boolean).join(": ") })),
           ]}
           hint="Gabungkan hanya bila peristiwanya sama, supaya korban tidak ditanya dua kali."
         />
@@ -167,7 +176,7 @@ export function TerimaDialog({ kasus, user, onClose }: { kasus: Kasus; user: Cur
           tone="info"
           size="sm"
           icon={InfoIcon}
-          title={`Ada laporan lain dari pesantren ini: ${belumDitugaskan.map((item) => item.id).join(", ")}`}
+          title={`Ada laporan lain dari pesantren ini: ${belumDitugaskan.map((item) => (lembagaLain(item) ? `${item.id} (${lembagaLain(item)})` : item.id)).join(", ")}`}
           description="Bila peristiwanya sama, tugaskan satu lebih dulu, lalu gabungkan yang lain ke kasus itu."
         />
       ) : null}
@@ -198,7 +207,13 @@ export function TerimaDialog({ kasus, user, onClose }: { kasus: Kasus; user: Cur
             <Alert tone="warning" size="sm" icon={WarningIcon} description={`Laporan ini memuat ${usul.alasan.join(" dan ")}. Pilih jalur ringan hanya bila Anda sudah memastikannya.`} />
           ) : null}
           {terlaporBerkuasa(kasus.terlapor.kedudukan) ? (
-            <Alert tone="severe" size="sm" icon={WarningIcon} title="Pesantren jangan dihubungi dulu" description="Terlapornya memegang kendali di pesantren. Pastikan korban aman, lalu hubungi yayasan." />
+            <Alert
+              tone="severe"
+              size="sm"
+              icon={WarningIcon}
+              title="Lembaganya jangan dihubungi dulu"
+              description={`Terlapornya memegang kendali di sana. Pastikan korban aman, lalu hubungi ${pihakDiAtasPimpinan(pesantren)}.`}
+            />
           ) : null}
           <SelectField
             id="terima-pj"

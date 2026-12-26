@@ -12,8 +12,8 @@ import { formatDateId } from "@/lib/formatters";
 import { DEMO_NOW_ISO } from "@/lib/himayah/clock";
 import { ubahKasus } from "@/lib/himayah/demo-store";
 import { LARANGAN_PENANGANAN } from "@/lib/himayah/juknis";
-import { JALUR_KETERANGAN, JALUR_LABEL, batasHariKerja, langkahTangani, wajibBerat, wajibRujuk, type Jalur, type Kasus, type UntukSiapa } from "@/lib/himayah/kasus";
-import { LIMITS } from "./kasus-logic";
+import { JALUR_KETERANGAN, JALUR_LABEL, batasHariKerja, langkahTangani, terlaporBerkuasa, wajibBerat, wajibRujuk, type Jalur, type Kasus, type UntukSiapa } from "@/lib/himayah/kasus";
+import { LIMITS, tempatKasus } from "./kasus-logic";
 import { ChoiceCards } from "./kasus-shared";
 
 export type AlurDialog = "catatan" | "nilai" | "pemeriksaan" | "perpanjang" | "putusan" | "tutup";
@@ -215,13 +215,16 @@ const TINDAKAN_TERLAPOR = [
   "Tidak terbukti, nama baik dipulihkan",
 ];
 
+const GANTI_PIMPINAN = "Penggantian pimpinan diminta kepada yayasan";
+
 const TINDAKAN_LEMBAGA = [
   "Tidak ada",
   "Teguran tertulis",
   "Pembinaan wajib",
   "Penghentian bantuan",
+  "Penghentian sementara kegiatan",
   "Pembekuan izin operasional",
-  "Penggantian pimpinan diminta kepada yayasan",
+  GANTI_PIMPINAN,
 ];
 
 const teksPilihan = (daftar: string[]) => daftar.map((item) => ({ value: item, label: item }));
@@ -233,6 +236,8 @@ function PutusanDialog({ kasus, user, onClose }: DialogProps) {
   const [catatan, setCatatan] = useState("");
   const [dibaca, setDibaca] = useState<"ya"[]>([]);
   const [errors, setErrors] = useState<{ terlapor?: string; lembaga?: string; dibaca?: string }>({});
+  const { pesantren } = tempatKasus(kasus);
+  const tanpaYayasan = !!pesantren && !pesantren.yayasan;
   const submit = () => {
     const next: typeof errors = {};
     if (!terlapor) next.terlapor = "Pilih tindakan terhadap terlapor.";
@@ -261,7 +266,11 @@ function PutusanDialog({ kasus, user, onClose }: DialogProps) {
         options={teksPilihan(TINDAKAN_TERLAPOR)}
         required
         error={errors.terlapor}
-        hint="Diputuskan pimpinan atau yayasan, lalu dicatat di sini."
+        hint={
+          tanpaYayasan && terlaporBerkuasa(kasus.terlapor.kedudukan)
+            ? "Tidak ada yayasan di atasnya, jadi Kankemenag yang memintanya berhenti mengajar."
+            : "Diputuskan pimpinan atau yayasan, lalu dicatat di sini."
+        }
       />
       <SelectField
         id="putusan-lembaga"
@@ -271,7 +280,7 @@ function PutusanDialog({ kasus, user, onClose }: DialogProps) {
           setLembaga(value);
           setErrors((current) => ({ ...current, lembaga: undefined }));
         }}
-        options={teksPilihan(TINDAKAN_LEMBAGA)}
+        options={teksPilihan(tanpaYayasan ? TINDAKAN_LEMBAGA.filter((item) => item !== GANTI_PIMPINAN) : TINDAKAN_LEMBAGA)}
         required
         error={errors.lembaga}
         hint="Diputuskan Kementerian Agama."

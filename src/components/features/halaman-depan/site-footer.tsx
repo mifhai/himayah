@@ -15,6 +15,7 @@ export function SiteFooter() {
           <div className={styles.footerAbout}>
             <AppLogo tone="reversed" className={styles.logo} />
             <p>{DASAR.meaning}</p>
+            <p>{DASAR.scope}</p>
             <p>{DASAR.basis}</p>
           </div>
           <nav aria-label="Bagian halaman">

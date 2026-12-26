@@ -36,7 +36,7 @@ export const PELAPOR_LABEL: Record<PelaporKedudukan, string> = {
   teman: "Teman korban",
   saksi: "Saksi",
   orang_tua: "Orang tua atau wali",
-  personel: "Personel pesantren",
+  personel: "Personel lembaga",
   masyarakat: "Masyarakat",
 };
 
@@ -53,7 +53,7 @@ export type TerlaporKedudukan =
   | "tidak_diketahui";
 
 export const TERLAPOR_LABEL: Record<TerlaporKedudukan, string> = {
-  pimpinan: "Pimpinan pesantren",
+  pimpinan: "Pimpinan lembaga",
   keluarga_pimpinan: "Keluarga pimpinan",
   satgas_pesantren: "Anggota Satgas PPK pesantren",
   pengasuh: "Pengasuh asrama (musyrif/musyrifah)",
@@ -101,7 +101,7 @@ export const JALUR_TONE: Record<Jalur, "danger" | "info"> = { berat: "danger", r
 
 export const JALUR_KETERANGAN: Record<Jalur, string> = {
   berat: "Dikerjakan Satgas Kemenag pusat atau Kanwil bersama UPTD PPA dan polisi. Ormas diundang sesudah korban aman.",
-  ringan: "Dikerjakan Satgas PPK pesantren dan diawasi Kankemenag. Ormas boleh diundang sejak awal.",
+  ringan: "Dikerjakan Satgas PPK pesantren dan diawasi Kankemenag, atau Kankemenag langsung bila tidak ada Satgas PPK. Ormas boleh diundang sejak awal.",
 };
 
 /** Terlapor yang memegang kendali di pesantrennya, sehingga pesantren tidak dihubungi lebih dulu. */
@@ -219,7 +219,7 @@ export interface Kasus {
   id: string;
   /** Kode untuk pelapor mengecek status dan berkirim pesan di `/lacak` tanpa akun */
   kodeLacak: string;
-  /** Pesantren di SIMTREN; kosong bila belum terdaftar atau belum dicocokkan petugas */
+  /** Pesantren atau satpen di SIMTREN; kosong bila belum terdaftar atau belum dicocokkan petugas */
   pesantrenId?: string;
   /** Nama pesantren dan kotanya dengan kata-kata pelapor, bila tidak ada di daftar */
   pesantrenLain?: string;

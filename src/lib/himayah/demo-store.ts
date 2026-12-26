@@ -8,6 +8,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import { DEMO_NOW_ISO, demoAt } from "@/lib/himayah/clock";
 import { DEMO_KASUS } from "@/lib/himayah/demo/kasus";
 import { AKUN, AKUN_DEMO, LEMBAGA, type Akun, type AkunDemoId } from "@/lib/himayah/demo/lembaga";
+import { sekeluarga } from "@/lib/himayah/demo/pesantren";
 import {
   aksesKasus,
   kodeLacakBaru,
@@ -327,11 +328,12 @@ export function kirimPesan(id: string, dari: Pesan["dari"], teks: string, akunId
   });
 }
 
-/** Kasus lain yang masih terbuka dari pesantren yang sama, untuk mencocokkan laporan ganda. */
-export function kasusSepesantren(semua: Kasus[], kasus: Kasus): Kasus[] {
-  if (!kasus.pesantrenId) return [];
+/** Kasus lain yang masih terbuka dari pesantren yang sama, termasuk satpen di bawahnya, untuk mencocokkan laporan ganda. */
+export function kasusSepesantren(semua: Kasus[], kasus: Pick<Kasus, "id" | "pesantrenId">): Kasus[] {
+  const { pesantrenId } = kasus;
+  if (!pesantrenId) return [];
   return semua.filter((item) => {
-    if (item.id === kasus.id || item.pesantrenId !== kasus.pesantrenId) return false;
+    if (item.id === kasus.id || !item.pesantrenId || !sekeluarga(item.pesantrenId, pesantrenId)) return false;
     const status = statusKasus(item);
     return status === "baru" || status === "berjalan";
   });

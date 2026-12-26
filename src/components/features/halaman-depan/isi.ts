@@ -141,6 +141,7 @@ export const PENUTUP = {
 
 export const DASAR = {
   meaning: "Nama HIMAYAH diambil dari Himayatu Tholabah, perlindungan santri.",
+  scope: "Untuk santri di pesantren, madrasah diniyah, TPQ, dan Ma'had Aly.",
   owner: "Direktorat Jenderal Pesantren, Kementerian Agama Republik Indonesia",
   basis: `Mengacu pada ${JUKNIS.nomor}.`,
 } as const;

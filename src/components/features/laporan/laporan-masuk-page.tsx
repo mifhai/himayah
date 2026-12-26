@@ -83,7 +83,7 @@ function KartuLaporan({ kasus, serupa, onBuka }: { kasus: Kasus; serupa: Kasus[]
               <dd className="flex flex-wrap gap-1.5 pt-0.5">
                 {serupa.map((item) => (
                   <Badge key={item.id} variant="info">
-                    {item.id}
+                    {item.pesantrenId === kasus.pesantrenId ? item.id : `${item.id}, ${tempatKasus(item).nama}`}
                   </Badge>
                 ))}
               </dd>
